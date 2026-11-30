@@ -38,21 +38,21 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 - Three map sizes — Standard, Wide, and Epic — so big armies never clutter
 - Floating islands mode: split the map into 1–6 sky islands that worms battle across
 - Zoomable camera that follows the active worm and any shell in flight (pinch or scroll)
-- Jetpack with a fuel tank — hold 🚀 to fly, fuel refills every turn, and CPU teams fly too
+- Jetpack with a fuel tank — hold  to fly, fuel refills every turn, and CPU teams fly too
 - One-tap sharing after every win (native share sheet on phones) and Add to Home Screen support for app-like play
 - After-action report at game over: all-time score for the team configuration (kept on the device), a match MVP (damage + 80×kills, HP tiebreak), and a one-tap Rematch button
 - Tap any of your worms to take control of it — move anyone, anywhere
 - Double-tap jump for a backflip — a backwards somersault that gains height, plus a flat "low backflip" variant
 - Solid worms — they block each other, can be climbed and stood upon (worm stacking), and fall when their footing drops away
-- Big customization: team count, computer level, scheme, worm count, HP and turn timer sliders, wind strength (0–2.5× slider — calm days to full storms), gravity (low / normal / high), sudden death timing, retreat time, jetpack fuel, supply crates on/off, barrels on/off/oil-only, map size and islands — plus 🎨 Customize for team names and colors, sky, terrain, weather and the aim guide, and ⚙️ Settings for interface theme, sound, menu song, vibration, motion (Full / Low / Off screen-shake), team labels (A/B/C/D over each worm), FPS counter, auto replay, Worm Select, crate radar, graphics and fullscreen
+- Big customization: team count, computer level, scheme, worm count, HP and turn timer sliders, wind strength (0–2.5× slider — calm days to full storms), gravity (low / normal / high), sudden death timing, retreat time, jetpack fuel, supply crates on/off, barrels on/off/oil-only, map size and islands — plus 🎨 Customize for team names and colors, sky, terrain, weather and the aim guide, and ⚙ Settings for interface theme, sound, menu song, vibration, motion (Full / Low / Off screen-shake), team labels (A/B/C/D over each worm), FPS counter, auto replay, Worm Select, crate radar, graphics and fullscreen
 - Cinematic explosions — layered boom audio, shockwave rings, fireballs, smoke, sparks, rim embers and dirt debris, with screen shake (and phone vibration) that scales with the blast
 - Combo kill banners: blow up two or more worms in one blast for DOUBLE KILL / TRIPLE KILL / chain callouts — with a slow-motion flourish when a shot ends the match
-- Turn replay: press R (or the 🎬 button) right after a shot to watch the last turn play out again — FIRE cycles play / 3× speed / pause, slow-mo with S, Esc closes; Auto Replay in ⚙️ Settings plays every turn back for you
-- **Replay export/import** — export the last turn as **GIF** (10/15/20 FPS, 320/480/640px, once/forever) or **JSON** (including cached terrain), or load a replay file again from ⚙️ Settings → Replay
+- Turn replay: press R (or the 🎬 button) right after a shot to watch the last turn play out again — FIRE cycles play / 3× speed / pause, slow-mo with S, Esc closes; Auto Replay in ⚙ Settings plays every turn back for you
+- **Replay export/import** — export the last turn as **GIF** (10/15/20 FPS, 320/480/640px, once/forever) or **JSON** (including cached terrain), or load a replay file again from ⚙ Settings → Replay
 - **Setup share codes + QR** — Customize → Copy setup code/Load code handles teams, HP, scheme, wind, map size, islands, rules and interface theme; the QR button renders an offline scannable code for the same link
 - **Weapon Codex** — menu → 📚 Weapon Codex opens a searchable, mode-filtered gallery of all 73 weapons with their current-scheme ammo, vector icon and firing mode
-- Eleven interface themes: the default Modern look (glassy panels, gradients, tap feedback), the original Classic look, and eight more palettes — Gruvbox (warm retro, #fabd2f accents), Tokyo Night (cool neon, #7aa2f7 accents), Dark (high-contrast night mode), Nord (cool slate, #88c0d0 accents), OLED Dark (pure black, #00ff88 accents), Everforest (warm green, #a7c080 accents), plus Greenit (#7BD88F), Bluney (#7DBBFF) and Yellen (#F2D14E) from the theme families — switch anytime in ⚙️ Settings → Interface.
-- A synthesized menu theme song loops on the start screen — turn it off in ⚙️ Settings
+- Eleven interface themes: the default Modern look (glassy panels, gradients, tap feedback), the original Classic look, and eight more palettes — Gruvbox (warm retro, #fabd2f accents), Tokyo Night (cool neon, #7aa2f7 accents), Dark (high-contrast night mode), Nord (cool slate, #88c0d0 accents), OLED Dark (pure black, #00ff88 accents), Everforest (warm green, #a7c080 accents), plus Greenit (#7BD88F), Bluney (#7DBBFF) and Yellen (#F2D14E) from the theme families — switch anytime in ⚙ Settings → Interface.
+- A synthesized menu theme song loops on the start screen — turn it off in ⚙ Settings
 - High-graphics mode (default) — detailed worms with animated tails and glossy highlights, textured terrain with grass fringes, rock strata and pebbles, a layered sunlit sky and volumetric clouds, rippling water with shimmer, glow trails and gloss on every projectile, richer explosions, fires, gas and barrels, plus a filmic vignette
 - Medium-graphics mode — a performance middle ground: keeps the detailed terrain texture, cloud sprites, fire/gas effects and the vignette but trims particle counts, glow halos, tracer glow and rain/snow density for 60 FPS on mid-range phones
 - Low-graphics mode — drops to 1× resolution and strips all effects, scenery and weather — for smoother play on older phones
@@ -66,7 +66,7 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 - The shelf panel shows each weapon's custom vector icon, name, firing mode and remaining ammo
 - Explosive barrels scattered across the map are solid — stand on them, or shoot one to erupt it, chaining into mines and other barrels. Some are oil drums that ignite the ground when they blow. Blow the ground out from under one and it drops (toggle in 🎨 Customize)
 - Napalm and oil drums set the ground on fire — flames keep damaging anything standing in them while they burn; the stinkbug's gas cloud poisons grubs, and a health crate cures them
-- A crate radar rings the screen edge with gold arrows pointing to off-screen supply crates (toggle in ⚙️ Settings)
+- A crate radar rings the screen edge with gold arrows pointing to off-screen supply crates (toggle in ⚙ Settings)
 - Bouncing weapons (Grenade, Halo, Cluster, Mango, Mine, Comet) ricochet off worms' bodies and barrels instead of passing through them — drop one straight onto a worm's head and it sits there until it blows, classic artillery style
 - A 🔄 restart button in the top-right HUD restarts the current match from the beginning — same terrain, worms and barrels — after a quick confirmation
 - Weapons you run out of ammo for stay on the shelf but grey out with ×0 — they light up again when you have ammo
@@ -84,7 +84,7 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 - Four sky themes (day, sunset, night, dawn) — Auto rolls one per match, Real Time follows your device clock — and four terrain themes (grass, desert, snow, rock)
 - Native system fonts and parallax clouds for a clean, pretty look
 - Procedural sound effects synthesized with Web Audio — no audio files
-- Pause button plus ⚙️ Settings — interface theme (Modern / Classic / Gruvbox / Tokyo Night / Dark / Nord / OLED Dark / Everforest / Greenit / Bluney / Yellen), sound, menu song, vibration (haptic feedback on phones), motion (Full / Low / Off — scales screen-shake), graphics (High / Medium / Low / Ultra Low), team labels, FPS counter, auto replay, Worm Select, crate radar, graphics and fullscreen; settings persist in localStorage
+- Pause button plus ⚙ Settings — interface theme (Modern / Classic / Gruvbox / Tokyo Night / Dark / Nord / OLED Dark / Everforest / Greenit / Bluney / Yellen), sound, menu song, vibration (haptic feedback on phones), motion (Full / Low / Off — scales screen-shake), graphics (High / Medium / Low / Ultra Low), team labels, FPS counter, auto replay, Worm Select, crate radar, graphics and fullscreen; settings persist in localStorage
 
 ## How to play
 
@@ -93,7 +93,7 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 - Walk with the arrow buttons; climb with the up/down aim buttons; jump with the jump button.
 - Grubs are solid — you can't walk through one; stand on a teammate's head to stack up, and anyone standing on a grub falls when it moves away.
 - Double-tap the jump button (or Enter/Shift) to backflip — a backwards somersault that gains height; tap jump once more mid-flip for a flat "low backflip".
-- Hold 🚀 to fire the jetpack and fly; the fuel bar over your worm drains as you go and refills at the start of your next turn.
+- Hold  to fire the jetpack and fly; the fuel bar over your worm drains as you go and refills at the start of your next turn.
 - Pinch the map (or scroll) to zoom — the camera follows your worm, the shell in flight, and your marked target. Two-finger drag (or right-drag on desktop) pans the map; moving or firing snaps the camera back.
 - Tap one of your other alive worms to switch to it — you can move any worm on your turn, not just the next in line.
 - After firing you get a short retreat window; press FIRE during it to skip it and end your turn early.
@@ -110,9 +110,9 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 - Phones and tablets: play in landscape — portrait shows a rotate reminder and pauses the game.
 - Watch the wind meter in the HUD: it pushes rockets and slanting rain.
 - Open Help & Controls from the menu button, or press H.
-- Tap one of your own worms to take control of it mid-turn — turn **Worm Select** off in ⚙️ Settings to disable.
-- After your shot lands you can watch it again: the 🎬 button appears (or press R). FIRE cycles play / 3× / pause, S slows it down, Esc closes it, and Auto Replay in ⚙️ Settings plays every turn back automatically.
-- 🎨 Customize in the menu sets the match itself (teams, worms, HP, turn time, computer level, scheme, gravity, sudden death, retreat time, jetpack fuel, wind, crates, barrels, map, islands, names, colors, sky, terrain, weather, aim guide) while ⚙️ Settings holds the interface theme (Modern / Classic / Gruvbox / Tokyo Night / Dark / Nord / OLED Dark / Everforest / Greenit / Bluney / Yellen), sound, menu song, vibration, motion, auto replay, Worm Select, crate radar, graphics and fullscreen — Done (or Esc) closes either card and everything persists.
+- Tap one of your own worms to take control of it mid-turn — turn **Worm Select** off in ⚙ Settings to disable.
+- After your shot lands you can watch it again: the 🎬 button appears (or press R). FIRE cycles play / 3× / pause, S slows it down, Esc closes it, and Auto Replay in ⚙ Settings plays every turn back automatically.
+- 🎨 Customize in the menu sets the match itself (teams, worms, HP, turn time, computer level, scheme, gravity, sudden death, retreat time, jetpack fuel, wind, crates, barrels, map, islands, names, colors, sky, terrain, weather, aim guide) while ⚙ Settings holds the interface theme (Modern / Classic / Gruvbox / Tokyo Night / Dark / Nord / OLED Dark / Everforest / Greenit / Bluney / Yellen), sound, menu song, vibration, motion, auto replay, Worm Select, crate radar, graphics and fullscreen — Done (or Esc) closes either card and everything persists.
 - Tap 🔨 beside **Weapon Scheme** in 🎨 Customize to build custom loadouts: press ＋ for a new scheme, name up to 24 of them, set every weapon to ∞ or 0–10 ammo, download them as JSON and import them on another device; deleting the last one leaves the editor empty until you press ＋ again.
 - The parachute turns a fall into a glide — steer with ◀ ▶ and slow or speed the descent with ▲ ▼, then keep your turn and fire after landing; the prod shoves a worm without hurting it (straight into the sea, if you like); the suicide bomber trades your worm for a lingering poison cloud; and Skip hands the turn straight to the enemy.
 - Don't like how the match is going? The 🔄 button (top-right of the HUD) restarts it from turn 1 — the exact same map, worms and barrels — after a quick confirmation.
@@ -163,7 +163,7 @@ Ammo below is for the Normal scheme. **Greedy** makes every weapon unlimited, **
 | Comet Fist | 1 per team | Bounces wildly with huge knockback; press FIRE to detonate it (or after six bounces) |
 | Burrow Bomb | 2 per team | Tunnels in a dead-straight line along its firing direction; explodes the moment it finishes digging and pokes out of the rock, on a worm, after 5 s, or at the water line |
 | Lightning | 2 per team | Pick a target; five bolts crash down and strike anything in their path |
-| Flying Saucer | 1 per team | Board it with FIRE for the turn — fuel-limited flight with stronger jets that even works underwater (🚀 to lift, walk pad to steer); FIRE again to land — you glide down and take no fall damage (arcade artillery style) |
+| Flying Saucer | 1 per team | Board it with FIRE for the turn — fuel-limited flight with stronger jets that even works underwater ( to lift, walk pad to steer); FIRE again to land — you glide down and take no fall damage (arcade artillery style) |
 | Minigun | 1 per team | A rapid 16-shot spray of instant hitscan bullets with spread |
 | Kamikaze | 2 per team | Your worm launches a suicidal charge — aim the direction first and it drills a dead-straight tunnel that way (point it up to dig diagonally); it detonates on the first worm it meets, at a map border, at the water, or after ~2 s — the kamikaze worm never survives |
 | 1.5x Damage | 2 per team | Multiplies all damage you deal (and your explosion knockback) by 1.5 for the rest of the turn — stacks with nothing else, doesn't end your turn (arcade artillery style) |
@@ -255,7 +255,7 @@ The project grew through a series of tagged releases:
 - **v2.6.0 — The Heavy Artillery Update** — Ten new weapons (Grub Elder, Battle Axe, Sniper Rifle, Ballgun, Flamethrower, Cake, Piano Strike, Watermelon, Molotov, Balance Beam) with original behaviors, and team hats.
 - **v2.6.1 — The Heavy Artillery Update (fixes)** — Fixed a frame error ("p is not defined") where the new-weapon projectile art was accidentally placed inside the crate renderer, crashing every frame a non-health crate was drawn; the new projectile art now lives in `drawProj` and renders properly. New-weapon glow pass (high/medium graphics), richer vector art for all ten new weapons, battle-axe slash burst and Balance Beam flash, sniper muzzle flash, and watermelon slices.
 - **v2.6.2 — Tip fix** — The bottom hint bar no longer shows a stale timed toast over weapon setup; weapon selection clears the toast, manual-detonate prompts (Comet Fist, Bouncer Bug, Stinkbug) take precedence, and Comet Fist shows its own hold-FIRE/detonate hint while armed.
-- **v2.6.3 — Tip fix (correct)** — The manual-detonate hint now names the actual weapon: Grub Elder and Cake no longer say "☄️ detonate the Comet Fist!" — every manual-detonate weapon shows its own prompt (Stinkbug / Grub Elder / Cake / Comet Fist).
+- **v2.6.3 — Tip fix (correct)** — The manual-detonate hint now names the actual weapon: Grub Elder and Cake no longer say "☄ detonate the Comet Fist!" — every manual-detonate weapon shows its own prompt (Stinkbug / Grub Elder / Cake / Comet Fist).
 - **v2.6.4 — Hat clearance** — Worm name/HP tag moved up so the team hats are no longer half-covered by it.
 - **v2.6.5 — Hat seating** — Team hats now rest directly on a worm's head (no gap).
 - **v2.6.6 — Grubsong ’26** — New weapon **🚁 Major Munch**: mark a target, FIRE, and the Grubheli flies over the mark — Major Munch drops one crew Grenade on the spot and rides off; one per team per match. The main menu is rebuilt with the Grubsong ’26 hero banner and a scrolling anthem marquee; the menu theme is an original, anthemic E-minor instrumental, and a new **Story** modal (book button) tells the lore of the Grub crew and their own Major Munch. Dedicated to every grub that made it back. Also in v2.6.6: **Major Munch** — Grub Blasters’ own original mascot (three inches of grub, one tooth, rocket backpack), hand-drawn in SVG for the menu hero, and filling the marquee.
@@ -263,8 +263,7 @@ The project grew through a series of tagged releases:
 - **v2.6.8 — After-Action Report** — The game-over screen now shows an all-time record for the team configuration (e.g. 2 teams × 3 worms — wins per team, draws and matches played), persisted on the device under one localStorage key and shown alongside the existing Score/Kills/Damage line; the record survives corrupt or tampered storage untouched. Each match also names an **MVP** team (damage + 80×kills; higher remaining HP breaks ties), and a **Rematch** button restarts a fresh match with the same settings and mode.
 - **v2.7.1 — Match clock** — the after-action report adds turns played, shots fired and elapsed match time, so a close match can be compared by pace as well as by score.
 
-
-## 🛠️ More from Mark44928
+## 🛠 More from Mark44928
 
 Tiny, dependency-free tools from the same family:
 
