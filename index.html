@@ -662,6 +662,7 @@ let GV=G,sdTurn=16,gravIdx=1,sdIdx=0,retIdx=1,fuelIdx=1;
 const GRAVN=['Low','Normal','High'],GRAVK=[.6,1,1.5],SDN=['Standard','Late','Off'],SDT=[16,25,9999],RETN=['Off','3s','6s'],RETV=[0,3,6],FUELN=['Low','Normal','High'],FUELV=[75,150,250];
 const MAPS=[{n:'Standard',w:1400},{n:'Wide',w:2000},{n:'Epic',w:2800}];
 let FUEL=150;const JET_T=1000,JET_DRAIN=55,SAU_F=240,SAU_T=1500,SAU_DRAIN=38,ZMAX=6;
+const MAX_FALL_VY=700; // terminal downward velocity cap for debris/particles (was bare 700)
 const FONT='system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif';
 let WATER=WATER0,waterTarget=WATER0;
 const PAL=['#ff5252','#3fa9ff','#7dff7d','#ffd54a','#d98bff','#3fe8c9','#ff9b3d','#f0f0f0'];let TC=PAL.slice(0,4),colIdx=[0,1,2,3];let TN=['RED','BLUE','GREEN','GOLD'];
@@ -2076,7 +2077,7 @@ function updateWorld(dt){
     if(b.dead||b.y>WATER-4){barrels.splice(i,1);continue}
     if(solid(b.x,b.y+12))b.vy=0;
     else{
-      b.vy=Math.min((b.vy||0)+GV*dt,700);b.y+=b.vy*dt;
+      b.vy=Math.min((b.vy||0)+GV*dt,MAX_FALL_VY);b.y+=b.vy*dt;
       if(solid(b.x,b.y+12)){
         let g=0;while(g<64&&solid(b.x,b.y+12)){b.y-=.5;g++}
         if(b.vy>110){b.vy*=-.32;SFX.thud()}else b.vy=0;
@@ -2090,7 +2091,7 @@ function updateWorld(dt){
   for(let i=crates.length-1;i>=0;i--){
     const c=crates[i];
     if(c.y<0||(!solid(c.x,c.y+10)&&!barrelAt(c.x,c.y+10))){
-      if(c.chute)c.y+=90*dt;else{c.vy=Math.min(c.vy+GV*dt,700);c.y+=c.vy*dt}
+      if(c.chute)c.y+=90*dt;else{c.vy=Math.min(c.vy+GV*dt,MAX_FALL_VY);c.y+=c.vy*dt}
       if(c.y>=0&&(solid(c.x,c.y+10)||barrelAt(c.x,c.y+10))){c.chute=false;c.vy=0}
     }else{c.chute=false;c.vy=0}
     if(c.y>WATER){splash(c.x,WATER);crates.splice(i,1);continue}
@@ -2098,7 +2099,7 @@ function updateWorld(dt){
   }
   for(let i=graves.length-1;i>=0;i--){
     const g=graves[i];
-    if(!solid(g.x,g.y+9)){g.vy=Math.min(g.vy+GV*dt,700);g.y+=g.vy*dt}else g.vy=0;
+    if(!solid(g.x,g.y+9)){g.vy=Math.min(g.vy+GV*dt,MAX_FALL_VY);g.y+=g.vy*dt}else g.vy=0;
     if(g.y>WATER+10)graves.splice(i,1);
   }
   for(let i=rings.length-1;i>=0;i--){rings[i].t+=dt*2.8;if(rings[i].t>=1)rings.splice(i,1)}
@@ -2459,7 +2460,7 @@ function updateProj(dt){
       const nx=p.x+p.dir*58*dt;let ok=false;
       for(let up=0;up<=6;up++)if(!hit(nx,p.y-up)){p.x=nx;p.y-=up;ok=true;break}
       if(!ok)p.dir*=-1;
-      p.vy=Math.min(p.vy+GV*dt,700);
+      p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);
       const sny=p.y+p.vy*dt;
       if(!hit(p.x,sny))p.y=sny;else{p.vy=0;for(let k=0;k<8&&!hit(p.x,p.y+1);k++)p.y+=1}
       if(p.x<15||p.x>W-15)p.dir*=-1;
@@ -2492,7 +2493,7 @@ function updateProj(dt){
         if(p.charges<=0)dead=true;
       }
       if(!dead){
-        p.vy=Math.min(p.vy+GV*dt,700);
+        p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);
         const sny=p.y+p.vy*dt;
         if(!hit(p.x,sny))p.y=sny;else{p.vy=0;for(let k=0;k<8&&!hit(p.x,p.y+1);k++)p.y+=1}
         const by=p.shooter?p.shooter.team:null;
@@ -2515,7 +2516,7 @@ function updateProj(dt){
       for(let up=0;up<=6;up++)if(!hit(nx,p.y-up)){p.x=nx;p.y-=up;ok=true;break}
       if(!ok){explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null,p.kb);dead=true}
       if(!dead){
-        p.vy=Math.min(p.vy+GV*dt,700);
+        p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);
         const sny=p.y+p.vy*dt;
         if(!hit(p.x,sny))p.y=sny;else{p.vy=0;for(let k=0;k<8&&!hit(p.x,p.y+1);k++)p.y+=1}
         const by=p.shooter?p.shooter.team:null;
@@ -2561,7 +2562,7 @@ function updateProj(dt){
       const nx=p.x+p.dir*(p.type==='cake'?85:45)*dt;let ok=false;
       for(let up=0;up<=6;up++)if(!hit(nx,p.y-up)){p.x=nx;p.y-=up;ok=true;break}
       if(!ok)p.dir*=-1;
-      p.vy=Math.min(p.vy+GV*dt,700);
+      p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);
       const sny=p.y+p.vy*dt;
       if(!hit(p.x,sny))p.y=sny;else{p.vy=0;for(let k=0;k<8&&!hit(p.x,p.y+1);k++)p.y+=1}
       if(p.x<15||p.x>W-15)p.dir*=-1;
@@ -2636,7 +2637,7 @@ function updateProj(dt){
         for(let up=0;up<=6;up++)if(!hit(nx,p.y-up)){p.x=nx;p.y-=up;ok=true;break}
         if(!ok)p.dir*=-1;
         if(p.x<15||p.x>W-15)p.dir*=-1;
-        p.vy=Math.min(p.vy+GV*dt,700);
+        p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);
         const sny=p.y+p.vy*dt;
         if(!hit(p.x,sny))p.y=sny;else{p.vy=0;for(let k=0;k<8&&!hit(p.x,p.y+1);k++)p.y+=1}
         p.hop=(p.hop||0)+dt;if(p.hop>.85&&p.vy===0&&!hit(p.x,p.y-160)){p.hop=0;p.vy=-190}
