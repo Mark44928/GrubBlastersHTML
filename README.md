@@ -16,6 +16,12 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 
 **Play the originals:** [v0.2](https://mark44928.github.io/GrubBlastersHTML/legacy/grub-blasters.html) · [v0.1 prototype](https://mark44928.github.io/GrubBlastersHTML/legacy/4b843022-grub-blasters.html)
 
+<!-- screenshots -->
+
+## Screenshots
+
+![Grub Blasters (live site)](docs/screenshot-web.png)
+
 ## Contents
 
 - [Features](#features)
