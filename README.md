@@ -21,6 +21,7 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 ## Screenshots
 
 ![Grub Blasters (live site)](docs/screenshot-web.png)
+![Grub Blasters in-game battlefield (vs Computer)](docs/screenshot-game.png)
 
 ## Contents
 
