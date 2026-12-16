@@ -3,9 +3,9 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "..", "index.html"), "utf8");
+const src = readFileSync(join(here, "..", "js/qrcode.js"), "utf8");
 const begin = src.indexOf("var qrcode=");
-const end = src.indexOf("\n'use strict';", begin);
+const end = src.length;
 if (begin < 0 || end < 0) {
   console.error("FAIL: embedded qrcode library not found");
   process.exit(1);

@@ -17,7 +17,7 @@
 9. [Core State](#core-state)
 10. [Turn Flow](#turn-flow)
 11. [Gravity & Damage](#gravity--damage)
-12. [Weapons System (73 weapons)](#weapons-system-72-weapons)
+12. [Weapons System (85 weapons)](#weapons-system-85-weapons)
 13. [AI System](#ai-system)
 14. [Rendering Pipeline](#rendering-pipeline)
 15. [Game Loop](#game-loop)
@@ -36,12 +36,12 @@
 
 ## Project Identity
 
-**Grub Blasters** is a turn-based artillery game shipped as **one dependency-free HTML file**. Two to four teams of worms blast each other across procedurally generated, fully destructible terrain on a zoomable 1400–2800 × 800 logical canvas, with a fuel-limited jetpack for mobility.
+**Grub Blasters** is a turn-based artillery game shipped as a dependency-free multi-file shell (`index.html` + `style.css` + `js/*.js`, split mechanically in v3.0.0 from the former single file). Two to four teams of worms blast each other across procedurally generated, fully destructible terrain on a zoomable 1400–3600 × 800 logical canvas, with a fuel-limited jetpack for mobility.
 
 - **Live:** https://mark44928.github.io/GrubBlastersHTML/
 - **Repo:** https://github.com/Mark44928/GrubBlastersHTML
-- **Version:** 2.6.8
-- **File size:** ~364 KB (single file, no dependencies)
+- **Version:** 3.0.0
+- **File size:** ~404 KB total (index.html ~45 KB shell + style.css + js/, no dependencies)
 - **Language:** Vanilla JavaScript (ES6+), HTML5, CSS3
 - **Target:** Mobile browsers (Android/iOS) + Desktop. PWA via inline `data:application/manifest+json` manifest.
 - **Canvas:** 2D context, logical pixels, DPR-capped at 2
@@ -52,17 +52,17 @@
 
 These rules are **absolute**. Violating any breaks the game or the build.
 
-### Rule 1: One File. Forever.
-The entire game lives in `index.html` (style, DOM, script). **Never split it.** Never add a `<script src>`, CDN, font, image, or audio file. Zero dependencies, no build step, no npm, no bundler, no transpiler. If you think you need a second file, you're wrong. Find another way.
+### Rule 1: Split Layout (v3.0.0) — No Build Step.
+The game lives in `index.html` (shell + DOM), `style.css`, and `js/*.js` in load order: qrcode, core, audio, world, replay, worms, weapons, control, render, input, boot. The split was mechanical (v3.0.0): code lines unchanged, only relocated. Never add a CDN, font, image, or audio file. Zero dependencies, no build step, no npm, no bundler, no transpiler. Serve the folder (`make serve`) — a lone copied index.html has no scripts. New code goes in the owning js/ file; keep load order (see Makefile JSFILES).
 
-### Rule 2: Exactly One `<script>` Block.
-`make check` extracts the script with `/<script>([\s\S]*)<\/script>/` and runs `node --check`. A second `<script>` tag silently changes what gets checked — the regex matches the **FIRST** tag only. Verify with `grep -c '<script' index.html` (must be 1).
+### Rule 2: Ordered Classic Scripts, One `'use strict'`.
+Eleven `<script src="js/...">` tags (no async/defer/module) in Makefile JSFILES order, plus the JSON-LD block in `<head>`. `make check` runs `node --check` on every js file, sw.js, AND their concatenation. `'use strict';` appears exactly once (top of `js/core.js`, after qrcode). `tests/test_split.mjs` guards order, DOM-before-script, and concat-parse — keep it green. Classic scripts share one global lexical scope: top-level `let`/`const` are visible to later files but NOT earlier ones at load time (TDZ), and functions hoist only within their own file. DOM ids must exist before the first `<script src>` (the records modal once sat after `</script>` and broke its wiring).
 
 ### Rule 3: Only Publish When Asked.
 Do not `git commit` / `git push` unless the user explicitly asks. When asked, use `make publish MSG="..."`. Never force-push. Never amend published commits. Never push to branches other than `main`.
 
 ### Rule 4: Keep README Size Line In Sync.
-README ends with "About N KB" (round(bytes/1024)). `make check` fails when it drifts. Run `make sync-size` after every `index.html` edit.
+README ends with "About N KB" (round(total-bytes/1024) over index.html + style.css + js/*.js). `make check` fails when it drifts. Run `make sync-size` after every game edit.
 
 ### Rule 5: Preserve Code Style.
 Match surrounding style. Do not reformat. Do not "clean up" code. Do not rename variables. Do not add comments beyond section dividers. The codebase is dense and intentional.
@@ -82,7 +82,9 @@ Run `make check`. Run `make sync-size`. Verify manually. Never say "it works" wi
 
 | Path | Purpose | Edit? |
 |---|---|---|
-| `index.html` | The entire game (style, DOM, script). ~364 KB. | Yes — this is where all work happens |
+| `index.html` | Shell + DOM (~45 KB). Loads style.css and the js/ scripts in order. | Yes |
+| `style.css` | All game CSS, extracted verbatim in v3.0.0. | Yes |
+| `js/qrcode.js`, `js/core.js`, `js/audio.js`, `js/world.js`, `js/replay.js`, `js/worms.js`, `js/weapons.js`, `js/control.js`, `js/render.js`, `js/input.js`, `js/boot.js` | Game JS in load order (see JSFILES in Makefile). Classic scripts sharing one global scope. | Yes — edits go in the owning file |
 | `README.md` | Player-facing docs. | Yes — keep in sync with gameplay changes |
 | `Makefile` | Dev tasks: check, serve, publish, verify. | Rarely |
 | `AGENTS.md` | This file. | Yes — keep current |
@@ -105,10 +107,10 @@ Run `make check`. Run `make sync-size`. Verify manually. Never say "it works" wi
 | Target | What it does | When to use |
 |---|---|---|
 | `make` / `make help` | List targets. | First time |
-| `make check` | Extract script → `node --check` + README size sync. | **Before every publish. After every edit.** |
+| `make check` | `node --check` on every js file + sw.js + concatenation, 8 tests, size + weapon-table sync. | **Before every publish. After every edit.** |
 | `make syntax` | JS syntax check only. | Quick check |
 | `make size` | Report file bytes/KB and what README claims. | Debugging size |
-| `make sync-size` | Rewrite README "About N KB" to match file. | After every index.html edit |
+| `make sync-size` | Rewrite README "About N KB" to match the whole game. | After every game edit |
 | `make serve [PORT=8080]` | Local preview server. | Testing |
 | `make open` | Open the live game on the device. | Manual test |
 | `make status` | Pages build status + live HTTP code. | After publish |
@@ -116,21 +118,21 @@ Run `make check`. Run `make sync-size`. Verify manually. Never say "it works" wi
 | `make publish MSG="..."` | `check` → `git add -A` → commit → push → `verify`. | Only when user asks |
 | `make clean` | Remove temp extraction. | Cleanup |
 
-**Standard edit cycle:** edit `index.html` → `TMPDIR=/data/data/com.termux/files/usr/tmp make check` → `TMPDIR=/data/data/com.termux/files/usr/tmp make sync-size` → re-check → (optional) `make publish MSG="..."`.
+**Standard edit cycle:** edit the owning file (`index.html`/`style.css`/`js/*.js`) → `TMPDIR=/data/data/com.termux/files/usr/tmp make check` → `TMPDIR=/data/data/com.termux/files/usr/tmp make sync-size` → re-check → (optional) `make publish MSG="..."`.
 
 ---
 
 ## Architecture of index.html
 
 ### Layout (3 layers)
-1. **`<style>`** — all CSS (HUD, buttons, menu, safe-area insets, themes).
+1. **`<link>` to `style.css`** — all CSS (HUD, buttons, menu, safe-area insets, themes).
 2. **DOM UI** — `#c` canvas, `#ui` overlay (`#top` team HUD, `#mid` timer + wind, `#bottom` controls) plus `#banner`, `#tip`, `#menu` start card, `#help`/`#custom`/`#settings` overlays, `#schemedit` scheme editor (z-index 10), `#rot` rotate overlay.
-3. **`<script>`** — everything else, `'use strict'`.
+3. **11 classic `<script src>` tags** in Makefile order (qrcode…boot); `'use strict'` once at top of `js/core.js`.
 
 ---
 
 ## Coordinate Model
-- **Logical world:** `W×H` default 1400×800. `W` dynamic per map (`MAPS`: Standard 1400 / Wide 2000 / Epic 2800; `H` stays 800). Set in `newGame()` before `resize()` + terrain/bg/scenery regeneration.
+- **Logical world:** `W×H` default 1400×800. `W` dynamic per map (`MAPS`: Standard 1400 / Wide 2000 / Epic 2800 / Mega 3600; `H` stays 800). Set in `newGame()` before `resize()` + terrain/bg/scenery regeneration.
 - **Camera:** `cam{x,y,z}` with `fit=min(innerWidth/W,innerHeight/H)` and `S()=fit*cam.z`. World→screen: `innerWidth/2+(X-cam.x)*S`. Pointer→world: `cam.x+(clientX-innerWidth/2)/S`.
 - **`camClamp()`** locks view inside world when viewport smaller than map. `cam.z ∈ [1,ZMAX=6]`.
 - **`camFollow(dt)`** targets active worm, midpoint of worm+target for targeted weapons, or first live non-mine projectile during settle.
@@ -179,13 +181,13 @@ endTurn() → next living team → gameOver() if ≤1 team remains
 
 ---
 
-## Weapons System (73 weapons)
+## Weapons System (85 weapons)
 
 | Type | Weapons |
 |---|---|
-| **AIMLESS** (no aim tap) | dynamite, mine, bouncer, herd, uppercut, stinkbug, saucer, xdmg, invuln, parachute, prod, suicide, skip, shield, earthquake, vampire, girder, vacuum, frost, tesla, timebomb, elder, battleaxe, ballgun, flamer, cake, balance |
-| **TARGETED** (tap map, then FIRE) | airstrike, halostrike, munch, teleport, homing, seeker, lightning, carpet, nuke, hornet, colossus, drone, portal, magnet, meteor, blackhole, seismic, sniper, piano |
-| **CHARGE** (hold to charge) | bazooka, grenade, halo, cluster, bunker, homing, seeker, mango, comet, burrow, napalm, bundle, sticky, rubber, splitter, mortar, drone, melon, molotov |
+| **AIMLESS** (no aim tap) | dynamite, mine, bouncer, herd, uppercut, stinkbug, saucer, xdmg, invuln, parachute, prod, suicide, skip, shield, earthquake, vampire, girder, vacuum, frost, tesla, timebomb, elder, battleaxe, ballgun, flamer, cake, balance, heal, shieldwall, sentinel, mirror |
+| **TARGETED** (tap map, then FIRE) | airstrike, halostrike, munch, teleport, homing, seeker, lightning, carpet, nuke, hornet, colossus, drone, portal, magnet, meteor, blackhole, seismic, sniper, piano, aqua, swap |
+| **CHARGE** (hold to charge) | bazooka, grenade, halo, cluster, bunker, homing, seeker, mango, comet, burrow, napalm, bundle, sticky, rubber, splitter, mortar, drone, melon, molotov, lammie, rrampage, baguette, confetti, drill, rope |
 
 **Key behaviors:** Bazooka ∞ammo, wind-affected, 0.25s grace. Bouncer/Feral Grub wander/detonate. Homing: 150px straight then track ≤3rad/s, duds after 5s. Seeker Round: r88, 9s timeout. Mango Bomb: 5 burst (30 HP minis + 10 HP core). Kamikaze: suicidal dig. Mine: 2s arm, <17px trigger, persists turns. Sticky: sticks on contact, 3.5s detonate. Granite Grub: targeted, vertical shaft, 100 dmg. **Always use `useAmmo(id)`** — direct decrement makes `NaN`.
 
@@ -217,7 +219,7 @@ Painter's order: Shake → Background → Clouds → Terrain → Graves → Crat
 ## Input System
 - **Buttons:** `[data-k]` pointer capture. `#fire` hold. `#jump`. `#rst` restart. Shelf rebuilt by `buildWeps()`.
 - **Canvas:** tap selects own worm (<22px) or aims. Drag aims. 2 pointers = pinch zoom. Right/middle drag = `panDrag`. Wheel zoom.
-- **Keyboard:** `KM` maps arrows/WASD. `keyOf()` lowercases (CapsLock-proof). Space charge, Enter/Shift jump, J jetpack, 1–7 weapon, P/Esc pause, H help, R replay.
+- **Gamepad:** left stick move/aim, A jump, RT charge/fire, LB/RB cycle (`cycleWpn`), Start pause. **Keyboard:** `KM` maps arrows/WASD; **Q/E** cycle weapons, **M** minimap, **C** camera recentre. `keyOf()` lowercases (CapsLock-proof). Space charge, Enter/Shift jump, J jetpack, 1–7 weapon, P/Esc pause, H help, R replay.
 - **Backflip:** double-tap jump within 350ms → somersault. Third tap → low backflip.
 - **Pause must gate:** `fire`/`startCharge`/`jump`/`setWpn`. Clear `inp` on `window blur`, `aimDrag` on `pointercancel`.
 
@@ -237,6 +239,7 @@ All reads guarded try/catch. Key entries:
 | `gb_hap` | on | Haptics |
 | `gb_barl` | on | on/oil/drum/off |
 | `grub-blasters-all-time-wins-v1` | unset | All-time per-config record `{ "2-3": {wins[],draws,matches}, … }` keyed by `teamCount-perTeam`; corrupt JSON ignored, values clamped, no network |
+| `gb_minimap` / `gb_adapt` / `gb_voice` | on | v3.0.0 minimap, adaptive-graphics and grub-voice toggles (setup codes carry `mm/ad/vc`) |
 
 ---
 
@@ -251,7 +254,7 @@ All reads guarded try/catch. Key entries:
 ---
 
 ## Change Checklist (Mandatory)
-1. Edit `index.html` (and README if features changed).
+1. Edit the owning file (and README if features changed).
 2. `make check` → `SYNTAX OK` + size sync.
 3. `make sync-size` → update README size line.
 4. Re-run `make check`.
@@ -334,6 +337,12 @@ All reads guarded try/catch. Key entries:
 53. Mines detonate once — `chainFx` drains after `updateProj`.
 54. `cycleAmmo()` imported values snapped to `VALS` (7→6, 9→8).
 55. Every new projectile type MUST set `bn`/`fr` (or `rest`/`stuck`/`rocket` handling) — undefined fields NaN the physics on contact.
+56. **v3.0.0 sheep id is `lammie`** — `sheep` is a legacy WEP_ALIAS source (→bouncer); reusing it breaks `tests/test_scheme_migration.mjs`.
+57. **Mirror Shield** reflect lives at the top of `explode()` and returns before crater/damage — mirrored worm takes nothing, shooter takes the blast. `w.mirror` clears in `startTurn()` (mirrored at spawn as `mirror:false` via init omission — always clear there).
+58. **Sentinel** has a dedicated `updateProj` branch: it must integrate gravity until `rest` (solid/worm/barrel below); firing requires `rest` + line-of-sight scan.
+59. **Match modifiers** (`matchMod`, rolled in `newGame`, banner `#mmbanner`): glass multiplies damage in `damageWorm` (after `dmgBoost`), storm scales `wind` in `startTurn`, rich changes crate cadence, lowgrav scales worm gravity in `stepWorm`, medic doubles health crates in `pickCrate`. Snapshot stores `mod` for restart.
+60. **Minimap** (`drawMinimap`/`mmRefresh`, 0.5s cached terrain scan) + **gamepad** (`pollGamepad`, edge-detected buttons, menu-safe) + **adaptive graphics** (FPS<42→Low, <28→Ultra Low, persists `gb_low`) must never fight manual graphics choice every frame — `adaptCool` gates re-triggering.
+61. **Split (v3.0.0):** tests read their owning file (`test_gif`→world.js, `test_qr`→qrcode.js, `test_share_code`→world.js, `test_scheme_migration`→core+world, `test_settings_lock`→input.js, `test_megagrub`→concat). Moving a function means moving its test pointer too. SW precaches css+js (`grubblasters-v12`) and runtime-caches other same-origin GETs.
 
 ---
 
@@ -397,6 +406,11 @@ This AGENTS.md is the **single source of truth**. If you find a discrepancy betw
 - v2.7.0 — **Grub of Lies** 🐃: a super weapon directly riffed on *Buffalo of Lies*. Charges forward in the direction your grub faces, climbs gentle terrain, cannot jump, and barrels through steep terrain with up to six cave-in bursts (32 HP each). Each wall burst carves a tunnel; it damages enemy worms on contact, collects crates it runs over, then vanishes. Normal scheme gives 1 per team, Pro Mode leaves it out.
 - v2.6.8 — After-Action Report: game-over screen now records an all-time per-configuration result under `grub-blasters-all-time-wins-v1` (wins per team, draws, matches; corrupt JSON ignored, bogus keys/values dropped; no network) and shows it alongside the Score/Kills/Damage line. New MVP line (this match: damage + 80×kills, higher remaining team HP breaks ties) and a 🔁 Rematch button (`newGame(gameMode)`, audio re-init) next to Share result. Per-match MVP stats are deltas off `mvpDmg0`/`mvpKill0` snapshots taken in `newGame()`/`restartMatch()` (session `kdmg`/`kills` are cumulative by design). Service-worker cache bumped to `grubblasters-v6`.
 
-*The game is one file. The rules are absolute. The quality is non-negotiable.*
+- v3.0.0 — MegaGrub (Mega Ultra Overhaul): 12 new weapons (**Grub Sheep** `lammie` 75 + FIRE-detonate, **Rampage Buggy** `rrampage` 3×45 + 25 ram, **Tidal Wave** `aqua` targeted 5-bomb wave, **Field Medic** `heal` +45 HP utility, **Shield Wall** `shieldwall` solid wall, **Ninja Rope** `rope` charge-swing, **Sentry Grub** `sentinel` 12s turret, **Baguette Blast** 55, **Confetti Cannon** harmless party popper, **Mirror Shield** `mirror` reflects next blast at shooter, **Mega Drill** tunnelling rocket, **Swapper** `swap` targeted place-swap) — 85 total. Mega map 3600. Minimap (`#minimap`, tap-to-jump) + match stats (`#mstats`/`openStats`) + career records modal (🏆, resettable). Gamepad polling. Adaptive graphics auto-step. Per-match modifiers (`rollMatchMod`). Storm/Candy skies (6+2), Lava/Candy/Moon terrain (4+3), Storm weather (wxIdx 4). Utility crates (+15 HP + ammo). Setup codes v1 + optional `mm/ad/vc`. Viewport no longer locks zoom (accessibility; in-game pinch camera unchanged). Auto-pause + audio suspend on `visibilitychange`. Service worker `grubblasters-v8`. Structural test `tests/test_megagrub.mjs` wired into `make check`.
 
-*Last updated: 2026-11-18 — Grub Blasters v2.6.8*
+*The game is one folder. The rules are absolute. The quality is non-negotiable.*
+
+- v3.0.0 — The Split: mechanical multi-file layout (`index.html` shell + `style.css` + 11 ordered classic `js/` scripts; code lines unchanged). Records modal moved before the scripts (was unreachable). Makefile checks every file + concatenation; `tests/test_split.mjs` guards order/DOM. SW `grubblasters-v9` precaches the shell.
+- Audit fix (cache `grubblasters-v12`): sentinel falls once (was ×4 gravity + sink through floors, never died in water); swap refuses solid destinations (was: worm embedded in rock, ammo spent); targeted weapons no longer mis-count shots when fired with no mark; Mirror Shield only reflects enemy blasts and splashes the whole shooter team by falloff; frozen worms can no longer charge/jump/fire (were acted through freeze); gamepad stick no longer clobbers keyboard/touch input each frame; adaptive graphics steps back up Low→Medium (was one-way ratchet); stats modal restores prior pause state (was sticky-pause); quit/restart clear replay state; SW ignores cross-origin GETs. Docs: 85-weapon counts + multi-file claims synced.
+
+*Last updated: 2026-12-16 — Grub Blasters v3.0.0*

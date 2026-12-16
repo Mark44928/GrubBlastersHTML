@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const files = ["index.html", "README.md", "AGENTS.md", "legacy/grub-blasters.html", "legacy/4b843022-grub-blasters.html"];
+const files = ["index.html", "style.css", "js/core.js", "js/weapons.js", "README.md", "AGENTS.md", "legacy/grub-blasters.html", "legacy/4b843022-grub-blasters.html"];
 const banned = [
   "Boggy",
   "Worms",

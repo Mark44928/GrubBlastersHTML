@@ -3,12 +3,12 @@
 [![Play: live demo](https://img.shields.io/badge/play-live_demo-ffcb3d?style=flat-square&logo=githubpages&logoColor=black)](https://mark44928.github.io/GrubBlastersHTML/)
 [![GitHub stars](https://img.shields.io/github/stars/Mark44928/GrubBlastersHTML?style=flat-square)](https://github.com/Mark44928/GrubBlastersHTML/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/Mark44928/GrubBlastersHTML?style=flat-square)](https://github.com/Mark44928/GrubBlastersHTML/commits/main)
-[![Single file HTML](https://img.shields.io/badge/single_file-HTML-5fd0ff?style=flat-square)](https://github.com/Mark44928/GrubBlastersHTML)
+[![Multi-file shell](https://img.shields.io/badge/multi--file-HTML-5fd0ff?style=flat-square)](https://github.com/Mark44928/GrubBlastersHTML)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen?style=flat-square)](https://github.com/Mark44928/GrubBlastersHTML)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![CI](https://github.com/Mark44928/GrubBlastersHTML/actions/workflows/ci.yml/badge.svg)](https://github.com/Mark44928/GrubBlastersHTML/actions/workflows/ci.yml)
 
-Grub Blasters is a turn-based artillery game built entirely as a single, dependency-free HTML file. Two to four teams of worms hurl explosives across procedurally generated, fully destructible terrain while the wind shifts every turn. Last team standing wins.
+Grub Blasters is a turn-based artillery game built entirely as a dependency-free web app (index.html shell + style.css + js/). Two to four teams of worms hurl explosives across procedurally generated, fully destructible terrain while the wind shifts every turn. Last team standing wins.
 
 <p align="center"><img src="docs/screenshot-menu.png" width="720" alt="Grub Blasters menu"></p>
 
@@ -40,7 +40,7 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 - Installable as an Android app: open the site in Chrome and tap "Add to Home screen" — it runs fullscreen and landscape like a native app
 - 2–8 worms per team with a starting-HP slider (50–500); health crates and the vampire can heal a worm above its starting HP, like classic artillery
 - Weapon schemes: Normal, Greedy (every weapon unlimited), Pro Mode (scarce specials, no airstrike), and Bazooka Only — or build your own loadout with the 🔨 scheme editor, saved on the device and exportable / importable as JSON
-- Three map sizes — Standard, Wide, and Epic — so big armies never clutter
+- Four map sizes — Standard, Wide, Epic, and Mega (3600×800) — so big armies never clutter
 - Floating islands mode: split the map into 1–6 sky islands that worms battle across
 - Zoomable camera that follows the active worm and any shell in flight (pinch or scroll)
 - Jetpack with a fuel tank — hold  to fly, fuel refills every turn, and CPU teams fly too
@@ -55,7 +55,7 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 - Turn replay: press R (or the 🎬 button) right after a shot to watch the last turn play out again — FIRE cycles play / 3× speed / pause, slow-mo with S, Esc closes; Auto Replay in ⚙ Settings plays every turn back for you
 - **Replay export/import** — export the last turn as **GIF** (10/15/20 FPS, 320/480/640px, once/forever) or **JSON** (including cached terrain), or load a replay file again from ⚙ Settings → Replay
 - **Setup share codes + QR** — Customize → Copy setup code/Load code handles teams, HP, scheme, wind, map size, islands, rules and interface theme; the QR button renders an offline scannable code for the same link
-- **Weapon Codex** — menu → 📚 Weapon Codex opens a searchable, mode-filtered gallery of all 73 weapons with their current-scheme ammo, vector icon and firing mode
+- **Weapon Codex** — menu → 📚 Weapon Codex opens a searchable, mode-filtered gallery of all 85 weapons with their current-scheme ammo, vector icon and firing mode
 - Eleven interface themes: the default Modern look (glassy panels, gradients, tap feedback), the original Classic look, and eight more palettes — Gruvbox (warm retro, #fabd2f accents), Tokyo Night (cool neon, #7aa2f7 accents), Dark (high-contrast night mode), Nord (cool slate, #88c0d0 accents), OLED Dark (pure black, #00ff88 accents), Everforest (warm green, #a7c080 accents), plus Greenit (#7BD88F), Bluney (#7DBBFF) and Yellen (#F2D14E) from the theme families — switch anytime in ⚙ Settings → Interface.
 - A synthesized menu theme song loops on the start screen — turn it off in ⚙ Settings
 - High-graphics mode (default) — detailed worms with animated tails and glossy highlights, textured terrain with grass fringes, rock strata and pebbles, a layered sunlit sky and volumetric clouds, rippling water with shimmer, glow trails and gloss on every projectile, richer explosions, fires, gas and barrels, plus a filmic vignette
@@ -65,8 +65,9 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 - Built-in Help & Controls screen (menu button or the H key)
 - Fully destructible terrain — craters stay, worms fall
 - Shifting wind that bends rockets mid-flight
-- Seventy-three weapons in one tap-to-open shelf menu: bazooka, grenade, dynamite, shotgun, blaze uppercut, mine, bouncer bug, airstrike, **Halo Strike**, **Major Munch**, teleport, halo grenade, cluster bomb, uzi, blowtorch, homing missile, bunker buster, seeker round, mango bomb, comet fist, burrow bomb, lightning, flying saucer, feral grubs, minigun, kamikaze, 1.5x damage, invulnerable, napalm strike, dynamite bundle, carpet bombing, nuke, homing hornet, stinkbug, parachute, prod, suicide bomber, skip, shield, earthquake, vampire, sticky bomb, rubber grenade, girder, granite grub, crate vacuum, splitter, mortar, frost bomb, drone strike, grapple hook, freeze ray, meteor swarm, portal gun, black hole, laser cannon, seismic charge, phoenix, tesla coil, acid spray, time bomb, magnet mine, grub elder, battle axe, sniper rifle, ballgun, flamethrower, cake, piano strike, watermelon, molotov, balance beam
+- Eighty-five weapons in one tap-to-open shelf menu: bazooka, grenade, dynamite, shotgun, blaze uppercut, mine, bouncer bug, airstrike, **Halo Strike**, **Major Munch**, teleport, halo grenade, cluster bomb, uzi, blowtorch, homing missile, bunker buster, seeker round, mango bomb, comet fist, burrow bomb, lightning, flying saucer, feral grubs, minigun, kamikaze, 1.5x damage, invulnerable, napalm strike, dynamite bundle, carpet bombing, nuke, homing hornet, stinkbug, parachute, prod, suicide bomber, skip, shield, earthquake, vampire, sticky bomb, rubber grenade, girder, granite grub, crate vacuum, splitter, mortar, frost bomb, drone strike, grapple hook, freeze ray, meteor swarm, portal gun, black hole, laser cannon, seismic charge, phoenix, tesla coil, acid spray, time bomb, magnet mine, grub elder, battle axe, sniper rifle, ballgun, flamethrower, cake, piano strike, watermelon, molotov, balance beam, grub sheep, rampage buggy, tidal wave, field medic, shield wall, ninja rope, sentry grub, baguette blast, confetti cannon, mirror shield, mega drill, swapper
 - **Offline shell** — a tiny service worker precaches the page, so after the first visit re-launches are instant and the game works offline
+- **v3.0.0 MegaGrub** — twelve new weapons (Grub Sheep, Rampage Buggy, Tidal Wave, Field Medic, Shield Wall, Ninja Rope, Sentry Grub, Baguette Blast, Confetti Cannon, Mirror Shield, Mega Drill, Swapper) for 85 total; **Mega map** (3600×800); **minimap** with tap-to-jump camera + match stats (📊); **gamepad** support (left stick move/aim, A jump, RT fire, LB/RB cycle weapons, Start pause); **adaptive graphics** that auto-step down if FPS drops; **match modifiers** rolled each match (Double Crates, Storm Front, Low Gravity, Glass Grubs, Bounty, Medic Field); **career records** 🏆 view/reset; Storm/Candy skies, Lava/Candy/Moon terrain, Storm weather; utility crates; bigger 44px touch targets; page zoom re-enabled for accessibility; auto-pause when the tab hides
 - **Official mascot: Major Munch** — three inches of grub, one enormous tooth, zero fear. Hand-drawn vector grub in the menu hero, and headlining the Grubsong ’26 anthem
 - The shelf panel shows each weapon's custom vector icon, name, firing mode and remaining ammo
 - Explosive barrels scattered across the map are solid — stand on them, or shoot one to erupt it, chaining into mines and other barrels. Some are oil drums that ignite the ground when they blow. Blow the ground out from under one and it drops (toggle in 🎨 Customize)
@@ -136,6 +137,8 @@ Grub Blasters is a turn-based artillery game built entirely as a single, depende
 | R | Replay the last turn (FIRE cycles play / 3× / pause, S slow-mo, Esc/Enter closes) |
 | H | Open Help & Controls |
 | P / Esc | Pause |
+
+- **Q / E** cycle weapons · **M** toggles minimap · **C** recentres camera · **Gamepad**: left stick move/aim, A jump, RT hold to charge/fire, LB/RB cycle weapons, Start pause.
 
 ## Weapons
 
@@ -216,8 +219,20 @@ Ammo below is for the Normal scheme. **Greedy** makes every weapon unlimited, **
 | Watermelon | 1 per team | Throw it; on detonation five juicy slices (35 each) spray the area |
 | Molotov | 2 per team | Shatters on impact for 25 and leaves a pool of burning ground |
 | Balance Beam | 1 per team | Evens out every living worm's HP across all teams |
+| Grub Sheep | 1 per team | Charged lobbed sheep (75) — press FIRE to detonate mid-flight or on the 8 s fuse |
+| Rampage Buggy | 1 per team | A weaponized buggy charges in your facing direction, ramming enemies (25 contact) and exploding up to 3 times (45 each) |
+| Tidal Wave | 1 per team | Mark a spot — a wave of five bombs rolls in with a huge splash blast |
+| Field Medic | 2 per team | Patch up the active worm for +45 HP (does not end your turn) |
+| Shield Wall | 2 per team | Raise a solid 52×60 metal wall in front of you — blocks shots and blasts |
+| Ninja Rope | 2 per team | Aim and swing — flings your worm toward any surface within range |
+| Sentry Grub | 1 per team | Deploys a turret that shoots the nearest visible enemy every ~1 s for 12 s (12 damage) |
+| Baguette Blast | 2 per team | A charged baguette rocket (55) that bounces before blowing |
+| Confetti Cannon | 2 per team | Party popper — harmless coloured confetti burst, great for celebrations |
+| Mirror Shield | 2 per team | Reflects the next explosion that would hit you back at its shooter (one use) |
+| Mega Drill | 1 per team | A drilling rocket that tunnels through terrain toward your aim point, hurting worms it reaches |
+| Swapper | 1 per team | Mark an enemy grub — swap places with it instantly |
 
-Crates can refill **any weapon that has limited ammo in the active scheme** (the scheme editor decides which weapons that is), or grant 35 HP / cure poison.
+Crates can refill **any weapon that has limited ammo in the active scheme** (the scheme editor decides which weapons that is), grant 35 HP / cure poison, or (utility crates) patch +15 HP plus a random ammo refill.
 
 ## Running locally
 
@@ -236,15 +251,15 @@ make serve    # local preview on :8080
 ```
 
 `make check` extracts the inline game script and runs `node --check` on it, then
-verifies the "About N KB" line in this README matches `index.html`.
+verifies the "About N KB" line in this README matches the whole game (index.html + style.css + js/).
 
 ## Tech
 
-Single file, zero dependencies, vanilla JavaScript and Canvas 2D. Terrain is generated from layered sine noise and rasterized into a pixel mask that powers collision, walking, and cratering. A pannable, zoomable, clamped camera follows the action across maps up to 2800×800, including the optional floating-islands mode. Sound effects are synthesized at runtime with Web Audio. Weather, particles, confetti, taunts, and meteors are all procedural, and the UI uses native system fonts — no downloads. Setup QR codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 373 KB in total.
+Zero dependencies, vanilla JavaScript and Canvas 2D. Since v3.0.0 the game is split mechanically from the old single file: `index.html` (shell + DOM), `style.css`, and eleven ordered classic scripts in `js/` (qrcode, core, audio, world, replay, worms, weapons, control, render, input, boot) that share one global scope exactly as the single script did — serve the folder (or use `make serve`), because a browser cannot load sibling scripts from a lone copied HTML file. Terrain is generated from layered sine noise and rasterized into a pixel mask that powers collision, walking, and cratering. A pannable, zoomable, clamped camera follows the action across maps up to 3600×800, including the optional floating-islands mode. Sound effects are synthesized at runtime with Web Audio. Weather, particles, confetti, taunts, and meteors are all procedural, and the UI uses native system fonts — no downloads. Setup QR codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 405 KB in total.
 
 ## History
 
-Grub Blasters was created by Mark44928 and launched in October 2026 as a single-file, dependency-free HTML5 take on the turn-based artillery formula. The entire game is one `index.html` with zero dependencies, runs in any modern browser, and is published to GitHub Pages at https://mark44928.github.io/GrubBlastersHTML/ under the MIT License.
+Grub Blasters was created by Mark44928 and launched in October 2026 as a single-file, dependency-free HTML5 take on the turn-based artillery formula. The game (v3.0.0+) is `index.html` + `style.css` + `js/*.js` with zero dependencies, runs in any modern browser, and is published to GitHub Pages at https://mark44928.github.io/GrubBlastersHTML/ under the MIT License.
 
 The project grew through a series of tagged releases:
 - **v0.1–v0.2** — early experimental builds; v1.0 committed Oct 17. From legacy/ folder on source code.
@@ -266,6 +281,8 @@ The project grew through a series of tagged releases:
 - **v2.6.6 — Grubsong ’26** — New weapon **🚁 Major Munch**: mark a target, FIRE, and the Grubheli flies over the mark — Major Munch drops one crew Grenade on the spot and rides off; one per team per match. The main menu is rebuilt with the Grubsong ’26 hero banner and a scrolling anthem marquee; the menu theme is an original, anthemic E-minor instrumental, and a new **Story** modal (book button) tells the lore of the Grub crew and their own Major Munch. Dedicated to every grub that made it back. Also in v2.6.6: **Major Munch** — Grub Blasters’ own original mascot (three inches of grub, one tooth, rocket backpack), hand-drawn in SVG for the menu hero, and filling the marquee.
 - **v2.7.0 — Grub of Lies** — New weapon **🐃 Grub of Lies**: a riff on the classic charging-buffalo super weapon — runs in the direction your grub faces, climbs gentle bumps but digs through steep terrain, and detonates up to six cave-in bursts (32 damage each) before vanishing. It chews through walls, damages anything in its path, and collects crates it runs over. Normal scheme gives one per team; Pro Mode leaves it out.
 - **v2.6.8 — After-Action Report** — The game-over screen now shows an all-time record for the team configuration (e.g. 2 teams × 3 worms — wins per team, draws and matches played), persisted on the device under one localStorage key and shown alongside the existing Score/Kills/Damage line; the record survives corrupt or tampered storage untouched. Each match also names an **MVP** team (damage + 80×kills; higher remaining HP breaks ties), and a **Rematch** button restarts a fresh match with the same settings and mode.
+- **v3.0.0 — The Split (MegaGrub layout)** — The 412 KB single file is mechanically split into `index.html` (~45 KB shell), `style.css`, and `js/{qrcode,core,audio,world,replay,worms,weapons,control,render,input,boot}.js` — ordered classic scripts sharing one global scope, code lines unchanged. Also fixes the records modal, which sat after `</script>` and hid its buttons from the load-time wiring. `make check` now syntax-checks every file plus the concatenation, and `tests/test_split.mjs` guards load order and DOM-before-script. Service worker precaches the full shell (cache name bumped with each shipped change; see sw.js).
+- **v3.0.0 — MegaGrub (Mega Ultra Overhaul)** — 12 new weapons (85 total), Mega 3600×800 map, minimap with tap-to-jump + live match stats, gamepad controls, adaptive graphics auto-quality, per-match modifiers (Double Crates, Storm Front, Low Gravity, Glass Grubs, Bounty, Medic Field), career records screen, Storm/Candy sky + Lava/Candy/Moon terrain + Storm weather, utility crates, 44px touch targets, zoom-friendly viewport, and auto-pause on tab hide.
 - **v2.7.1 — Match clock** — the after-action report adds turns played, shots fired and elapsed match time, so a close match can be compared by pace as well as by score.
 
 ## 🛠 More from Mark44928

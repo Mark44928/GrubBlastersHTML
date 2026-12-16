@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "..", "index.html"), "utf8");
+const src = readFileSync(join(here, "..", "js/world.js"), "utf8");
 const begin = src.indexOf("// >>> GIF_BEGIN");
 const end = src.indexOf("// <<< GIF_END");
 if (begin < 0 || end < 0) {

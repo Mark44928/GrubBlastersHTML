@@ -1,9 +1,21 @@
 // Bump when index.html changes so clients pick up the new shell instead of
 // serving a stale cache forever.
-const CACHE_NAME = "grubblasters-v7";
+const CACHE_NAME = "grubblasters-v14";
 const SHELL = [
   "./",
   "./index.html",
+  "./style.css",
+  "./js/qrcode.js",
+  "./js/core.js",
+  "./js/audio.js",
+  "./js/world.js",
+  "./js/replay.js",
+  "./js/worms.js",
+  "./js/weapons.js",
+  "./js/control.js",
+  "./js/render.js",
+  "./js/input.js",
+  "./js/boot.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -31,6 +43,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  if (new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === "navigate") {
     const fresh = fetch(request).then((response) => {
       const clone = response.clone();
@@ -45,6 +58,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(
-    fetch(request).catch(() => caches.match(request))
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
+          const clone = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(request, clone)));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });

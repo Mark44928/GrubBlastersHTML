@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const src = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const src = readFileSync(new URL("../js/input.js", import.meta.url), "utf8");
 const guards = [
   "if(state!=='menu'){syncTeams();syncUI();tip('Start a new match to change teams'",
   "if(state!=='menu'){syncTeams();syncUI();tip('Start a new match to change grubs per team'",
