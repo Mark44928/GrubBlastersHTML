@@ -68,7 +68,7 @@ README ends with "About N KB" (round(total-bytes/1024) over index.html + style.c
 Match surrounding style. Do not reformat. Do not "clean up" code. Do not rename variables. Do not add comments beyond section dividers. The codebase is dense and intentional.
 
 ### Rule 6: Respect Termux Rules.
-Every shell command must run with `TMPDIR=/data/data/com.termux/files/usr/tmp`. No `sudo`, `systemctl`, or FHS paths. `$PREFIX=/data/data/com.termux/files/usr`.
+No `sudo`, `systemctl`, or FHS paths. `$PREFIX=/data/data/com.termux/files/usr`.
 
 ### Rule 7: Never Commit Secrets.
 No API keys, tokens, passwords, or personal data. The game has no backend and no secrets.
@@ -118,7 +118,7 @@ Run `make check`. Run `make sync-size`. Verify manually. Never say "it works" wi
 | `make publish MSG="..."` | `check` → `git add -A` → commit → push → `verify`. | Only when user asks |
 | `make clean` | Remove temp extraction. | Cleanup |
 
-**Standard edit cycle:** edit the owning file (`index.html`/`style.css`/`js/*.js`) → `TMPDIR=/data/data/com.termux/files/usr/tmp make check` → `TMPDIR=/data/data/com.termux/files/usr/tmp make sync-size` → re-check → (optional) `make publish MSG="..."`.
+**Standard edit cycle:** edit the owning file (`index.html`/`style.css`/`js/*.js`) → `make check` → `make sync-size` → re-check → (optional) `make publish MSG="..."`.
 
 ---
 

@@ -36,7 +36,6 @@ Thanks for your interest in contributing! Grub Blasters is a single-file, depend
 ## Dev environment (Termux on Android)
 
 If developing on Termux, follow the rules in `AGENTS.md`:
-- Every shell command must run with `TMPDIR=/data/data/com.termux/files/usr/tmp`.
 - No `sudo`, `systemctl`, or FHS paths.
 - Required tools: `node`, `python3`, `make`, `git`.
 
