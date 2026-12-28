@@ -147,15 +147,15 @@ function crater(x,y,r){
   tctx.globalCompositeOperation='source-atop';tctx.fillStyle='rgba(30,15,5,.85)';tctx.beginPath();tctx.arc(x,y,r+4,0,6.283);tctx.fill();
   tctx.globalCompositeOperation='destination-out';tctx.beginPath();tctx.arc(x,y,r,0,6.283);tctx.fill();
   tctx.globalCompositeOperation='source-over';
-  const x0=Math.max(0,(x-r)|0),x1=Math.min(W-1,(x+r)|0),y0=Math.max(0,(y-r)|0),y1=Math.min(H-1,(y+r)|0);
-  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const dx=i-x,dy=j-y;if(dx*dx+dy*dy<=r*r)mask[j*W+i]=0}
+  const r2=r*r,x0=Math.max(0,Math.ceil(x-r)),x1=Math.min(W-1,Math.floor(x+r)),y0=Math.max(0,Math.ceil(y-r)),y1=Math.min(H-1,Math.floor(y+r));
+  for(let j=y0;j<=y1;j++){const dy=j-y,d=Math.sqrt(r2-dy*dy),a=Math.max(x0,Math.ceil(x-d)),b=Math.min(x1,Math.floor(x+d));if(b>=a)mask.fill(0,j*W+a,j*W+b+1)}
 }
 function tunnel(x,y,r){
   if(rec)rec.ev.push({t:rec.t,k:'t',x,y,r});
   tctx.globalCompositeOperation='destination-out';tctx.beginPath();tctx.arc(x,y,r,0,6.283);tctx.fill();
   tctx.globalCompositeOperation='source-over';
-  const x0=Math.max(0,(x-r)|0),x1=Math.min(W-1,(x+r)|0),y0=Math.max(0,(y-r)|0),y1=Math.min(H-1,(y+r)|0);
-  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const dx=i-x,dy=j-y;if(dx*dx+dy*dy<=r*r)mask[j*W+i]=0}
+  const r2=r*r,x0=Math.max(0,Math.ceil(x-r)),x1=Math.min(W-1,Math.floor(x+r)),y0=Math.max(0,Math.ceil(y-r)),y1=Math.min(H-1,Math.floor(y+r));
+  for(let j=y0;j<=y1;j++){const dy=j-y,d=Math.sqrt(r2-dy*dy),a=Math.max(x0,Math.ceil(x-d)),b=Math.min(x1,Math.floor(x+d));if(b>=a)mask.fill(0,j*W+a,j*W+b+1)}
 }
 function tunnelSeg(x0,y0,x1,y1,r){
   if(rec)rec.ev.push({t:rec.t,k:'s',x0,y0,x1,y1,r});
@@ -392,7 +392,7 @@ function gifLzw(indices) {
     emit(prefix);
     if (next < 4096) {
       dict.set(key, next++);
-      if (next === (1 << codeSize) && codeSize < 12) codeSize++;
+      if (next > (1 << codeSize) && codeSize < 12) codeSize++;
     } else {
       emit(clear);
       dict = new Map();

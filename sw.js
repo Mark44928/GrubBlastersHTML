@@ -1,6 +1,6 @@
 // Bump when index.html changes so clients pick up the new shell instead of
 // serving a stale cache forever.
-const CACHE_NAME = "grubblasters-v14";
+const CACHE_NAME = "grubblasters-v15";
 const SHELL = [
   "./",
   "./index.html",

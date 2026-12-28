@@ -40,7 +40,7 @@
 
 - **Live:** https://mark44928.github.io/GrubBlastersHTML/
 - **Repo:** https://github.com/Mark44928/GrubBlastersHTML
-- **Version:** 3.0.0
+- **Version:** 3.5.0 (Speedy Grub)
 - **File size:** ~404 KB total (index.html ~45 KB shell + style.css + js/, no dependencies)
 - **Language:** Vanilla JavaScript (ES6+), HTML5, CSS3
 - **Target:** Mobile browsers (Android/iOS) + Desktop. PWA via inline `data:application/manifest+json` manifest.
@@ -411,6 +411,7 @@ This AGENTS.md is the **single source of truth**. If you find a discrepancy betw
 *The game is one folder. The rules are absolute. The quality is non-negotiable.*
 
 - v3.0.0 — The Split: mechanical multi-file layout (`index.html` shell + `style.css` + 11 ordered classic `js/` scripts; code lines unchanged). Records modal moved before the scripts (was unreachable). Makefile checks every file + concatenation; `tests/test_split.mjs` guards order/DOM. SW `grubblasters-v9` precaches the shell.
+- v3.5.0 — Speedy Grub: deep rendering/simulation optimization pass with no gameplay changes. Visible-region cropping for bg/terrain blits and water paths, cached water/worm-shield/projectile/crate/grave gradients, row-span mask carving in crater/tunnel, half-rate minimap + gamepad polling, and change-gated HUD DOM writes. SW `grubblasters-v15`.
 - Audit fix (cache `grubblasters-v12`): sentinel falls once (was ×4 gravity + sink through floors, never died in water); swap refuses solid destinations (was: worm embedded in rock, ammo spent); targeted weapons no longer mis-count shots when fired with no mark; Mirror Shield only reflects enemy blasts and splashes the whole shooter team by falloff; frozen worms can no longer charge/jump/fire (were acted through freeze); gamepad stick no longer clobbers keyboard/touch input each frame; adaptive graphics steps back up Low→Medium (was one-way ratchet); stats modal restores prior pause state (was sticky-pause); quit/restart clear replay state; SW ignores cross-origin GETs. Docs: 85-weapon counts + multi-file claims synced.
 
-*Last updated: 2026-12-16 — Grub Blasters v3.0.0*
+*Last updated: 2026-12-27 — Grub Blasters v3.5.0 Speedy Grub*
