@@ -17,19 +17,20 @@ let padPrev={};
 function pollGamepad(){
   if(!navigator.getGamepads)return;
   let gp=null;try{gp=navigator.getGamepads()[0]}catch(e){}
-  if(!gp)return;
+  if(!gp){if(padPrev.claimL){inp.left=false;padPrev.claimL=false}if(padPrev.claimR){inp.right=false;padPrev.claimR=false}if(padPrev.claimJ){inp.jet=false;padPrev.claimJ=false}return}
+  if(state!=='menu'&&(paused||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')||!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide'))){if(padPrev.claimL){inp.left=false;padPrev.claimL=false}if(padPrev.claimR){inp.right=false;padPrev.claimR=false}if(padPrev.claimJ){inp.jet=false;padPrev.claimJ=false}return}
   const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
   const edge=(k,v)=>{const p=!!padPrev[k];padPrev[k]=v;return v&&!p};
   const rel=(k,v)=>{const p=!!padPrev[k];padPrev[k]=v;return !v&&p};
-  if(state==='menu'){$('#b2').textContent='Local Multiplayer';return}
+  if(state==='menu')return;
   const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+  if(edge('pause',b(9)))togglePause();
   if(!aiOn[turnTeam]&&state==='aim'){
     if(ax<-.4){inp.left=true;padPrev.claimL=true}else if(ax>.4){inp.right=true;padPrev.claimR=true}else{if(padPrev.claimL){inp.left=false;padPrev.claimL=false}if(padPrev.claimR){inp.right=false;padPrev.claimR=false}}
     if(b(6)){inp.jet=true;padPrev.claimJ=true}else if(padPrev.claimJ){inp.jet=false;padPrev.claimJ=false}
     if(edge('jump',b(0)||b(3)))jump();
     if(edge('fireD',b(7))){initAudio();startCharge('pad')}
     if(rel('fireU',b(7)))releaseFire('pad');
-    if(edge('pause',b(9)))togglePause();
     if(edge('prev',b(4)))cycleWpn(-1);
     if(edge('next',b(5)))cycleWpn(1);
     if(Math.abs(ay)>.5&&state==='aim'&&!AIMLESS.includes(wpn)){cur&&(cur.aim=Math.max(-1.2,Math.min(1.45,cur.aim+(ay<0?1:-1)*.04)))}
@@ -44,7 +45,7 @@ function frame(t){
     const dt=Math.min(.033,(t-last)/1000||0);last=t;
     if(!paused){const sc=slowT>0?.35:1;if(slowT>0)slowT=Math.max(0,slowT-dt*sc);update(dt*sc)}
     draw();hud();bootTick++;if(bootTick&1){drawMinimap(1/30);pollGamepad()}songCheck();
-    fpsAcc+=dt;fpsN++;if(fpsAcc>=0.5){fpsVal=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;if(adaptOn&&state!=='menu'&&adaptCool<=0){if(fpsVal>0&&fpsVal<28&&!ultra){ultra=true;low=true;med=false;save('gb_low','3');resize();mkBg();initScenery();adaptCool=20;tip('📉 Adaptive graphics: Ultra Low for smoother play',2.5)}else if(fpsVal>0&&fpsVal<42&&!low&&!ultra){low=true;med=false;save('gb_low','1');resize();mkBg();initScenery();adaptCool=20;tip('📉 Adaptive graphics: Low for smoother play',2.5)}else if(fpsVal>=42&&low&&!ultra){low=false;med=true;save('gb_low','2');resize();mkBg();initScenery();adaptCool=20;tip('📈 Adaptive graphics: Medium',2.5)}}if(adaptCool>0)adaptCool-=.5}
+    fpsAcc+=dt;fpsN++;if(fpsAcc>=0.5){fpsVal=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;if(adaptOn&&state!=='menu'&&adaptCool<=0){if(fpsVal>0&&fpsVal<28&&!ultra){ultra=true;low=true;med=false;save('gb_low','3');resize();mkBg();initScenery();adaptCool=20;tip('📉 Adaptive graphics: Potato for smoother play',2.5)}else if(fpsVal>0&&fpsVal<42&&!low&&!ultra){low=true;med=false;save('gb_low','1');resize();mkBg();initScenery();adaptCool=20;tip('📉 Adaptive graphics: Low for smoother play',2.5)}else if(fpsVal>=42&&low&&!ultra){low=false;med=true;save('gb_low','2');resize();mkBg();initScenery();adaptCool=20;tip('📈 Adaptive graphics: Medium',2.5)}}if(adaptCool>0)adaptCool-=.5}
     const fb=fpsOn?$('#fpsBadge'):null;if(fb){fb.textContent=fpsVal+' FPS';fb.classList.toggle('hide',state==='menu')}
   }catch(e){console.error('Frame error',e);if(performance.now()-errT>3000){errT=performance.now();showError('Frame error: '+((e&&e.message)||e))}}
   requestAnimationFrame(frame);

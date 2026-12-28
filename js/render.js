@@ -13,7 +13,7 @@ function update(dt){
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;if(tracers[i].t<=0)tracers.splice(i,1)}
   shake=Math.max(0,shake-dt*20);tipT=Math.max(0,tipT-dt);flashFx=Math.max(0,flashFx-dt*3.2);
   for(let i=muzzles.length-1;i>=0;i--){muzzles[i].t-=dt;if(muzzles[i].t<=0)muzzles.splice(i,1)}
-  if(!low&&weather===1)for(const r of rain){r.y+=r.v*dt;r.x+=wind*26*dt;if(r.y>WATER){r.y=-20;r.x=Math.random()*W}}
+  if(!low&&(weather===1||weather===3))for(const r of rain){r.y+=r.v*dt;r.x+=wind*26*dt;if(r.y>WATER){r.y=-20;r.x=Math.random()*W}}
   if(!low&&weather===2)for(const s of snow){s.p+=dt*1.5;s.y+=s.v*dt;s.x+=(wind*14+Math.sin(s.p)*12)*dt;if(s.y>WATER){s.y=-10;s.x=Math.random()*W}if(s.x<-20)s.x=W+20;if(s.x>W+20)s.x=-20}
   if(!low)for(const f of fireflies){f.p+=dt*1.2;f.x+=Math.cos(f.p)*f.s*dt;f.y+=Math.sin(f.p*1.7)*f.s*.6*dt}
   if(state==='menu')return;
@@ -814,11 +814,11 @@ function drawWater(t,lv){
   const n=Math.max(2,Math.floor((xb-xa)/ws)+1);
   if(waterXs.length<n){waterXs=new Float32Array(n+8);waterYs=new Float32Array(n+8)}
   for(let k=0;k<n;k++){const x=xa+k*ws;waterXs[k]=x;waterYs[k]=wl+Math.sin(x/60+t*2)*4+Math.sin(x/23-t*3)*2}
-  const xh=waterXs[n-1];
+  const tailX=xb,tailY=wl+Math.sin(xb/60+t*2)*4+Math.sin(xb/23-t*3)*2,xh=tailX;
   if(low){
     ctx.fillStyle='rgba(25,105,200,.74)';ctx.beginPath();ctx.moveTo(waterXs[0],H);
     for(let k=0;k<n;k++)ctx.lineTo(waterXs[k],waterYs[k]);
-    ctx.lineTo(xh,H);ctx.fill();
+    ctx.lineTo(tailX,tailY);ctx.lineTo(tailX,H);ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.beginPath();
     for(let k=0;k<n;k++){const x=waterXs[k],y=waterYs[k];k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
     return;
@@ -827,7 +827,7 @@ function drawWater(t,lv){
   const g=waterGrad;
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(waterXs[0],H);
   for(let k=0;k<n;k++)ctx.lineTo(waterXs[k],waterYs[k]);
-  ctx.lineTo(xh,H);ctx.fill();
+  ctx.lineTo(tailX,tailY);ctx.lineTo(tailX,H);ctx.fill();
   ctx.strokeStyle='rgba(120,205,255,.18)';ctx.lineWidth=1.4;
   for(let k=1;k<=3;k++){ctx.beginPath();for(let i=0;i<n;i++){const x=waterXs[i],y=wl+k*11+Math.sin(x/(48+k*9)+t*(1.3+k*.2))*3+Math.sin(x/21-t*2)*1.5;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
   ctx.strokeStyle='rgba(195,238,255,.62)';ctx.lineWidth=2;ctx.beginPath();
@@ -934,7 +934,7 @@ function draw(){
   ctx.globalAlpha=.8;ctx.fillStyle=gnd.leaf;
   if(!low)for(const l of leaves){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.p);ctx.beginPath();ctx.ellipse(0,0,l.s*1.6,l.s*.7,0,0,6.283);ctx.fill();ctx.restore()}
   ctx.globalAlpha=1;
-  if(weather===1){ctx.strokeStyle='rgba(190,215,255,.45)';ctx.lineWidth=2;ctx.beginPath();for(const r of rain){ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-wind*1.6,r.y-r.l)}ctx.stroke()}
+  if(weather===1||weather===3){ctx.strokeStyle='rgba(190,215,255,.45)';ctx.lineWidth=2;ctx.beginPath();for(const r of rain){ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-wind*1.6,r.y-r.l)}ctx.stroke()}
   if(weather===2){ctx.fillStyle='rgba(255,255,255,.85)';for(const s of snow){ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,6.283);ctx.fill()}}
   if(!low)for(const f of fireflies){const a=.4+Math.sin(f.p*2.3)*.35;ctx.globalAlpha=Math.max(.06,a);ctx.fillStyle='#ffe98a';ctx.beginPath();ctx.arc(f.x,f.y,2.2,0,6.283);ctx.fill();ctx.globalAlpha=Math.max(.03,a*.35);ctx.beginPath();ctx.arc(f.x,f.y,5,0,6.283);ctx.fill()}
   ctx.globalAlpha=1;
@@ -982,7 +982,7 @@ function buildTeams(){
 const el={time:$('#time'),wf:$('#wf'),wt:$('#wtxt'),fire:$('#fire'),sd:$('#sd'),tip:$('#tip')};
 let statsWasPaused=false;
 function closeStats(){$('#records').classList.add('hide');if(state!=='menu')paused=statsWasPaused;$('#pause').textContent=paused?'▶':'⏸'}
-function openStats(){statsWasPaused=paused;
+function openStats(){statsWasPaused=paused;if(state!=='menu'){if(!paused){paused=true;charging=false;power=0}$('#pause').textContent='▶'}
   const rb=$('#records');if(!rb)return;
   let rows='';
   for(let t=0;t<teamCount;t++){const ms=matchStats[t]||{dmg:0,kills:0,shots:0,crates:0,healed:0};let hp=0,alive=0;for(const w of worms)if(w.team===t&&w.alive){hp+=w.hp;alive++}rows+='<tr><td style="color:'+TC[t]+'">'+esc(TN[t])+'</td><td>'+alive+' alive</td><td>'+Math.round(hp)+' HP</td><td>'+Math.round(ms.dmg)+' dmg</td><td>'+ms.kills+' kills</td><td>'+ms.shots+' shots</td><td>'+ms.crates+' crates</td></tr>'}
@@ -1024,7 +1024,7 @@ function drawMinimap(dt){
   const vw=innerWidth/S(),vh=innerHeight/S();
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.4;g.strokeRect((cam.x-vw/2)*sx,(cam.y-vh/2)*sy,vw*sx,vh*sy);
 }
-(function(){const mm=$('#minimap');if(mm)mm.addEventListener('pointerdown',e=>{e.preventDefault();const r=mm.getBoundingClientRect();cam.x=Math.max(W*0.05,Math.min(W*0.95,(e.clientX-r.left)/r.width*W));cam.y=Math.max(H*0.08,Math.min(H*0.95,(e.clientY-r.top)/r.height*H));camManual=true;camClamp()});const ms=$('#mstats');if(ms)ms.addEventListener('click',()=>{if(!paused){paused=true;charging=false;power=0;$('#pause').textContent='▶'}openStats()})})();
+(function(){const mm=$('#minimap');if(mm)mm.addEventListener('pointerdown',e=>{e.preventDefault();const r=mm.getBoundingClientRect();cam.x=Math.max(W*0.05,Math.min(W*0.95,(e.clientX-r.left)/r.width*W));cam.y=Math.max(H*0.08,Math.min(H*0.95,(e.clientY-r.top)/r.height*H));camManual=true;camClamp()});const ms=$('#mstats');if(ms)ms.addEventListener('click',()=>{openStats()})})();
 const hudPrev={wfL:'',wfW:'',wt:null,sd:null,hot:null,xd:null,iv:null,sh:null,tN:[],tBar:[],tAct:[],p:null,tip:null,replay:null,tlow:null};
 function hud(){
   if(state==='menu'){return}

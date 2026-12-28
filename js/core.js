@@ -650,7 +650,7 @@ function wIcon(id){return WI_HTML[id]||''}
 const WEPID=new Set(WEP.map(w=>w.id));
 const VALS=[-1,0,1,2,3,4,5,6,8,10];
 const TARGETED=['airstrike','halostrike','munch','teleport','homing','seeker','lightning','carpet','nuke','hornet','colossus','drone','portal','magnet','meteor','blackhole','seismic','sniper','piano','aqua','swap'];
-const GUIDE_V={bazooka:p=>120+p*700,bunker:p=>80+p*600,grenade:p=>80+p*620,halo:p=>80+p*620,cluster:p=>80+p*620,mango:p=>80+p*620,comet:p=>80+p*620,burrow:p=>80+p*600,napalm:p=>80+p*620,bundle:p=>80+p*620,seeker:p=>140+p*560,homing:p=>90+p*430,sticky:p=>80+p*620,rubber:p=>80+p*620,mortar:p=>70+p*580,drone:p=>130+p*500,laser:p=>160+p*450,melon:p=>80+p*620,molotov:p=>80+p*620,baguette:p=>80+p*620,confetti:p=>80+p*560,lammie:p=>80+p*300,rrampage:p=>80+p*400,drill:p=>120+p*500};
+const GUIDE_V={bazooka:p=>120+p*700,splitter:p=>80+p*620,rope:p=>80+p*300,bunker:p=>80+p*600,grenade:p=>80+p*620,halo:p=>80+p*620,cluster:p=>80+p*620,mango:p=>80+p*620,comet:p=>80+p*620,burrow:p=>80+p*600,napalm:p=>80+p*620,bundle:p=>80+p*620,seeker:p=>140+p*560,homing:p=>90+p*430,sticky:p=>80+p*620,rubber:p=>80+p*620,mortar:p=>70+p*580,drone:p=>130+p*500,laser:p=>160+p*450,melon:p=>80+p*620,molotov:p=>80+p*620,baguette:p=>80+p*620,confetti:p=>80+p*560,lammie:p=>80+p*300,rrampage:p=>80+p*400,drill:p=>120+p*500};
 const GUIDE_WIND={bazooka:1,bunker:1};
 const AIMLESS=['dynamite','mine','bouncer','herd','buffalo','uppercut','stinkbug','saucer','xdmg','invuln','parachute','prod','suicide','skip','shield','earthquake','vampire','girder','vacuum','frost','tesla','timebomb','elder','battleaxe','ballgun','flamer','cake','balance','heal','shieldwall','sentinel','mirror'];
 const CHARGE=['bazooka','grenade','halo','cluster','bunker','homing','seeker','mango','comet','burrow','napalm','bundle','sticky','rubber','splitter','mortar','drone','melon','molotov','baguette','confetti','lammie','rrampage','drill','rope'];
@@ -685,7 +685,7 @@ let teamHat=[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 window.addEventListener('error',e=>{console.error('Global error',e);const m=(e&&e.message)||(e&&e.type)||'Unknown error';tip('Error: '+m,4);showError(m)});
 window.addEventListener('unhandledrejection',e=>{console.error('Unhandled rejection',e.reason);const r=e.reason;const m=(r&&r.message)?r.message:(r?String(r):'Unknown error');tip('Error: '+m,4);showError(m)});
-function showError(msg){const d=document.createElement('div');d.style='position:fixed;top:10px;left:10px;right:10px;background:#ff3333;color:#fff;padding:12px;border-radius:8px;z-index:9999;font-family:monospace;font-size:12px;white-space:pre-wrap';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}
+function showError(msg){if(performance.now()-showError.t<3000)return;showError.t=performance.now();const d=document.createElement('div');d.style='position:fixed;top:10px;left:10px;right:10px;background:#ff3333;color:#fff;padding:12px;border-radius:8px;z-index:9999;font-family:monospace;font-size:12px;white-space:pre-wrap';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}
 
 const cv=$('#c'),ctx=cv.getContext('2d');
 if(!ctx){alert('Canvas 2D context not supported');throw new Error('No 2D context');}

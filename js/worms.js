@@ -139,7 +139,7 @@ function stepWorm(w,dt){
     if(aiOn[turnTeam]){if(w.aiJetDir)w.vx+=w.aiJetDir*lat*dt}
     else{if(inp.left)w.vx-=lat*dt;if(inp.right)w.vx+=lat*dt}
     w.vx=Math.max(-vcap,Math.min(vcap,w.vx));
-    if(saucer)w.sau=Math.max(0,w.sau-SAU_DRAIN*dt);else w.fuel=Math.max(0,w.fuel-JET_DRAIN*dt);
+    if(saucer){w.sau=Math.max(0,w.sau-SAU_DRAIN*dt);if(w.sau<=0){w.para=true;w.chute=false;w.vy=0}}else w.fuel=Math.max(0,w.fuel-JET_DRAIN*dt);
     jetSndT-=dt;if(jetSndT<=0){SFX.jet();jetSndT=.12}
     if(saucer){if(!low||Math.random()<.5)parts.push({x:w.x+(Math.random()-.5)*10,y:w.y+9+Math.random()*4,vx:(Math.random()-.5)*30,vy:150+Math.random()*90,life:.22+Math.random()*.18,max:.45,c:Math.random()<.5?'#7ff0ff':'#c9f9ff',s:1.5+Math.random()*1.5,g:40,d:1})}
     else if(!low||Math.random()<.4)parts.push({x:w.x-w.dir*6+(Math.random()-.5)*4,y:w.y+8+Math.random()*4,vx:-w.dir*40+(Math.random()-.5)*60,vy:120+Math.random()*80,life:.25+Math.random()*.2,max:.5,c:Math.random()<.5?'#ffd54a':'#ff8a3c',s:1.5+Math.random()*1.5,g:60,d:1})
@@ -164,15 +164,14 @@ function stepWorm(w,dt){
   }
 }
 function freezeWorm(w,t){
-  if(!w.alive||w.invuln)return;
+  if(!w.alive||w.invuln||!(t>0))return;
   if(w.shield){w.shield=false;texts.push({x:w.x,y:w.y-40,t:1.4,txt:'🛡️ Shield broken!',c:'#7ff0ff'});return}
   const was=Math.max(w.frozen,0);
   w.frozen=t;
   if(was===0){texts.push({x:w.x,y:w.y-34,t:2,txt:'❄️ FROZEN',c:'#98f'});SFX.chute()}
-  if(t<=0)w.shield=false;
 }
 function damageWorm(w,d,by,silent){
-  if(!w.alive||d<=0)return;
+  if(!w.alive||!(d>0)||!Number.isFinite(d))return;
   if(w.invuln)return;
   if(w.shield){w.shield=false;texts.push({x:w.x,y:w.y-40,t:1.4,txt:'🛡️ Shield broken!',c:'#7ff0ff'});return}
   if(dmgBoost)d=Math.ceil(d*1.5);d=Math.ceil(d*mmDmgMult());
@@ -183,6 +182,7 @@ function damageWorm(w,d,by,silent){
   if(w.hp<=0){w.hp=0;killWorm(w,false,by)}
 }
 function killWorm(w,drown,by){
+  if(!w.alive)return;
   w.alive=false;w.hp=0;
   if(drown){splash(w.x,WATER);SFX.splash()}else{boomFx(w.x,w.y,22);SFX.small();if(graves.length>=80)graves.shift();graves.push({x:w.x,y:w.y,vy:0,team:w.team})}
   texts.push({x:w.x,y:w.y-40,t:1.8,txt:w.name+(drown?' swims with the fishes':' is toast'),c:'#fff'});

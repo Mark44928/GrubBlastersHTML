@@ -30,11 +30,11 @@
 <div id="ui">
   <div id="top">
     <div id="teams"></div>
-    <div id="mid"><div id="time">30</div><div id="wind"><i id="wf"></i><u></u></div><div id="wtxt">WIND</div><div id="xd" class="hide">💪 1.5×</div><div id="iv" class="hide">🛡️ INVULN</div><div id="sh" class="hide">🛡️ SHIELD</div><div id="sd"></div></div>
-    <div id="icons"><button class="mini" id="shot" title="Download a screenshot">📷</button><button class="mini hide" id="mstats" title="Match stats" aria-label="Match stats">📊</button><button class="mini" id="replay">🎬</button><button class="mini" id="rst">🔄</button><button class="mini" id="pause">⏸</button><button class="mini" id="gear">⚙️</button><button class="mini" id="quit">✕</button></div>
+    <div id="mid"><div id="time" aria-live="off">30</div><div id="wind"><i id="wf"></i><u></u></div><div id="wtxt">WIND</div><div id="xd" class="hide">💪 1.5×</div><div id="iv" class="hide">🛡️ INVULN</div><div id="sh" class="hide">🛡️ SHIELD</div><div id="sd" aria-live="polite"></div></div>
+    <div id="icons"><button class="mini" id="shot" title="Download a screenshot" aria-label="Screenshot">📷</button><button class="mini hide" id="mstats" title="Match stats" aria-label="Match stats">📊</button><button class="mini" id="replay" title="Replay" aria-label="Replay">🎬</button><button class="mini" id="rst" title="Restart" aria-label="Restart">🔄</button><button class="mini" id="pause" title="Pause" aria-label="Pause">⏸</button><button class="mini" id="gear" title="Settings" aria-label="Settings">⚙️</button><button class="mini" id="quit" title="Quit to menu" aria-label="Quit to menu">✕</button></div>
   </div>
-  <canvas id="minimap" width="176" height="100" class="hide" aria-label="Minimap: tap to jump the camera"></canvas><div id="mmbanner" class="hide" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top));z-index:8;background:rgba(10,20,45,.72);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none"></div><div id="banner"></div>
-  <div id="tip"></div>
+  <canvas id="minimap" width="176" height="100" class="hide" aria-label="Minimap: tap to jump the camera"></canvas><div id="mmbanner" class="hide" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top));z-index:8;background:rgba(10,20,45,.72);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none"></div><div id="banner" aria-live="polite"></div>
+  <div id="tip" aria-live="polite"></div>
   <div id="bottom">
     <div class="grp">
       <button class="btn" data-k="left">◀</button>
@@ -49,62 +49,81 @@
   </div>
 </div>
 <div id="menu"><div class="card menu-card">
-  <div class="grubsong-strip"><span>GRUBSONG ’26 ✦ MAJOR MUNCH ✦ GRUBSONG ’26 ✦ MAJOR MUNCH ✦ </span></div>
+  <div class="menu-bg" aria-hidden="true"></div>
+  <div class="grubsong-strip"><span>GRUBSONG ’26 ✦ MAJOR MUNCH ✦ GRUB BLASTERS ✦ DROP ZONE LIVE ✦ GRUBSONG ’26 ✦ MAJOR MUNCH ✦ GRUB BLASTERS ✦ DROP ZONE LIVE ✦ </span></div>
   <div class="menu-hero">
-    <svg class="mascot" viewBox="0 0 210 176" role="img" aria-label="Major Munch, the official Grub Blasters mascot">
+    <svg class="mascot" viewBox="0 0 240 196" role="img" aria-label="Major Munch, the official Grub Blasters mascot">
     <title>Major Munch — Grub Blasters mascot</title>
     <defs>
-      <linearGradient id="mg-body" x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0" stop-color="#b9905a"/><stop offset=".45" stop-color="#ecc984"/><stop offset="1" stop-color="#fff0bd"/>
-      </linearGradient>
-      <linearGradient id="mg-helm" x1="0" y1="1" x2="0" y2="1">
-        <stop offset="0" stop-color="#567a4e"/><stop offset="1" stop-color="#2a3f28"/>
-      </linearGradient>
-      <linearGradient id="mg-rocket" x1="0" y1="1" x2="1" y2="0">
-        <stop offset="0" stop-color="#8a8f99"/><stop offset=".45" stop-color="#d7dde6"/><stop offset="1" stop-color="#6e747e"/>
-      </linearGradient>
+      <linearGradient id="mg-body" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9a6a36"/><stop offset=".42" stop-color="#e8bd73"/><stop offset=".78" stop-color="#ffe7a4"/><stop offset="1" stop-color="#fff8d6"/></linearGradient>
+      <linearGradient id="mg-helm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2c4429"/><stop offset=".55" stop-color="#648c57"/><stop offset="1" stop-color="#93b87c"/></linearGradient>
+      <linearGradient id="mg-rocket" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#656b76"/><stop offset=".42" stop-color="#e7edf5"/><stop offset=".62" stop-color="#a7b1bf"/><stop offset="1" stop-color="#59606b"/></linearGradient>
+      <linearGradient id="mg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffca3a"/><stop offset="1" stop-color="#d88d12"/></linearGradient>
+      <linearGradient id="mg-flame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff4a8"/><stop offset=".45" stop-color="#ffb02e"/><stop offset="1" stop-color="#e43218"/></linearGradient>
+      <radialGradient id="mg-aura" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#ffe27a" stop-opacity=".34"/><stop offset=".55" stop-color="#ff8f3d" stop-opacity=".1"/><stop offset="1" stop-color="#ff8f3d" stop-opacity="0"/></radialGradient>
+      <radialGradient id="mg-lens" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe28a"/><stop offset="1" stop-color="#e7a214"/></radialGradient>
+      <filter id="mg-shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#050b18" flood-opacity=".55"/></filter>
     </defs>
-    <g>
-      <rect x="150" y="54" width="16" height="34" rx="3" fill="url(#mg-rocket)" stroke="#1f242b" stroke-width="2" transform="rotate(-14 158 71)"/>
-      <path d="M156 46 L168 46 L162 30 Z" fill="#e5533c" stroke="#1f242b" stroke-width="2" stroke-linejoin="round" transform="rotate(-14 162 38)"/>
-      <circle cx="159.5" cy="60" r="3" fill="#222"/>
-      <path d="M148 96 C138 88 126 92 126 92 C126 92 142 100 152 110 Z" fill="none" stroke="#1f242b" stroke-width="8" stroke-linecap="round"/>
-      <circle cx="96" cy="126" r="13" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.4"/>
-      <circle cx="76" cy="118" r="15" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.4"/>
-      <circle cx="56" cy="106" r="17" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.4"/>
-      <circle cx="40" cy="86" r="20" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.4"/>
-      <circle cx="36" cy="56" r="24" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.6"/>
-      <path d="M12 52 a24 24 0 0 1 48 0 C40 44 32 44 12 52 Z" fill="url(#mg-helm)" stroke="#1f2410" stroke-width="2.4" stroke-linejoin="round"/>
-      <line x1="36" y1="32" x2="36" y2="18" stroke="#1f2410" stroke-width="2.4"/>
-      <circle cx="36" cy="14" r="4.6" fill="#ffd54a" stroke="#1f2410" stroke-width="2"/>
-      <rect x="14" y="50" width="44" height="10" rx="5" fill="#f7c948" stroke="#1f2410" stroke-width="2.2"/>
-      <circle cx="25" cy="55" r="6.4" fill="#fff6c8" stroke="#1f2410" stroke-width="2"/>
-      <circle cx="48" cy="55" r="6.4" fill="#fff6c8" stroke="#1f2410" stroke-width="2"/>
-      <circle cx="26.5" cy="55.5" r="2.4" fill="#1f2410"/>
-      <circle cx="49.5" cy="55.5" r="2.4" fill="#1f2410"/>
-      <path d="M28 71 Q36 78 44 71" fill="none" stroke="#1f2410" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M33 74.5 L35.5 77 L38 74" fill="#fff" stroke="#1f2410" stroke-width="1.4" stroke-linejoin="round"/>
-      <circle cx="21" cy="68" r="3.1" fill="rgba(255,120,120,.5)"/>
-      <circle cx="51" cy="68" r="3.1" fill="rgba(255,120,120,.5)"/>
+    <ellipse class="mg-aura" cx="118" cy="98" rx="106" ry="82" fill="url(#mg-aura)"/>
+    <g filter="url(#mg-shadow)">
+      <g opacity=".55" fill="#ffe9a8"><path d="M20 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path d="M212 40 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/></g>
+      <path d="M186 70 L190 59 L195 72 Z" fill="#e5533c" stroke="#1f242b" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M178 100 L186 90 L188 105 Z" fill="#b6372b" stroke="#1f242b" stroke-width="2.2" stroke-linejoin="round"/>
+      <rect x="166" y="56" width="24" height="50" rx="7" fill="url(#mg-rocket)" stroke="#1f242b" stroke-width="2.8" transform="rotate(-14 178 81)"/>
+      <path d="M172 61 L183 58 L184 65 L173 68 Z" fill="#ffcb3d" transform="rotate(-14 178 81)"/>
+      <path d="M176 85 L188 82 L189 91 L177 94 Z" fill="#e5533c" transform="rotate(-14 178 81)"/>
+      <circle cx="182" cy="74" r="3.2" fill="#1f242b"/><circle cx="182" cy="74" r="1.3" fill="#8be9ff"/>
+      <g class="mg-flame"><path d="M170 102 Q176 120 184 132 Q178 126 177 114 Q173 124 166 130 Q170 116 170 102Z" fill="url(#mg-flame)"/></g>
+      <path d="M158 102 C148 90 132 92 127 98 C138 100 149 108 157 118 Z" fill="url(#mg-body)" stroke="#1f2410" stroke-width="3"/>
+      <circle cx="105" cy="125" r="14" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.8"/>
+      <circle cx="83" cy="118" r="16" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.8"/>
+      <circle cx="62" cy="105" r="18" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.8"/>
+      <circle cx="45" cy="84" r="21" fill="url(#mg-body)" stroke="#1f2410" stroke-width="2.8"/>
+      <path d="M88 104 Q98 111 107 106" fill="none" stroke="#fff4c4" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <path d="M65 91 Q76 99 86 94" fill="none" stroke="#fff4c4" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+      <circle cx="40" cy="56" r="26" fill="url(#mg-body)" stroke="#1f2410" stroke-width="3"/>
+      <path d="M15 52 a25 25 0 0 1 50 0 C41 43 31 43 15 52 Z" fill="url(#mg-helm)" stroke="#1f2410" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M20 41 Q38 29 56 40" fill="none" stroke="#c8e7b1" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+      <path d="M41 31 Q48 28 53 34" fill="none" stroke="#e8ffd0" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+      <line x1="40" y1="31" x2="40" y2="17" stroke="#1f2410" stroke-width="2.8"/>
+      <circle class="mg-bulb" cx="40" cy="13" r="5" fill="url(#mg-gold)" stroke="#1f2410" stroke-width="2.2"/>
+      <rect x="17" y="49" width="47" height="12" rx="6" fill="url(#mg-gold)" stroke="#1f2410" stroke-width="2.4"/>
+      <circle cx="29" cy="55" r="7.5" fill="url(#mg-lens)" stroke="#1f2410" stroke-width="2.2"/>
+      <circle cx="52" cy="55" r="7.5" fill="url(#mg-lens)" stroke="#1f2410" stroke-width="2.2"/>
+      <circle cx="30.5" cy="55.5" r="3" fill="#1f2410"/><circle cx="53.5" cy="55.5" r="3" fill="#1f2410"/>
+      <circle cx="28.3" cy="53.2" r="1.1" fill="#fff"/><circle cx="51.3" cy="53.2" r="1.1" fill="#fff"/>
+      <path d="M24 73 Q34 80 43 72" fill="none" stroke="#1f2410" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M31 76.5 L34 79.5 L37 76" fill="#fffdf2" stroke="#1f2410" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M49 77 Q57 83 64 78" fill="none" stroke="#1f2410" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="22" cy="68" r="3.4" fill="rgba(255,115,115,.52)"/><circle cx="57" cy="68" r="3.4" fill="rgba(255,115,115,.52)"/>
+      <path d="M86 139 Q120 153 156 139" fill="none" stroke="#1f2410" stroke-width="2" opacity=".28" stroke-linecap="round"/>
+      <g fill="#ffd54a"><path d="M198 128 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" class="mg-spark"/><circle cx="210" cy="118" r="2"/><circle cx="190" cy="146" r="1.5"/></g>
     </g>
-    <text x="105" y="166" text-anchor="middle" font-family="system-ui" font-weight="800" font-size="15" fill="#ffe9a8" letter-spacing="2">MAJOR MUNCH</text>
+    <text x="120" y="184" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="15" fill="#ffe9a8" letter-spacing="2.4">MAJOR MUNCH</text>
   </svg>
+    <div class="menu-kicker">★ THE GRUBCREW ANTHEM ★</div>
     <div class="menu-hero-title">GRUBSONG ’26</div>
     <div class="menu-hero-sub">THE ANTHEM THE GRUBCREW MARCHES TO</div>
+    <div class="menu-tags"><span>💥 85 weapons</span><span>👥 2–4 teams</span><span>📴 offline PWA</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
   </div>
-  <h1>🐛 Grub Blasters</h1>
+  <h1 class="menu-logo">🐛 Grub Blasters</h1>
   <p id="msg">Turn-based worm artillery. Blast the other team into the sea!</p>
-  <button class="big" id="b2">Local Multiplayer</button>
-  <button class="big alt" id="b1">vs Computer</button>
-  <button class="big alt" id="bcustom">🎨 Customize</button>
-  <button class="big alt" id="bsettings">⚙️ Settings</button>
-  <button class="big alt" id="bhelp">❓ Help &amp; Controls</button>
-  <button class="big alt" id="bcodex">📚 Weapon Codex</button>
-  <button class="big alt" id="bstory">📖 Story: Grub Blasters &amp; Major Munch</button>
-  <button class="big alt" id="brecords">🏆 Career Records</button><button class="big alt" id="bshare">📣 Share this game</button>
-  <p class="hint">Tap or drag the map to aim · hold FIRE to charge · double-tap jump to backflip!</p>
+  <div class="menu-primary">
+    <button class="big" id="b2">⚔️ Local Multiplayer<small>Pass &amp; play · 2–4 teams</small></button>
+    <button class="big alt" id="b1">🤖 vs Computer<small>Battle the CPU crew</small></button>
+  </div>
+  <div class="menu-grid">
+    <button class="big alt" id="bcustom">🎨 Customize</button>
+    <button class="big alt" id="bsettings">⚙️ Settings</button>
+    <button class="big alt" id="bhelp">❓ Help &amp; Controls</button>
+    <button class="big alt" id="bcodex">📚 Weapon Codex</button>
+    <button class="big alt" id="bstory">📖 Story &amp; Lore</button>
+    <button class="big alt" id="brecords">🏆 Career Records</button>
+    <button class="big alt wide" id="bshare">📣 Share this game</button>
+  </div>
+  <p class="hint">Tap or drag to aim · hold FIRE to charge · double-tap jump to backflip!</p>
 </div></div>
-<div id="help" class="hide"><div class="card">
+<div id="help" class="hide" role="dialog" aria-modal="true" aria-label="Help"><div class="card">
   <h1>❓ Help &amp; Controls</h1>
   <h2>Turn</h2>
   <ul>
@@ -199,7 +218,7 @@
   <p class="hint">Whether you win or lose: play one round for the Grub. In memoriam: every grub that made it back.</p>
   <button class="big" id="storyClose">Close</button>
 </div></div>
-<div id="custom" class="hide"><div class="card">
+<div id="custom" class="hide" role="dialog" aria-modal="true" aria-label="Customize"><div class="card">
   <h1>🎨 Customize</h1>
   <div class="cgrid">
     <section class="csec"><h2>Match</h2>
@@ -241,7 +260,7 @@
   </div>
   <button class="big" id="cclose">Done</button>
 </div></div>
-<div id="settings" class="hide"><div class="card">
+<div id="settings" class="hide" role="dialog" aria-modal="true" aria-label="Settings"><div class="card">
   <h1>⚙️ Settings</h1>
   <div class="cgrid">
     <section class="csec"><h2>Audio &amp; Feel</h2>
@@ -257,7 +276,7 @@
        <label class="crow"><span>Interface</span><select id="iface"><option>Modern</option><option>Classic</option><option>Gruvbox</option><option>Tokyo Night</option><option>Dark</option><option>Nord</option><option>OLED Dark</option><option>Everforest</option><option>Greenit</option><option>Bluney</option><option>Yellen</option></select></label>
       <label class="crow"><span>Worm Select</span><select id="wsel"><option>On</option><option>Off</option></select></label>
       <label class="crow"><span>Crate radar</span><select id="radar"><option>On</option><option>Off</option></select></label>
-      <label class="crow"><span>Graphics</span><select id="gfx"><option>High</option><option>Medium</option><option>Low</option><option>Ultra Low</option></select></label>
+      <label class="crow"><span>Graphics</span><select id="gfx"><option>High</option><option>Medium</option><option>Low</option><option>Potato</option></select></label>
       <label class="crow"><span>Fullscreen</span><button id="fs" class="mini">⛶</button></label>
       <label class="crow"><span>Minimap</span><select id="minimapOn"><option>On</option><option>Off</option></select></label>
       <label class="crow"><span>Adaptive graphics</span><select id="adaptOn"><option>On</option><option>Off</option></select></label>
@@ -289,7 +308,7 @@
   <button class="big" id="rexgo">Export</button>
   <button class="big alt" id="rexcancel">Cancel</button>
 </div></div>
-<div id="schemedit" class="hide"><div class="card">
+<div id="schemedit" class="hide" role="dialog" aria-modal="true" aria-label="Scheme editor"><div class="card">
   <h1>🔨 Weapon Schemes</h1>
   <div class="crow"><span>Scheme</span><span class="nbtns"><select id="slist"></select><button class="mini" id="snew" title="New scheme">＋</button></span></div>
   <div class="crow"><span>Name</span><input id="sname" maxlength="14" placeholder="Scheme name"></div>

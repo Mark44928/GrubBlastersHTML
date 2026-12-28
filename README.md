@@ -91,7 +91,7 @@ Grub Blasters is a turn-based artillery game built entirely as a dependency-free
 - Four sky themes (day, sunset, night, dawn) — Auto rolls one per match, Real Time follows your device clock — and four terrain themes (grass, desert, snow, rock)
 - Native system fonts and parallax clouds for a clean, pretty look
 - Procedural sound effects synthesized with Web Audio — no audio files
-- Pause button plus ⚙ Settings — interface theme (Modern / Classic / Gruvbox / Tokyo Night / Dark / Nord / OLED Dark / Everforest / Greenit / Bluney / Yellen), sound, menu song, vibration (haptic feedback on phones), motion (Full / Low / Off — scales screen-shake), graphics (High / Medium / Low / Ultra Low), team labels, FPS counter, auto replay, Worm Select, crate radar, graphics and fullscreen; settings persist in localStorage
+- Pause button plus ⚙ Settings — interface theme (Modern / Classic / Gruvbox / Tokyo Night / Dark / Nord / OLED Dark / Everforest / Greenit / Bluney / Yellen), sound, menu song, vibration (haptic feedback on phones), motion (Full / Low / Off — scales screen-shake), graphics (High / Medium / Low / Potato), team labels, FPS counter, auto replay, Worm Select, crate radar, graphics and fullscreen; settings persist in localStorage
 
 ## How to play
 
@@ -256,7 +256,7 @@ verifies the "About N KB" line in this README matches the whole game (index.html
 
 ## Tech
 
-Zero dependencies, vanilla JavaScript and Canvas 2D. Since v3.0.0 the game is split mechanically from the old single file: `index.html` (shell + DOM), `style.css`, and eleven ordered classic scripts in `js/` (qrcode, core, audio, world, replay, worms, weapons, control, render, input, boot) that share one global scope exactly as the single script did — serve the folder (or use `make serve`), because a browser cannot load sibling scripts from a lone copied HTML file. Terrain is generated from layered sine noise and rasterized into a pixel mask that powers collision, walking, and cratering. A pannable, zoomable, clamped camera follows the action across maps up to 3600×800, including the optional floating-islands mode. Sound effects are synthesized at runtime with Web Audio. Weather, particles, confetti, taunts, and meteors are all procedural, and the UI uses native system fonts — no downloads. Setup QR codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 407 KB in total.
+Zero dependencies, vanilla JavaScript and Canvas 2D. Since v3.0.0 the game is split mechanically from the old single file: `index.html` (shell + DOM), `style.css`, and eleven ordered classic scripts in `js/` (qrcode, core, audio, world, replay, worms, weapons, control, render, input, boot) that share one global scope exactly as the single script did — serve the folder (or use `make serve`), because a browser cannot load sibling scripts from a lone copied HTML file. Terrain is generated from layered sine noise and rasterized into a pixel mask that powers collision, walking, and cratering. A pannable, zoomable, clamped camera follows the action across maps up to 3600×800, including the optional floating-islands mode. Sound effects are synthesized at runtime with Web Audio. Weather, particles, confetti, taunts, and meteors are all procedural, and the UI uses native system fonts — no downloads. Setup QR codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 421 KB in total.
 
 ## History
 

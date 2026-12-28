@@ -341,7 +341,7 @@ All reads guarded try/catch. Key entries:
 57. **Mirror Shield** reflect lives at the top of `explode()` and returns before crater/damage — mirrored worm takes nothing, shooter takes the blast. `w.mirror` clears in `startTurn()` (mirrored at spawn as `mirror:false` via init omission — always clear there).
 58. **Sentinel** has a dedicated `updateProj` branch: it must integrate gravity until `rest` (solid/worm/barrel below); firing requires `rest` + line-of-sight scan.
 59. **Match modifiers** (`matchMod`, rolled in `newGame`, banner `#mmbanner`): glass multiplies damage in `damageWorm` (after `dmgBoost`), storm scales `wind` in `startTurn`, rich changes crate cadence, lowgrav scales worm gravity in `stepWorm`, medic doubles health crates in `pickCrate`. Snapshot stores `mod` for restart.
-60. **Minimap** (`drawMinimap`/`mmRefresh`, 0.5s cached terrain scan) + **gamepad** (`pollGamepad`, edge-detected buttons, menu-safe) + **adaptive graphics** (FPS<42→Low, <28→Ultra Low, persists `gb_low`) must never fight manual graphics choice every frame — `adaptCool` gates re-triggering.
+60. **Minimap** (`drawMinimap`/`mmRefresh`, 0.5s cached terrain scan) + **gamepad** (`pollGamepad`, edge-detected buttons, menu-safe) + **adaptive graphics** (FPS<42→Low, <28→Potato, persists `gb_low`) must never fight manual graphics choice every frame — `adaptCool` gates re-triggering.
 61. **Split (v3.0.0):** tests read their owning file (`test_gif`→world.js, `test_qr`→qrcode.js, `test_share_code`→world.js, `test_scheme_migration`→core+world, `test_settings_lock`→input.js, `test_megagrub`→concat). Moving a function means moving its test pointer too. SW precaches css+js (`grubblasters-v12`) and runtime-caches other same-origin GETs.
 
 ---

@@ -42,7 +42,7 @@ function fire(){
   else if(wpn==='ballgun'){useAmmo('ballgun');proj.push({type:'ballgun',x:sx,y:sy,vx:0,vy:0,dir:w.dir,age:0,life:2.2,tick:0,ax:dx,ay:dy,shooter:w})}
   else if(wpn==='flamer'){useAmmo('flamer');proj.push({type:'flamer',x:sx,y:sy,vx:0,vy:0,dir:w.dir,age:0,life:2,tick:0,ax:dx,ay:dy,shooter:w})}
   else if(wpn==='cake'){useAmmo('cake');const s={type:'cake',x:w.x+w.dir*10,y:w.y-6,vx:0,vy:0,dir:w.dir,wob:0,age:0,fuse:6.5,r:64,dmg:75,shooter:w};proj.push(s);curDet=s;SFX.pick()}
-  else if(wpn==='piano'){if(!target){tip('Tap the map to call the piano',2);return}useAmmo('piano');pend.push({t:1,x:target.x,team:w.team,piano:true});SFX.siren();tip('🎹 PIANO INCOMING!',2);charging=false;power=0;state='settle';retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
+  else if(wpn==='piano'){if(!target){tip('Tap the map to call the piano',2);return}useAmmo('piano');startRec();pend.push({t:1,x:target.x,team:w.team,piano:true});SFX.siren();tip('🎹 PIANO INCOMING!',2);charging=false;power=0;state='settle';retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='melon'){useAmmo('melon');const v=80+power*620;proj.push({type:'melon',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,fuse:2.8,r:42,dmg:30,bn:.4,fr:.6,hr:6,shooter:w});SFX.shot()}
   else if(wpn==='molotov'){useAmmo('molotov');const v=80+power*600;proj.push({type:'molotov',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,r:26,dmg:25,shooter:w});SFX.shot()}
   else if(wpn==='balance'){useAmmo('balance');startRec();let tot=0,n=0;for(const e of worms)if(e.alive){tot+=e.hp;n++}if(n>1){const avg=Math.round(tot/n);flashFx=Math.max(flashFx,.55);for(const e of worms)if(e.alive)rings.push({x:e.x,y:e.y-8,r0:5,r1:28,t:0});for(const e of worms)if(e.alive){const d0=avg-e.hp;if(d0!==0){e.hp=avg;if(d0>0)texts.push({x:e.x,y:e.y-40,t:1.6,txt:'⚖️ +'+d0,c:'#7dff7d'});else texts.push({x:e.x,y:e.y-40,t:1.6,txt:'⚖️ '+d0,c:'#ff9a8a'})}}tip('⚖️ Balance Beam — every worm evens out!',2.5);SFX.pick()}else{tip('⚖️ No justice to serve',1.4);SFX.small()}charging=false;power=0;state='settle';retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
@@ -56,7 +56,7 @@ function fire(){
   else if(wpn==='uppercut'){
     useAmmo('uppercut');startRec();
     const hx=w.x+w.dir*18;let hw2=null;
-    for(const e of worms)if(e.alive&&e!==w&&Math.abs(e.x-hx)<22&&e.y>w.y-60&&e.y<w.y+10){hw2=e;break}
+    for(const e of worms)if(e.alive&&e.team!==w.team&&Math.abs(e.x-hx)<22&&e.y>w.y-60&&e.y<w.y+10){hw2=e;break}
     if(hw2){hw2.vx=w.dir*120;hw2.vy=-420;hw2.air=true;damageWorm(hw2,30,w.team);tunnel(hx,w.y-8,14);rings.push({x:hw2.x,y:hw2.y,r0:6,r1:34,t:0});SFX.bonk()}
     else{tunnel(hx,w.y-8,14);SFX.shot()}
   }
@@ -80,7 +80,7 @@ function fire(){
   else if(wpn==='nuke'){if(!target){tip('Tap the map to target the nuke',2);return}doNuke()}
   else if(wpn==='stinkbug'){useAmmo('stinkbug');const s={type:'stinkbug',x:w.x+w.dir*10,y:w.y-6,vx:0,vy:0,dir:w.dir,wob:0,age:0,fuse:5,r:32,dmg:15,stage:0,shooter:w};proj.push(s);curDet=s;SFX.hiss()}
   else if(wpn==='parachute'){useAmmo('parachute');w.para=true;w.chute=false;w.air=true;w.vy=Math.min(w.vy,-230);w.vx=w.dir*30;tip('🪂 Glide with ◀ ▶ / ▲ ▼ — fire after landing!',2.6);updateWeps();charging=false;power=0;return}
-  else if(wpn==='prod'){useAmmo('prod');const hx=w.x+w.dir*18;let e2=null;for(const e of worms)if(e!==w&&e.alive&&Math.abs(e.x-hx)<16&&Math.abs(e.y-w.y)<14){e2=e;break}if(e2){e2.vx=w.dir*70;e2.vy=-60;e2.air=true;texts.push({x:e2.x,y:e2.y-34,t:1,txt:'👉',c:'#fff'});SFX.bonk()}else{SFX.shot();tip('Prod pokes nothing but air',1.2)}}
+  else if(wpn==='prod'){useAmmo('prod');const hx=w.x+w.dir*18;let e2=null;for(const e of worms)if(e.team!==w.team&&e.alive&&Math.abs(e.x-hx)<16&&Math.abs(e.y-w.y)<14){e2=e;break}if(e2){e2.vx=w.dir*70;e2.vy=-60;e2.air=true;texts.push({x:e2.x,y:e2.y-34,t:1,txt:'👉',c:'#fff'});SFX.bonk()}else{SFX.shot();tip('Prod pokes nothing but air',1.2)}}
   else if(wpn==='suicide'){useAmmo('suicide');startRec();const bx=w.x,by2=w.y-6;for(let k=0;k<(low?8:med?13:18);k++){const a=Math.random()*6.283,s=60+Math.random()*160;parts.push({x:bx,y:by2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:.4+Math.random()*.5,max:.9,c:k%2?'#ffd166':'#ff8a3c',s:1.5+Math.random()*2,g:120,d:.8})}gas.push({x:bx,y:by2-8,life:6,t:0,by:w.team});rings.push({x:bx,y:by2,r0:6,r1:52,t:0});shake=Math.max(shake,7);buzz(50);SFX.boom(40);SFX.gas();explode(bx,by2,34,30,w.team);tip('💀 '+w.name+' took one for the team — poison cloud!',2.5);w.hp=0;killWorm(w,false,w.team)}
   else if(wpn==='shield'){useAmmo('shield');w.shield=true;tip('🛡️ '+w.name+' raises a shield',1.8);SFX.pick();charging=false;power=0;return}
   else if(wpn==='earthquake'){useAmmo('earthquake');for(const e of worms){if(!e.alive||e.team===w.team)continue;if(!e.air){damageWorm(e,30,w.team);e.vy=-220;e.air=true}}tip('🌍 Earthquake!',2);SFX.thud();rings.push({x:W/2,y:H-40,r0:40,r1:W*.6,t:0});shake=Math.max(shake,12);charging=false;power=0;state='settle';startRec();retreat=0;quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
@@ -120,18 +120,19 @@ function fire(){
   else if(wpn==='timebomb'){useAmmo('timebomb');proj.push({type:'timebomb',x:w.x+w.dir*18,y:w.y-8,vx:w.dir*25,vy:-50,age:0,fuse:10,r:0,dmg:80,bn:.2,fr:.3,shooter:w});tip('⏰ Time bomb placed — 10s fuse!',2.5);SFX.tick();charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='magnet'){if(!target){tip('Tap the map to place the magnet mine',2);return}useAmmo('magnet');proj.push({type:'magnet',x:target.x,y:target.y,vx:0,vy:0,age:0,fuse:15,r:80,dmg:0,shooter:w});SFX.pick();tip('🧲 Magnet mine placed — attracts projectiles!',2);charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='lammie'){useAmmo('lammie');const v=80+power*300;proj.push({type:'lammie',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,fuse:8,r:70,dmg:75,bn:.3,fr:.5,hr:6,shooter:w});curDet=proj[proj.length-1];SFX.chitter();tip('🐑 Grub Sheep away — FIRE to detonate!',2)}
-  else if(wpn==='rrampage'){useAmmo('rrampage');proj.push({type:'rrampage',x:w.x+w.dir*20,y:w.y-8,vx:0,vy:0,dir:w.dir,wob:0,age:0,delay:.15,fuse:9,charges:3,chargeTimer:0,r:44,dmg:45,kb:1.2,shooter:w});tip('🛻 Rampage Buggy charging!!',2);SFX.chitter()}
+  else if(wpn==='rrampage'){useAmmo('rrampage');proj.push({type:'rrampage',x:w.x+w.dir*20,y:w.y-8,vx:0,vy:0,dir:w.dir,wob:0,age:0,delay:.15,fuse:9,charges:3,chargeTimer:0,r:44,dmg:45,kb:1.2,shooter:w,hit:new Set()});tip('🛻 Rampage Buggy charging!!',2);SFX.chitter()}
   else if(wpn==='baguette'){useAmmo('baguette');const v=80+power*620;proj.push({type:'baguette',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,fuse:3,r:58,dmg:55,bn:.45,fr:.65,hr:6,shooter:w});SFX.launch()}
   else if(wpn==='confetti'){useAmmo('confetti');const v=80+power*560;proj.push({type:'confetti',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,fuse:1.8,tick:0,r:36,dmg:0,bn:.6,fr:.8,shooter:w});SFX.launch();tip('🎉 Confetti Cannon — party mode!',1.8)}
   else if(wpn==='drill'){useAmmo('drill');const v=120+power*500;proj.push({type:'drill',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,r:52,dmg:45,shooter:w,tx:sx+dx*260,ty:sy+dy*260});SFX.launch()}
   else if(wpn==='aqua'){if(!target){tip('Tap the map to summon the wave',2);return}useAmmo('aqua');pend.push({t:1,x:target.x,team:cur.team,aqua:true});SFX.siren();banner('🌊 TIDAL WAVE INCOMING','#4fc3f7');slowT=Math.max(slowT,1)}
   else if(wpn==='swap'){if(!target){tip('Tap the map to pick a swap target',2);return}let best=null,bd=1e9;for(const e of worms)if(e.alive&&e!==w&&e.team!==w.team){const dd=Math.hypot(e.x-target.x,e.y-target.y);if(dd<bd){bd=dd;best=e}}if(!best||bd>90){tip('No enemy grub near that mark',1.8);charging=false;power=0;return}if(hit(best.x,best.y)||hit(w.x,w.y)||propSolid(best.x,best.y)||propSolid(w.x,w.y)){tip('⇄ Keep-out zone — no room to swap there',2);charging=false;power=0;return}useAmmo('swap');startRec();const ox=w.x,oy=w.y,ex=best.x,ey=best.y;for(let i=0;i<20;i++){const a=Math.random()*6.283,sp=40+Math.random()*110;parts.push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,max:.5,c:'#c9f6ff',s:2,g:0,d:2})}w.x=ex;w.y=ey;best.x=ox;best.y=oy;w.air=best.air=true;w.vx=w.vy=best.vx=best.vy=0;for(let i=0;i<20;i++){const a=Math.random()*6.283,sp=40+Math.random()*110;parts.push({x:ex,y:ey,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,max:.5,c:'#ffd54a',s:2,g:0,d:2})}SFX.tele();tip('⇄ Swapped!',1.6);charging=false;power=0;state='settle';retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='heal'){useAmmo('heal');const amt=45;w.hp+=amt;if(matchStats[w.team])matchStats[w.team].healed+=amt;texts.push({x:w.x,y:w.y-44,t:1.8,txt:'✚ +'+amt,c:'#7dff7d'});SFX.pick();tip('✚ Field Medic patched you up!',1.8);charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
-  else if(wpn==='shieldwall'){useAmmo('shieldwall');startRec();const gx2=w.x+w.dir*46,gy2=w.y-16;if(rec)rec.ev.push({t:rec.t,k:'g',x:gx2,y:gy2});tctx.globalCompositeOperation='source-over';tctx.fillStyle='#5a6a80';tctx.fillRect(gx2-26,gy2-30,52,60);tctx.fillStyle='#a8b7ca';tctx.fillRect(gx2-26,gy2-30,52,6);for(let j=gy2-30;j<gy2+30;j++)for(let i=gx2-26;i<gx2+26;i++){if(i<0||i>=W||j<0||j>=H)continue;mask[j*W+i]=1}texts.push({x:gx2,y:gy2-40,t:1.8,txt:'🧱 Shield Wall',c:'#a8d8ff'});SFX.thud();charging=false;power=0;state='settle';retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
+  else if(wpn==='shieldwall'){useAmmo('shieldwall');startRec();const gx2=Math.round(w.x+w.dir*46),gy2=Math.round(w.y-16);const x0=gx2-26,y0=gy2-30,x1=gx2+26,y1=gy2+30;const blk=[];for(const e of worms)if(e.alive&&e.x+5>x0&&e.x-5<x1&&e.y+9>y0&&e.y-9<y1)blk.push(e);if(rec)rec.ev.push({t:rec.t,k:'g',x:gx2,y:gy2,kind:'wall',w:52,h:60});tctx.globalCompositeOperation='source-over';tctx.fillStyle='#5a6a80';tctx.fillRect(x0,y0,52,60);tctx.fillStyle='#a8b7ca';tctx.fillRect(x0,y0,52,6);for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){if(i<0||i>=W||j<0||j>=H)continue;if(blk.some(e=>i>e.x-5&&i<e.x+5&&j>e.y-9&&j<e.y+9))continue;mask[j*W+i]=1}for(const e of blk){const bx0=Math.max(x0,e.x-5),bx1=Math.min(x1,e.x+5),by0=Math.max(y0,e.y-9),by1=Math.min(y1,e.y+9);if(bx1>bx0&&by1>by0)tctx.clearRect(bx0,by0,bx1-bx0,by1-by0)}texts.push({x:gx2,y:gy2-40,t:1.8,txt:'🧱 Shield Wall',c:'#a8d8ff'});SFX.thud();charging=false;power=0;state='settle';retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='rope'){useAmmo('rope');const gx=w.x+dx*14,gy=w.y-2+dy*14;let hit=false;for(let d=14;d<420;d+=6){const px=gx+dx*d,py=gy+dy*d;if(solid(px,py)||barrelAt(px,py)){hit=true;break}}if(hit){w.vx=dx*300;w.vy=dy*300-60;w.air=true;SFX.launch();tip('🪢 Swung!',1.5)}else{tip('No surface for the rope',1.5);SFX.shot()}charging=false;power=0;state='settle';startRec();retreat=0;quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='sentinel'){useAmmo('sentinel');proj.push({type:'sentinel',x:w.x+w.dir*18,y:w.y-8,vx:w.dir*25,vy:-50,age:0,fuse:12,r:120,dmg:12,shooter:w,tlast:0});tip('🔫 Sentry Grub deployed — it shoots nearby foes!',2);SFX.tick();charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='mirror'){useAmmo('mirror');cur.mirror=true;tip('🪞 Mirror Shield — reflects the next blast back!',2.2);SFX.pick();charging=false;power=0;return}
-  else{useAmmo('shotgun');shots=2;shotT=0;shotD={dx,dy};shotCfg={r:16,dmg:25,spread:0,delay:.5};muzzleFx(sx,sy,Math.atan2(dy,dx),wpn)}
+  else if(wpn==='shotgun'){useAmmo('shotgun');shots=2;shotT=0;shotD={dx,dy};shotCfg={r:16,dmg:25,spread:0,delay:.5};muzzleFx(sx,sy,Math.atan2(dy,dx),wpn)}
+  else{charging=false;power=0;return}
   charging=false;power=0;state='settle';if(!rec)startRec();retreat=(wpn==='bouncer'||wpn==='stinkbug'||wpn==='comet'||wpn==='kamikaze'||wpn==='suicide'||wpn==='elder'||wpn==='cake'||wpn==='ballgun'||wpn==='flamer'||wpn==='herd'||wpn==='buffalo'||aiOn[w.team])?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();
 }
 function doAirstrike(){
@@ -267,7 +268,7 @@ function updateProj(dt){
       const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;
       let bang=solid(nx,ny)||barrelAt(nx,ny);
       if(!bang)for(const e of worms)if(e.alive&&(e!==p.shooter||p.age>.4)&&wormHit(e,nx,ny,3)){bang=true;break}
-      if(!bang){p.x=nx;p.y=ny}else{dead=true;explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null)}
+      if(!bang){p.x=nx;p.y=ny}else{dead=true;explode(nx,ny,p.r,p.dmg,p.shooter?p.shooter.team:null)}
       p.fuse-=dt;if(p.fuse<=0&&!dead){dead=true;explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null)}
       if(!dead&&p.y>WATER){dead=true;splash(p.x,WATER);SFX.splash()}
       if(dead){if(curDet===p)curDet=null;proj.splice(i,1)}
@@ -284,7 +285,7 @@ function updateProj(dt){
         p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);const sny=p.y+p.vy*dt;
         if(!hit(p.x,sny))p.y=sny;else{p.vy=0;for(let k=0;k<8&&!hit(p.x,p.y+1);k++)p.y+=1}
         const by=p.shooter?p.shooter.team:null;
-        for(const e of worms)if(e.alive&&e!==p.shooter&&wormHit(e,p.x,p.y,8)){damageWorm(e,25,by);e.vx+=(e.x<p.x?1:-1)*220;e.vy-=180;e.air=true}
+        for(const e of worms)if(e.alive&&e.team!==by&&!p.hit.has(e)&&wormHit(e,p.x,p.y,8)){p.hit.add(e);damageWorm(e,25,by);e.vx+=(e.x<p.x?1:-1)*220;e.vy-=180;e.air=true}
         p.fuse-=dt;if(p.fuse<=0){dead=true;explode(p.x,p.y,p.r,p.dmg,by,p.kb)}
         else if(p.x<12||p.x>W-12){dead=true;explode(p.x,p.y,p.r,p.dmg,by,p.kb)}
         else if(p.y>WATER){dead=true;splash(p.x,WATER);SFX.splash()}
@@ -320,6 +321,7 @@ function updateProj(dt){
     }
     if(p.type==='sentinel'&&!dead){
       if(!p.rest){p.vy=Math.min((p.vy||0)+GV*dt,MAX_FALL_VY);p.y+=p.vy*dt;p.x+=(p.vx||0)*dt;p.x=Math.max(10,Math.min(W-10,p.x))}
+      if(p.rest&&!solid(p.x,p.y+3)&&!wormAt(null,p.x,p.y+3)&&!barrelAt(p.x,p.y+3)){p.rest=false;p.vy=0}
       if(solid(p.x,p.y+3)||wormAt(null,p.x,p.y+3)||barrelAt(p.x,p.y+3)){p.rest=true;if(solid(p.x,p.y+3)){let g2=0;while(g2<16&&solid(p.x,p.y+3)){p.y-=.5;g2++}}}
       if(p.y>WATER-2){dead=true;splash(p.x,WATER);SFX.splash()}
       p.fuse-=dt;if(p.fuse<=0&&!dead){dead=true;boomFx(p.x,p.y,16);SFX.small()}
@@ -408,9 +410,9 @@ function updateProj(dt){
     if(p.type==='hornet'){
       const wa=Math.atan2(p.ty-p.y,p.tx-p.x);
       p.vx=Math.cos(wa)*260;p.vy=Math.sin(wa)*260;
-      p.x+=p.vx*dt;p.y+=p.vy*dt;
-      if(Math.random()<.3)parts.push({x:p.x-p.vx*dt*.7,y:p.y-p.vy*dt*.7,vx:0,vy:0,life:.3,max:.3,c:'rgba(255,255,255,.55)',s:2,g:0,d:1});
-      if(Math.hypot(p.tx-p.x,p.ty-p.y)<12){dead=true;explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null)}
+      const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;
+      if(solid(nx,ny)||barrelAt(nx,ny)){dead=true;explode(nx,ny,p.r,p.dmg,p.shooter?p.shooter.team:null)}
+      else{p.x=nx;p.y=ny;if(Math.random()<.3)parts.push({x:p.x-p.vx*dt*.7,y:p.y-p.vy*dt*.7,vx:0,vy:0,life:.3,max:.3,c:'rgba(255,255,255,.55)',s:2,g:0,d:1});if(Math.hypot(p.tx-p.x,p.ty-p.y)<12){dead=true;explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null)}}
       if(!dead)for(const e of worms)if(e.alive&&(e!==p.shooter||p.age>.25)&&wormHit(e,p.x,p.y,3)){dead=true;explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null);break}
       if(!dead&&p.y>WATER){dead=true;splash(p.x,WATER);SFX.splash();SFX.buzz()}
       if(!dead&&p.age>6){p.type='bomb';p.vx*=.25;p.vy=Math.max(p.vy,160);SFX.buzz()}
@@ -488,7 +490,7 @@ function updateProj(dt){
       else{
         explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null);
         p.bounces=(p.bounces||0)+1;
-        if(p.bounces>=3||p.y>WATER-10){dead=true;splash(p.x,WATER);SFX.splash()}
+        if(p.bounces>=3||p.y>WATER-10){dead=true;if(p.y>WATER-10){splash(p.x,WATER);SFX.splash()}}
         else{p.vy=-(Math.abs(p.vy)*.3+120);p.y-=2;SFX.thud()}
       }
       if(!dead&&p.y>WATER){dead=true;splash(p.x,WATER);SFX.splash()}
@@ -615,6 +617,7 @@ function updateProj(dt){
       if(!dead&&p.y>WATER){splash(p.x,WATER);SFX.splash();dead=true}
     }
     if(p.type==='drone'&&!dead&&!p.stuck){
+      if(p.age>6){dead=true;explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null)}
       const sp=Math.hypot(p.vx,p.vy)||1;
       if(Math.hypot(p.tx-p.x,p.ty-p.y)<14){dead=true;explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null)}
       const ca=Math.atan2(p.vy,p.vx),wa=Math.atan2(p.ty-p.y,p.tx-p.x);
@@ -623,7 +626,7 @@ function updateProj(dt){
     }
     if(p.type==='tesla'&&!dead&&p.age>(p.tlast||0)){
       p.tlast=(p.tlast||0)+1.2;let zapped=false;
-      for(const e of worms){if(!e.alive||e===p.shooter||Math.hypot(e.x-p.x,e.y-p.y)>p.r+70)continue;zapped=true;damageWorm(e,p.dmg,p.shooter?p.shooter.team:null);e.vx+=(e.x-p.x)*.03;e.vy+=(e.y-p.y)*.03;e.air=true;bolts.push({segs:[[p.x,p.y],[e.x,e.y]],t:.15});rings.push({x:e.x,y:e.y,r0:6,r1:34,t:0})}
+      for(const e of worms){if(!e.alive||e===p.shooter||(p.shooter&&e.team===p.shooter.team)||Math.hypot(e.x-p.x,e.y-p.y)>p.r+70)continue;zapped=true;damageWorm(e,p.dmg,p.shooter?p.shooter.team:null);e.vx+=(e.x-p.x)*.03;e.vy+=(e.y-p.y)*.03;e.air=true;bolts.push({segs:[[p.x,p.y],[e.x,e.y]],t:.15});rings.push({x:e.x,y:e.y,r0:6,r1:34,t:0})}
       for(const b of barrels){if(b.dead||Math.hypot(b.x-p.x,b.y-p.y)>p.r+70)continue;bolts.push({segs:[[p.x,p.y],[b.x,b.y]],t:.15})}
       if(zapped)SFX.thunder();
     }

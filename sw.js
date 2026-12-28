@@ -1,6 +1,6 @@
 // Bump when index.html changes so clients pick up the new shell instead of
 // serving a stale cache forever.
-const CACHE_NAME = "grubblasters-v15";
+const CACHE_NAME = "grubblasters-v18";
 const SHELL = [
   "./",
   "./index.html",
@@ -46,6 +46,7 @@ self.addEventListener("fetch", (event) => {
   if (new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === "navigate") {
     const fresh = fetch(request).then((response) => {
+      if (!response.ok) return response;
       const clone = response.clone();
       const write = caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
       return write.then(() => response, () => response);
