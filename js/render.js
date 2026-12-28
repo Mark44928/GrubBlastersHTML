@@ -106,14 +106,22 @@ function drawWormHi(w,d){
   ctx.beginPath();ctx.ellipse(0,1,6.7,8.3,0,Math.PI*1.08,Math.PI*1.62);ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.34)';ctx.beginPath();ctx.ellipse(-3.4,3.6,1.6,2.6,-.5,0,6.283);ctx.fill();
   ctx.restore();
-  for(const ex of[d*1.4,d*6]){
-    ctx.beginPath();ctx.arc(ex,-2,3.05,0,6.283);ctx.fillStyle='#fff';ctx.fill();
-    ctx.strokeStyle='rgba(90,32,50,.6)';ctx.lineWidth=.9;ctx.stroke();
-    ctx.beginPath();ctx.arc(ex+d*.55,-1.7,2,0,6.283);ctx.fillStyle=TC[w.team];ctx.fill();
-    ctx.strokeStyle='rgba(50,16,30,.55)';ctx.lineWidth=.6;ctx.stroke();
-    ctx.beginPath();ctx.arc(ex+d*.85,-1.5,1.15,0,6.283);ctx.fillStyle='#160f22';ctx.fill();
-    ctx.beginPath();ctx.arc(ex+d*1.25,-2.6,.72,0,6.283);ctx.fillStyle='#fff';ctx.fill();
-    ctx.beginPath();ctx.arc(ex-d*.55,-.9,.38,0,6.283);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fill();
+  const blink=((t+w.x*.013+w.team*.7)%4.1)<.1;
+  if(blink){
+    ctx.strokeStyle='#5a1e30';ctx.lineWidth=1.25;ctx.lineCap='round';
+    for(const ex of[d*1.4,d*6]){ctx.beginPath();ctx.moveTo(ex-2.4,-1.8);ctx.lineTo(ex+2.4,-1.8);ctx.stroke()}
+    ctx.lineCap='butt';
+  }else{
+    const gaze=Math.sin(t*.7+w.x*.02)*.22;
+    for(const ex of[d*1.4,d*6]){
+      ctx.beginPath();ctx.arc(ex,-2,3.05,0,6.283);ctx.fillStyle='#fff';ctx.fill();
+      ctx.strokeStyle='rgba(90,32,50,.6)';ctx.lineWidth=.9;ctx.stroke();
+      ctx.beginPath();ctx.arc(ex+d*.55,-1.7,2,0,6.283);ctx.fillStyle=TC[w.team];ctx.fill();
+      ctx.strokeStyle='rgba(50,16,30,.55)';ctx.lineWidth=.6;ctx.stroke();
+      ctx.beginPath();ctx.arc(ex+d*.85+gaze,-1.5,1.15,0,6.283);ctx.fillStyle='#160f22';ctx.fill();
+      ctx.beginPath();ctx.arc(ex+d*1.25,-2.6,.72,0,6.283);ctx.fillStyle='#fff';ctx.fill();
+      ctx.beginPath();ctx.arc(ex-d*.55,-.9,.38,0,6.283);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fill();
+    }
   }
   ctx.strokeStyle='#70243a';ctx.lineWidth=1.5;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(d*.2,-5.85);ctx.lineTo(d*3.1,-5.15);ctx.stroke();
@@ -141,8 +149,16 @@ function wormInvuln(){if(!wormInvulnGrad){const g=ctx.createRadialGradient(0,1,2
 function drawWorm(w){
   ctx.save();ctx.translate(w.x,w.y);
   if(w.flip>0)ctx.rotate((1-w.flip)*-6.283*w.dir);
-  const d=w.dir,sq=w.air?0:Math.sin(w.wob)*.06;
-  ctx.scale(1+sq,1-sq);
+  const d=w.dir,t=frameNow/1000;
+  const breathe=(!w.air&&w.sau<=0)?Math.sin(t*2.1+w.team*.9+w.x*.01)*.018:0;
+  const stretch=w.air?Math.min(.24,Math.abs(w.vy||0)/1600+Math.abs(w.vx||0)/2600):0;
+  const sq=w.air?0:Math.sin(w.wob)*.06;
+  const squash=w.squash||0;
+  let sx=1+squash*.38-stretch*.45-breathe+sq,sy=1-squash*.55+stretch+breathe-sq;
+  sx=Math.max(.66,Math.min(1.34,sx));sy=Math.max(.66,Math.min(1.34,sy));
+  const tilt=w.air?Math.max(-.16,Math.min(.16,(w.vx||0)/900)):w.slide>0?w.slideDir*.06*Math.min(1,w.slide/70):0;
+  if(tilt)ctx.rotate(tilt);
+  ctx.scale(sx,sy);
   if(w.sau>0){
     ctx.fillStyle='#8fa1b5';ctx.strokeStyle='#8a3a4a';ctx.lineWidth=1.6;
     ctx.beginPath();ctx.ellipse(0,8,11,3.4,0,0,6.283);ctx.fill();ctx.stroke();

@@ -33,7 +33,7 @@ ok("minimap hidden while shelf open", read("js/render.js").includes("panOpen"));
 ok("mstats in icon row", (() => { const h = read("index.html"), a = h.indexOf('<div id="icons">'), b = h.indexOf('id="mstats"'); return a >= 0 && b > a && b < h.indexOf('</div>', a); })());
 ok("mstats not absolutely positioned", !/#mstats\{[^}]*position:absolute/.test(css));
 const sw = read("sw.js");
-ok("sw precaches css+js", sw.includes("./style.css") && sw.includes("./js/boot.js") && sw.includes("grubblasters-v19"));
+ok("sw precaches css+js", sw.includes("./style.css") && sw.includes("./js/boot.js") && sw.includes("grubblasters-v21"));
 ok("minimap interactive", /#minimap\{[^}]*pointer-events:auto/.test(css));
 ok("css braces balanced", (css.match(/\{/g) || []).length === (css.match(/\}/g) || []).length);
 ok("sw skips failed navigations", sw.includes("if (!response.ok) return response;"));

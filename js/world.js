@@ -349,7 +349,7 @@ function newGame(mode){
   teamHat=[0,1,2,3].map(()=>HATS[(Math.random()*HATS.length)|0]);
   slots.forEach((x,i)=>{
     let best=H;for(let dx=-7;dx<=7;dx+=7){let yy=0;while(yy<H&&!solid(x+dx,yy))yy++;best=Math.min(best,yy)}if(best>=H)best=WATER0-20;
-    worms.push({team:tm[i],name:names[i],x,y:best-9,vx:0,vy:0,hp:maxHP,dh:maxHP,dir:x<W/2?1:-1,aim:.5,alive:true,air:true,wob:0,flash:0,flip:0,lowFlip:0,fuel:FUEL,sau:0,jet:false,aiJet:0,aiJetDir:0,invuln:false,para:false,chute:false,shield:false,gasCd:0,poison:0,frozen:0});
+    worms.push({team:tm[i],name:names[i],x,y:best-9,vx:0,vy:0,hp:maxHP,dh:maxHP,dir:x<W/2?1:-1,aim:.5,alive:true,air:true,wob:0,flash:0,flip:0,lowFlip:0,fuel:FUEL,sau:0,jet:false,aiJet:0,aiJetDir:0,invuln:false,para:false,chute:false,shield:false,gasCd:0,poison:0,frozen:0,squash:0,slide:0,slideDir:0});
   });
   cursor=[-1,-1,-1,-1];turnTeam=Math.random()*teamCount|0;wpn='bazooka';
   buildTeams();buildWeps();buildBarrels();captureSnap();

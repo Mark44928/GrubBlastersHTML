@@ -128,6 +128,14 @@ function stepWorm(w,dt){
     return;
   }
   if(w.flip>0)w.flip=Math.max(0,w.flip-dt*(w.lowFlip?2.6:1.4));
+  if(w.squash)w.squash=Math.max(0,w.squash-dt*3.8);
+  if(w.slide>0&&!w.air){
+    w.slide=Math.max(0,w.slide-dt*170);
+    const sdir=w.slideDir||w.dir;const nx=w.x+sdir*w.slide*dt;
+    let moved=false;
+    for(let up=0;up<=6;up++)if(!hitW(w,nx,w.y-up)){w.x=nx;w.y-=up;for(let k=0;k<8&&!hitW(w,w.x,w.y+1);k++)w.y+=1;moved=true;break}
+    if(!moved||w.slide<4)w.slide=0;
+  }
   const saucer=w===cur&&w.sau>0;
   const jetting=w===cur&&!paused&&(state==='aim'||(state==='settle'&&retreat>0))&&(saucer||w.fuel>0)&&((inp.jet&&!aiOn[turnTeam])||w.aiJet>0);
   w.jet=jetting;
@@ -158,7 +166,13 @@ function stepWorm(w,dt){
     const ny=w.y+sy/n;
     if(!hitW(w,w.x,ny))w.y=ny;
     else{
-      if(w.vy>0){const dmg=Math.round((w.vy-480)/9);if(dmg>0)damageWorm(w,dmg);w.air=false;w.vx=0;w.para=false;w.chute=false}
+      if(w.vy>0){
+        const impact=w.vy,dmg=Math.round((impact-480)/9);if(dmg>0)damageWorm(w,dmg);
+        w.squash=Math.min(.65,Math.max(.14,impact/1200));
+        w.slide=Math.min(150,Math.abs(w.vx)*.45);w.slideDir=Math.sign(w.vx)||w.dir;
+        if(!low&&impact>180)for(let k=0;k<5;k++)parts.push({x:w.x+(Math.random()-.5)*12,y:w.y+7,vx:(Math.random()-.5)*70,vy:-Math.random()*35,life:.3+Math.random()*.2,max:.5,c:'#d9c9a3',s:1.5+Math.random()*1.5,g:80,d:1});
+        w.air=false;w.vx=0;w.para=false;w.chute=false;
+      }
       w.vy=0;break;
     }
   }
