@@ -99,8 +99,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 function togglePause(){if(state==='menu'||state==='replay'||rotOn)return;paused=!paused;if(paused){charging=false;power=0;$('#fire').classList.remove('on')}$('#pause').textContent=paused?'▶':'⏸'}
 let helpWasPaused=false,settingsWasPaused=false,customWasPaused=false;
 function toggleHelp(on){const h=$('#help'),show=on!==undefined?on:h.classList.contains('hide');if(show){helpWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');h.classList.remove('hide')}else{h.classList.add('hide');paused=state==='menu'?false:(rotOn?true:helpWasPaused);$('#pause').textContent=paused?'▶':'⏸'}}
-function toggleCustom(on){const c=$('#custom'),show=on!==undefined?on:c.classList.contains('hide');if(show){customWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');c.classList.remove('hide')}else{c.classList.add('hide');paused=state==='menu'?false:(rotOn?true:customWasPaused);$('#pause').textContent=paused?'▶':'⏸'}}
-function toggleSettings(on){const s=$('#settings'),show=on!==undefined?on:s.classList.contains('hide');if(show){settingsWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');s.classList.remove('hide')}else{s.classList.add('hide');paused=state==='menu'?false:(rotOn?true:settingsWasPaused);$('#pause').textContent=paused?'▶':'⏸'}}
+function toggleCustom(on){const c=$('#custom'),show=on!==undefined?on:c.classList.contains('hide');if(show){syncUI();customWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');c.classList.remove('hide')}else{c.classList.add('hide');paused=state==='menu'?false:(rotOn?true:customWasPaused);$('#pause').textContent=paused?'▶':'⏸'}}
+function toggleSettings(on){const s=$('#settings'),show=on!==undefined?on:s.classList.contains('hide');if(show){syncUI();settingsWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');s.classList.remove('hide')}else{s.classList.add('hide');paused=state==='menu'?false:(rotOn?true:settingsWasPaused);$('#pause').textContent=paused?'▶':'⏸'}}
 const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'};
 const keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;
 addEventListener('keydown',e=>{
@@ -191,8 +191,8 @@ function selCh(id,v){
   else if(id==='#ret'){retIdx=Math.max(0,RETN.indexOf(v));save('gb_ret',retIdx)}
   else if(id==='#fuel'){fuelIdx=Math.max(0,FUELN.indexOf(v));FUEL=FUELV[fuelIdx];save('gb_fuel',fuelIdx)}
 }
-['#tms','#cnt','#hp','#tt','#lvl','#sch','#wnd','#crt','#barl','#map','#isl','#ag','#grav','#sdx','#ret','#fuel','#sky','#ter','#wx','#gfx','#smute','#msong','#wsel','#iface','#hap','#radar','#aut','#motion','#tlabels','#fps','#minimapOn','#adaptOn','#voiceOn'].forEach(id=>$(id).addEventListener('change',e=>selCh(id,e.target.value)));
-['#hp','#tt','#wnd'].forEach(id=>$(id).addEventListener('input',e=>selCh(id,e.target.value)));
+['#tms','#cnt','#hp','#tt','#lvl','#sch','#wnd','#crt','#barl','#map','#isl','#ag','#grav','#sdx','#ret','#fuel','#sky','#ter','#wx','#gfx','#smute','#msong','#wsel','#iface','#hap','#radar','#aut','#motion','#tlabels','#fps','#minimapOn','#adaptOn','#voiceOn'].forEach(id=>$(id).addEventListener('change',e=>{selCh(id,e.target.value);syncUI()}));
+['#hp','#tt','#wnd'].forEach(id=>$(id).addEventListener('input',e=>{selCh(id,e.target.value);syncUI()}));
 for(let t=0;t<4;t++){const i=t;$('#tn'+i).style.background=TC[i];$('#tn'+i).onclick=function(){const v=prompt(TN[i]+' team name',TN[i]);if(v===null)return;const s=v.trim().slice(0,12);if(!s)return;TN[i]=s;this.textContent=s;if(nameEls[i])nameEls[i].textContent=s;save('gb_tn'+i,s)};$('#tc'+i).style.background=TC[i];$('#tc'+i).onclick=function(){colIdx[i]=(colIdx[i]+1)%PAL.length;TC[i]=PAL[colIdx[i]];this.style.background=TC[i];$('#tn'+i).style.background=TC[i];if(nameEls[i])nameEls[i].style.color=TC[i];if(barEls[i])barEls[i].style.background=TC[i];save('gb_tc'+i,colIdx[i])}}
 $('#brecords').onclick=()=>openStats();
 $('#recClose').onclick=()=>closeStats();

@@ -6,6 +6,9 @@ const guards = [
   "if(state!=='menu'){syncTeams();syncUI();tip('Start a new match to change grubs per team'",
   "if(state!=='menu'){syncUI();tip('Start a new match to change the map'",
   "if(state!=='menu'){syncUI();tip('Start a new match to change islands'",
+  "if(show){syncUI();customWasPaused=paused",
+  "if(show){syncUI();settingsWasPaused=paused",
+  "addEventListener('change',e=>{selCh(id,e.target.value);syncUI()})",
 ];
 for (const guard of guards) {
   if (!src.includes(guard)) {

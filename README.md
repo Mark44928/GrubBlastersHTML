@@ -197,7 +197,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
   Candy skies, Lava, Candy and Moon terrain, Storm weather; utility crates; 44 px touch
   targets; page zoom re-enabled for accessibility; auto-pause when the tab is hidden.
 - **Mascot**: Major Munch — three inches of grub, one enormous tooth, no sense of fear.
-  Hand-drawn vector art in the menu hero and the face of the Grubsong '26 anthem.
+  His hand-drawn vector art lives in the weapon shelf and Story modal.
 
 ## How to play
 
@@ -420,7 +420,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 417 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 413 KB in total.
 
 ## History
 
