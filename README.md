@@ -405,7 +405,7 @@ make serve    # local preview on :8080
 ```
 
 `make check` syntax-checks every `js/` file, `sw.js` and their concatenation with
-`node --check`, runs the eight test scripts, and verifies that the "About N KB" line below
+`node --check`, runs the nine test scripts, and verifies that the "About N KB" line below
 matches the whole game (index.html + style.css + js/).
 
 ## Tech
@@ -420,7 +420,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 413 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 416 KB in total.
 
 ## History
 
@@ -453,6 +453,7 @@ Releases so far:
 - **v3.0.0 — The Split (MegaGrub layout)** — the 412 KB single file was taken apart mechanically into `index.html` (~45 KB shell), `style.css`, and `js/{qrcode,core,audio,world,replay,worms,weapons,control,render,input,boot}.js`: ordered classic scripts sharing one global scope, with the code lines unchanged. This release also fixed the records modal, which sat after `</script>` and so never got its load-time wiring. `make check` now syntax-checks every file plus the concatenation, and `tests/test_split.mjs` guards load order and DOM-before-script. The service worker precaches the full shell (the cache name is bumped with each shipped change; see sw.js).
 - **v3.0.0 — MegaGrub (Mega Ultra Overhaul)** — 12 new weapons (85 total), the Mega 3600×800 map, a minimap with tap-to-jump and live match stats, gamepad controls, adaptive graphics quality, per-match modifiers (Double Crates, Storm Front, Low Gravity, Glass Grubs, Bounty, Medic Field), a career records screen, Storm and Candy skies plus Lava, Candy and Moon terrain and Storm weather, utility crates, 44 px touch targets, a zoom-friendly viewport, and auto-pause when the tab is hidden.
 - **v3.5.0 — Speedy Grub** — a deep performance pass with no gameplay changes: visible-region cropping for background and terrain blits, a cached water gradient and less wave trigonometry, memoized gradients for projectiles, crates, graves and invulnerability shields, row-span terrain mask carving for craters and tunnels, half-rate minimap and gamepad polling, and HUD DOM writes gated on actual changes. The service worker cache moved to `grubblasters-v15`.
+- **Quirk sweep** — frozen AI turns end promptly; Grub Sheep has no retreat delay and FIRE detonates before retreat-skip; Mirror Shield clears at its owner's next turn and reflects enemy blasts as described; replay export no longer wipes live mines, fires, gas or particles; Shield and Mirror Shield refresh the weapon shelf immediately; invalid Teleport/Portal/Swapper placements no longer count as fired shots; torch and flamethrower skip the shooter's team; Low Gravity now scales all physics; Bounty doubles MVP kill points; manual Graphics selection turns Adaptive graphics off; QR/export modals work with keyboard buttons; the share-copy modal owns input and closes on Esc/backdrop; pointer state clears on rotation and tab hide; setup-code loads keep crate/wind defaults; `#fire` state resets on stats/restart/new-game/quit.
 - **v2.7.1 — Match clock** — the after-action report now includes turns played, shots fired and elapsed match time, so a close match can be compared by pace as well as by score.
 
 ## 🛠 More from Mark44928

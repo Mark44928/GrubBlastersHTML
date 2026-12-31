@@ -250,9 +250,9 @@ function applySetupCode(input){
   if(!o||o.v!==1)return false;
   const num=(v,lo,hi,d)=>{v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d};
   teamCount=num(o.tm,2,4,teamCount);perTeam=num(o.pt,2,8,perTeam);maxHP=num(o.hp,50,500,maxHP);turnSec=num(o.tt,10,60,turnSec);
-  diff=num(o.df,0,DIFF.length-1,diff);schIdx=num(o.sc,0,SCH.length-1,0);windK=num(o.wn,0,2.5,windK);cratesOn=+o.cr?true:false;
+  diff=num(o.df,0,DIFF.length-1,diff);schIdx=num(o.sc,0,SCH.length-1,0);windK=num(o.wn,0,2.5,windK);if(o.cr!==undefined)cratesOn=+o.cr?true:false;
   barrelsOn=o.bl!=='n';barrelOil=o.bl==='o';barrelDrum=o.bl==='d';mapIdx=num(o.mp,0,MAPS.length-1,mapIdx);isl=num(o.il,0,6,isl);guide=+o.ag?true:false;
-  gravIdx=num(o.gr,0,2,gravIdx);GV=G*GRAVK[gravIdx];sdIdx=num(o.sd,0,2,sdIdx);sdTurn=SDT[sdIdx];retIdx=num(o.rt,0,2,retIdx);fuelIdx=num(o.fu,0,2,fuelIdx);FUEL=FUELV[fuelIdx];
+  gravIdx=num(o.gr,0,2,gravIdx);GV=G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1);sdIdx=num(o.sd,0,2,sdIdx);sdTurn=SDT[sdIdx];retIdx=num(o.rt,0,2,retIdx);fuelIdx=num(o.fu,0,2,fuelIdx);FUEL=FUELV[fuelIdx];
   skyIdx=num(o.sk,-1,6,skyIdx);terIdx=num(o.te,-1,6,terIdx);wxIdx=num(o.wx,-1,4,wxIdx);
   if(o.mm!==undefined)minimapOn=!!+o.mm;if(o.ad!==undefined)adaptOn=!!+o.ad;if(o.vc!==undefined)voiceOn=!!+o.vc;
   if(Array.isArray(o.tn))for(let t=0;t<teamCount;t++)if(typeof o.tn[t]==='string'&&o.tn[t].trim())TN[t]=o.tn[t].trim().slice(0,12);
@@ -260,7 +260,7 @@ function applySetupCode(input){
   const themes=['modern','classic','gruvbox','tokyo','dark','nord','oled','everforest','greenit','bluney','yellen'];
   if(themes.includes(o.ui))uiTheme=o.ui;
   save('gb_teams',teamCount);save('gb_per',perTeam);save('gb_hp',maxHP);save('gb_tt',turnSec);save('gb_diff',diff);save('gb_sch',schIdx);
-  save('gb_wnd',windK);save('gb_dv','1');save('gb_crate',cratesOn?'1':'0');save('gb_barl',barrelDrum?'drum':barrelOil?'oil':barrelsOn?'1':'0');save('gb_map',mapIdx);save('gb_isl',isl);
+  save('gb_wnd',windK);save('gb_wndv','1');save('gb_dv','1');save('gb_crate',cratesOn?'1':'0');save('gb_barl',barrelDrum?'drum':barrelOil?'oil':barrelsOn?'1':'0');save('gb_map',mapIdx);save('gb_isl',isl);
   save('gb_guide',guide?'1':'0');save('gb_grav',gravIdx);save('gb_sdv',sdIdx);save('gb_ret',retIdx);save('gb_fuel',fuelIdx);save('gb_sky',skyIdx);save('gb_ter',terIdx);save('gb_wx',wxIdx);
   for(let t=0;t<teamCount;t++){save('gb_tn'+t,TN[t]);save('gb_tc'+t,colIdx[t])}if(o.mm!==undefined)save('gb_minimap',minimapOn?'1':'0');if(o.ad!==undefined)save('gb_adapt',adaptOn?'1':'0');if(o.vc!==undefined)save('gb_voice',voiceOn?'1':'0');
   selCh('#iface',setupLabel(uiTheme));syncTeams();syncUI();return true;
@@ -296,6 +296,7 @@ function shareGame(txt){
 }
 function showCopyModal(u,tx,msg){
   const m=document.createElement('div');
+  m.id='shareCopy';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Share Grub Blasters');
   m.style='position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;font-family:system-ui;padding:24px;gap:12px';
   m.innerHTML='<h3 style="margin:0;color:#ffcb3d">Share Grub Blasters</h3>'
     +(msg?'<p style="margin:0;opacity:.7;font-size:13px;color:#ff6b6b;text-align:center">'+esc(msg)+'</p>':'')
@@ -305,6 +306,7 @@ function showCopyModal(u,tx,msg){
   const inp=m.querySelector('input'),btn=m.querySelector('button');
   inp.value=u;
   btn.onclick=()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx+' '+u).catch(()=>{});tip('Copied!');m.remove()};
+  m.addEventListener('click',e=>{if(e.target===m)m.remove()});
   document.body.appendChild(m);
 }
 function ammoOf(id){const a=ammo[turnTeam];return a&&id in a?a[id]:Infinity}
@@ -332,9 +334,9 @@ function newGame(mode){
   W=MAPS[mapIdx].w;resize();
   aiOn=[false,false,false,false];if(mode==='cpu'){const h=Math.ceil(teamCount/2);for(let t=h;t<teamCount;t++)aiOn[t]=true}
   pickTheme();weather=wxIdx<0?(Math.random()<.3?1:Math.random()<.44?2:0):wxIdx;genTerrain();mkBg();initScenery();
-  worms=[];proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];shots=0;shotsFired=0;matchStarted=performance.now();mvpDmg0=kdmg.slice();mvpKill0=kills.slice();target=null;turnNo=0;curBouncer=null;curDet=null;bolts=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;rec=null;rep=null;repC=null;lastMovie=null;lastWpn=['bazooka','bazooka','bazooka','bazooka'];jumpT=0;comboN=0;comboT=0;dryTurns=0;slowT=0;shake=0;tipMsg='';tipT=0;fireT=0;killFeed=[];camManual=false;charging=false;power=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;
+  worms=[];proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];shots=0;shotsFired=0;matchStarted=performance.now();mvpDmg0=kdmg.slice();mvpKill0=kills.slice();target=null;turnNo=0;curBouncer=null;curDet=null;bolts=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;rec=null;rep=null;repC=null;repCtx=null;lastMovie=null;lastWpn=['bazooka','bazooka','bazooka','bazooka'];jumpT=0;comboN=0;comboT=0;dryTurns=0;slowT=0;shake=0;tipMsg='';tipT=0;fireT=0;killFeed=[];camManual=false;charging=false;chargeHuman=false;chargeSrc='';power=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;$('#fire').classList.remove('on');
   WATER=WATER0;waterTarget=WATER0;paused=false;$('#pause').textContent='⏸';
-  matchMod=rollMatchMod();matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
+  matchMod=rollMatchMod();GV=G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1);matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
   const n=perTeam*teamCount,slots=[];
   if(isl>0&&islands.length){
     const m=islands.length,per=[];for(let k=0;k<m;k++)per.push(0);

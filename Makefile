@@ -52,6 +52,7 @@ check: syntax
 	@node tests/test_settings_lock.mjs
 	@node tests/test_megagrub.mjs
 	@node tests/test_split.mjs
+	@node tests/test_quirks.mjs
 	@sz=$$(cat index.html style.css $(JSFILES) | wc -c | awk '{printf "%.0f", $$1/1024}'); rm=$$(grep -o 'About [0-9]* KB' README.md | grep -o '[0-9]*'); if [ "$$sz" != "$$rm" ]; then echo "SIZE MISMATCH: game is ~$$sz KB, README says ~$$rm KB - run 'make sync-size'"; exit 1; fi; echo "SIZE SYNC OK (~$$sz KB)"
 	@wep=$$(sed -n "s/^const WEP=\(.*\);$$/\1/p" js/core.js | grep -oE "id:'[a-z]+'" js/core.js | wc -l | tr -d ' '); rows=$$(awk '/^\| --- \| --- \| --- \|$$/{inw=1;next} inw&&/^\| /{c++} inw&&/^$$/{inw=0} END{print c}' README.md); if [ "$$wep" != "$$rows" ]; then echo "WEAPON TABLE DRIFT: index.html has $$wep weapons, README table has $$rows rows"; exit 1; fi; echo "WEAPONS OK ($$wep)"
 

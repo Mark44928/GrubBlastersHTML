@@ -18,8 +18,7 @@ function control(dt){
 function startCharge(src){
   if(paused)return;
   if(state==='replay'){if(rep){rep.speed=rep.speed>=3?0:rep.speed>=1?3:1;tip(rep.speed===0?'⏸ Paused':rep.speed>=3?'⏩ 3× speed':'▶ Play',1.2)}return}
-  if(state==='settle'&&retreat>0&&humanTurn()){retreat=0;return}
-  if(state==='settle'&&humanTurn()){initAudio();camManual=false;if(cur&&cur.sau>0){cur.sau=0;cur.vy=0;cur.para=true;cur.chute=false;cur.air=true;tip('🛸 Saucer landed',1.5);return}if(curBouncer){detonateBouncer();return}if(curDet){detonateProj();return}}
+  if(state==='settle'&&humanTurn()){initAudio();camManual=false;if(cur&&cur.sau>0){cur.sau=0;cur.vy=0;cur.para=true;cur.chute=false;cur.air=true;tip('🛸 Saucer landed',1.5);return}if(curBouncer){detonateBouncer();return}if(curDet){detonateProj();return}if(retreat>0){retreat=0;return}}
   if(!humanTurn()||state!=='aim'||charging||!cur||!cur.alive)return;
   if((cur.frozen||0)>0)return;
   chargeHuman=true;chargeSrc=src;
@@ -118,7 +117,7 @@ function torchCut(w,dx,dy){
     if(py>WATER)break;
     tunnelSeg(lx,ly,px,py,9);lx=px;ly=py;
     for(let k=0;k<(low?2:4);k++){const a2=a+(Math.random()-.5)*.9,s=60+Math.random()*160;parts.push({x:px,y:py,vx:Math.cos(a2)*s,vy:Math.sin(a2)*s,life:.3+Math.random()*.3,max:.6,c:k%2?'#ffb300':'#ff5722',s:2+Math.random()*2,g:200,d:1.5})}
-    for(const e of worms)if(e.alive&&e!==w&&!burned.has(e)&&Math.hypot(e.x-px,e.y-py)<12){burned.add(e);damageWorm(e,15,w.team)}
+    for(const e of worms)if(e.alive&&e!==w&&e.team!==w.team&&!burned.has(e)&&Math.hypot(e.x-px,e.y-py)<12){burned.add(e);damageWorm(e,15,w.team)}
   }
   SFX.torch();shake=Math.max(shake,3);
 }
@@ -209,7 +208,7 @@ function pickTarget(w){
 }
 function clearLine(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/4);for(let i=1;i<n;i++){const t=i/n;if(solid(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false}return true}
 function aiTurn(dt){
-  const w=cur,D=DIFF[diff];if((w.frozen||0)>0){if(ai.t>.9){ai.phase='done'}else ai.t+=dt;return}ai.t+=dt;
+  const w=cur,D=DIFF[diff];if((w.frozen||0)>0){if(ai.t>.9){endTurn()}else ai.t+=dt;return}ai.t+=dt;
   if(ai.phase==='wait'){if(ai.t>.9){ai.phase='think';ai.t=0}return}
   if(ai.phase==='think'){
     const tg=pickTarget(w);if(!tg){endTurn();return}

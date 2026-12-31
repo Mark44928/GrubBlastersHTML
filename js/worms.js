@@ -154,7 +154,7 @@ function stepWorm(w,dt){
   }
   if(!w.air&&!hitW(w,w.x,w.y+1))w.air=true;
   if(!w.air){w.vx=0;w.vy=0;return}
-  w.vy+=GV*dt*(matchMod&&matchMod.id==='lowgrav'?.6:1);
+  w.vy+=GV*dt;
   if(w.para){if(!w.chute){w.chute=true;SFX.chute()}const human=w===cur&&!aiOn[turnTeam];if(human){if(inp.left)w.vx-=120*dt;if(inp.right)w.vx+=120*dt}w.vx+=wind*2.5*dt;w.vx=Math.max(-150,Math.min(150,w.vx));const cap=human&&inp.down?135:human&&inp.up?42:72;if(w.vy>cap)w.vy=Math.max(cap,w.vy-1200*dt)}else if(w.chute)w.chute=false;
   let sx=w.vx*dt;const sy=w.vy*dt;
   const n=Math.max(1,Math.ceil(Math.max(Math.abs(sx),Math.abs(sy))));

@@ -106,8 +106,10 @@ const keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;
 addEventListener('keydown',e=>{
   const k=keyOf(e);
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.target&&/^(INPUT|TEXTAREA|SELECT|A)$/.test(e.target.tagName)&&k!=='Escape')return;
-  if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')&&(!$('#menu').classList.contains('hide')||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')))return;
+  const scm=document.getElementById('shareCopy');
+  if(scm){if(k==='Escape'){scm.remove();e.preventDefault();return}if(e.target&&e.target.tagName==='INPUT')return;if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter'))return;if(k!=='Tab')e.preventDefault();return}
+  if(e.target&&/^(INPUT|TEXTAREA|SELECT|A)$/.test(e.target.tagName)&&k!=='Escape'&&e.target.getClientRects().length)return;
+  if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')&&(!$('#menu').classList.contains('hide')||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')||!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide')))return;
   if(!$('#codex').classList.contains('hide')){if(k==='Escape'){closeCodex();e.preventDefault()}else if(!(e.target&&e.target.tagName==='INPUT')&&k!=='Tab')e.preventDefault();return}
   if(!$('#story').classList.contains('hide')){if(k==='Escape'||k==='Enter'){$('#story').classList.add('hide');e.preventDefault()}else if(k!=='Tab')e.preventDefault();return}
   if(!$('#help').classList.contains('hide')){if(k==='Escape'||k==='p'||k==='h')toggleHelp(false);if(k!=='Tab')e.preventDefault();return}
@@ -135,6 +137,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{const k=keyOf(e);if(KM[k])inp[KM[k]]=false;else if(k===' ')releaseFire('key');else if(k==='j')inp.jet=false});
 addEventListener('blur',()=>{inp.left=inp.right=inp.up=inp.down=false;inp.jet=false;charging=false;power=0;$('#fire').classList.remove('on');cvPts.clear();pinch=null;panDrag=null;aimDrag=false});
+addEventListener('orientationchange',()=>{inp.left=inp.right=inp.up=inp.down=false;inp.jet=false;charging=false;chargeHuman=false;chargeSrc='';power=0;$('#fire').classList.remove('on');cvPts.clear();pinch=null;panDrag=null;aimDrag=false});
 
 $('#b2').onclick=()=>{initAudio();newGame('pvp')};
 $('#b1').onclick=()=>{initAudio();newGame('cpu')};
@@ -172,7 +175,7 @@ function selCh(id,v){
   else if(id==='#sky'){skyIdx=Math.max(-1,SKYN.indexOf(v)-1);save('gb_sky',skyIdx)}
   else if(id==='#ter'){terIdx=Math.max(-1,GROUNDN.indexOf(v)-1);save('gb_ter',terIdx)}
   else if(id==='#wx'){wxIdx=Math.max(-1,WXN.indexOf(v)-1);save('gb_wx',wxIdx)}
-  else if(id==='#gfx'){ultra=v==='Potato';low=ultra||v==='Low';med=v==='Medium';save('gb_low',ultra?'3':low?'1':med?'2':'0');resize();mkBg();initScenery()}
+  else if(id==='#gfx'){ultra=v==='Potato';low=ultra||v==='Low';med=v==='Medium';save('gb_low',ultra?'3':low?'1':med?'2':'0');if(adaptOn){adaptOn=false;save('gb_adapt','0')}resize();mkBg();initScenery()}
         else if(id==='#iface'){uiTheme=v==='Tokyo Night'?'tokyo':v==='Nord'?'nord':v==='OLED Dark'?'oled':v==='Everforest'?'everforest':v==='Greenit'?'greenit':v==='Bluney'?'bluney':v==='Yellen'?'yellen':v.toLowerCase();document.body.classList.remove('modern','classic','gruvbox','tokyo','dark','nord','oled','everforest','greenit','bluney','yellen');document.body.classList.add(uiTheme);if(uiTheme==='dark'||uiTheme==='oled'||uiTheme==='everforest'||uiTheme==='yellen')document.body.classList.add('modern');save('gb_ui',uiTheme)}
   else if(id==='#smute'){muted=v==='Off';saveMute()}
   else if(id==='#msong'){songOn=v==='On';save('gb_song',songOn?'1':'0');if(!songOn)stopSong()}
@@ -186,7 +189,7 @@ function selCh(id,v){
   else if(id==='#hap'){hap=v==='On';save('gb_hap',hap?'1':'0')}
   else if(id==='#radar'){radar=v==='On';save('gb_radar',radar?'1':'0')}
   else if(id==='#aut'){autoRep=v==='On';save('gb_auto',autoRep?'1':'0')}
-  else if(id==='#grav'){gravIdx=Math.max(0,GRAVN.indexOf(v));GV=G*GRAVK[gravIdx];save('gb_grav',gravIdx)}
+  else if(id==='#grav'){gravIdx=Math.max(0,GRAVN.indexOf(v));GV=G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1);save('gb_grav',gravIdx)}
   else if(id==='#sdx'){sdIdx=Math.max(0,SDN.indexOf(v));sdTurn=SDT[sdIdx];save('gb_sdv',sdIdx)}
   else if(id==='#ret'){retIdx=Math.max(0,RETN.indexOf(v));save('gb_ret',retIdx)}
   else if(id==='#fuel'){fuelIdx=Math.max(0,FUELN.indexOf(v));FUEL=FUELV[fuelIdx];save('gb_fuel',fuelIdx)}
@@ -208,7 +211,7 @@ $('#cqr').onclick=showSetupQr;$('#qrclose').onclick=()=>$('#qrModal').classList.
 $('#cload').onclick=()=>{const s=prompt('Paste a Grub Blasters setup code or link');if(!s)return;if(applySetupCode(s)){toggleCustom(false);tip('✅ Setup loaded',2.2)}else alert('Invalid setup code')};
 $('#bsettings').onclick=()=>toggleSettings(true);$('#sclose').onclick=()=>toggleSettings(false);$('#gear').onclick=()=>toggleSettings();
 $('#rexport').onclick=openReplayExport;$('#rexcancel').onclick=closeReplayExport;
-$('#rexgo').onclick=()=>{const fmt=$('#rexfmt').value,fps=+$('#rexfps').value,width=+$('#rexw').value,loop=$('#rexloop').value==='Forever';if(fmt==='JSON'){downloadReplay();closeReplayExport()}else recordReplayGif({fps,width,loop})};
+$('#rexgo').onclick=()=>{const fmt=$('#rexfmt').value,fps=+$('#rexfps').value,width=+$('#rexw').value,loop=$('#rexloop').value==='Forever';if(fmt==='JSON'){downloadReplay();closeReplayExport();toggleSettings(false)}else recordReplayGif({fps,width,loop})};
 $('#rimport').onclick=()=>$('#rfile').click();$('#rfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)importReplayFile(f);e.target.value=''});
 $('#bschedit').onclick=openScheme;$('#sedone').onclick=closeScheme;$('#snew').onclick=newScheme;$('#ssave').onclick=saveScheme;$('#sdl').onclick=dlSchemes;$('#sdel').onclick=delScheme;$('#simp').onclick=()=>$('#sfile').click();
 $('#sfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)importSchemes(f);e.target.value=''});
@@ -220,5 +223,5 @@ $('#rst').onclick=()=>{if(state==='menu')return;if(confirm('Restart this match? 
 $('#shot').onclick=()=>{try{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='grub-blasters.png';document.body.appendChild(a);a.click();a.remove();tip('📷 Screenshot saved',2)}catch(e){tip('Screenshot failed',2)}};
 $('#replay').onclick=()=>{if(state==='replay'){stopReplay(false);return}if(!lastMovie||rec)return;if(state==='settle'||state==='aim'||state==='over')startReplay(lastMovie,state)};
 $('#fs').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen||(()=>{})).call(document);else(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)};
-$('#quit').onclick=()=>{rep=null;repC=null;repCtx=null;state='menu';paused=false;charging=false;power=0;turnTime=0;turnTeam=0;curBouncer=null;curDet=null;rec=null;lastMovie=null;matchSnap=null;closeWepPan();$('#pause').textContent='⏸';$('#msg').textContent='Turn-based worm artillery. Blast the other team into the sea!';$('#menu').classList.remove('hide')};
+$('#quit').onclick=()=>{rep=null;repC=null;repCtx=null;state='menu';paused=false;charging=false;chargeHuman=false;chargeSrc='';power=0;inp.left=inp.right=inp.up=inp.down=false;inp.jet=false;cvPts.clear();pinch=null;panDrag=null;aimDrag=false;$('#fire').classList.remove('on');turnTime=0;turnTeam=0;curBouncer=null;curDet=null;rec=null;lastMovie=null;matchSnap=null;closeWepPan();$('#pause').textContent='⏸';$('#msg').textContent='Turn-based worm artillery. Blast the other team into the sea!';$('#menu').classList.remove('hide')};
 

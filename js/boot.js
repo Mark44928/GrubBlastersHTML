@@ -12,13 +12,13 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&location.protoc
   if(typeof requestIdleCallback==='function')requestIdleCallback(()=>{try{initScenery()}catch(e){console.error('initScenery error',e)}},{timeout:2000});else setTimeout(()=>{try{initScenery()}catch(e){console.error('initScenery error',e)}},2000)
 },0);
 let last=0,errT=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='aim'||state==='settle'){paused=true;charging=false;power=0;inp.left=inp.right=inp.up=inp.down=false;inp.jet=false;$('#fire').classList.remove('on');$('#pause').textContent='▶';if(AC)try{AC.suspend()}catch(e){}} }else{if(AC&&!muted)try{AC.resume()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cvPts.clear();pinch=null;panDrag=null;aimDrag=false;inp.left=inp.right=inp.up=inp.down=false;inp.jet=false;if(state==='aim'||state==='settle'){paused=true;charging=false;chargeHuman=false;chargeSrc='';power=0;$('#fire').classList.remove('on');$('#pause').textContent='▶';if(AC)try{AC.suspend()}catch(e){}} }else{if(AC&&!muted)try{AC.resume()}catch(e){}}});
 let padPrev={};
 function pollGamepad(){
   if(!navigator.getGamepads)return;
   let gp=null;try{gp=navigator.getGamepads()[0]}catch(e){}
   if(!gp){if(padPrev.claimL){inp.left=false;padPrev.claimL=false}if(padPrev.claimR){inp.right=false;padPrev.claimR=false}if(padPrev.claimJ){inp.jet=false;padPrev.claimJ=false}return}
-  if(state!=='menu'&&(paused||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')||!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide'))){if(padPrev.claimL){inp.left=false;padPrev.claimL=false}if(padPrev.claimR){inp.right=false;padPrev.claimR=false}if(padPrev.claimJ){inp.jet=false;padPrev.claimJ=false}return}
+  if(state!=='menu'&&(paused||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')||!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide')||!!document.getElementById('shareCopy'))){if(padPrev.claimL){inp.left=false;padPrev.claimL=false}if(padPrev.claimR){inp.right=false;padPrev.claimR=false}if(padPrev.claimJ){inp.jet=false;padPrev.claimJ=false}return}
   const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
   const edge=(k,v)=>{const p=!!padPrev[k];padPrev[k]=v;return v&&!p};
   const rel=(k,v)=>{const p=!!padPrev[k];padPrev[k]=v;return !v&&p};
@@ -45,7 +45,7 @@ function frame(t){
     const dt=Math.min(.033,(t-last)/1000||0);last=t;
     if(!paused){const sc=slowT>0?.35:1;if(slowT>0)slowT=Math.max(0,slowT-dt*sc);update(dt*sc)}
     draw();hud();bootTick++;if(bootTick&1){drawMinimap(1/30);pollGamepad()}songCheck();
-    fpsAcc+=dt;fpsN++;if(fpsAcc>=0.5){fpsVal=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;if(adaptOn&&state!=='menu'&&adaptCool<=0){if(fpsVal>0&&fpsVal<28&&!ultra){ultra=true;low=true;med=false;save('gb_low','3');resize();mkBg();initScenery();adaptCool=20;tip('📉 Adaptive graphics: Potato for smoother play',2.5)}else if(fpsVal>0&&fpsVal<42&&!low&&!ultra){low=true;med=false;save('gb_low','1');resize();mkBg();initScenery();adaptCool=20;tip('📉 Adaptive graphics: Low for smoother play',2.5)}else if(fpsVal>=42&&low&&!ultra){low=false;med=true;save('gb_low','2');resize();mkBg();initScenery();adaptCool=20;tip('📈 Adaptive graphics: Medium',2.5)}}if(adaptCool>0)adaptCool-=.5}
+    fpsAcc+=dt;fpsN++;if(fpsAcc>=0.5){fpsVal=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;if(adaptOn&&!paused&&(state==='aim'||state==='settle')&&adaptCool<=0){if(fpsVal>0&&fpsVal<28&&!ultra){ultra=true;low=true;med=false;save('gb_low','3');resize();mkBg();initScenery();adaptCool=20;tip('📉 Adaptive graphics: Potato for smoother play',2.5)}else if(fpsVal>0&&fpsVal<42&&!low&&!ultra){low=true;med=false;save('gb_low','1');resize();mkBg();initScenery();adaptCool=20;tip('📉 Adaptive graphics: Low for smoother play',2.5)}else if(fpsVal>=42&&low&&!ultra){low=false;med=true;save('gb_low','2');resize();mkBg();initScenery();adaptCool=20;tip('📈 Adaptive graphics: Medium',2.5)}}if(adaptCool>0)adaptCool-=.5}
     const fb=fpsOn?$('#fpsBadge'):null;if(fb){fb.textContent=fpsVal+' FPS';fb.classList.toggle('hide',state==='menu')}
   }catch(e){console.error('Frame error',e);if(performance.now()-errT>3000){errT=performance.now();showError('Frame error: '+((e&&e.message)||e))}}
   requestAnimationFrame(frame);

@@ -998,7 +998,7 @@ function buildTeams(){
 const el={time:$('#time'),wf:$('#wf'),wt:$('#wtxt'),fire:$('#fire'),sd:$('#sd'),tip:$('#tip')};
 let statsWasPaused=false;
 function closeStats(){$('#records').classList.add('hide');if(state!=='menu')paused=statsWasPaused;$('#pause').textContent=paused?'▶':'⏸'}
-function openStats(){statsWasPaused=paused;if(state!=='menu'){if(!paused){paused=true;charging=false;power=0}$('#pause').textContent='▶'}
+function openStats(){statsWasPaused=paused;if(state!=='menu'){if(!paused){paused=true;charging=false;power=0;$('#fire').classList.remove('on')}$('#pause').textContent='▶'}
   const rb=$('#records');if(!rb)return;
   let rows='';
   for(let t=0;t<teamCount;t++){const ms=matchStats[t]||{dmg:0,kills:0,shots:0,crates:0,healed:0};let hp=0,alive=0;for(const w of worms)if(w.team===t&&w.alive){hp+=w.hp;alive++}rows+='<tr><td style="color:'+TC[t]+'">'+esc(TN[t])+'</td><td>'+alive+' alive</td><td>'+Math.round(hp)+' HP</td><td>'+Math.round(ms.dmg)+' dmg</td><td>'+ms.kills+' kills</td><td>'+ms.shots+' shots</td><td>'+ms.crates+' crates</td></tr>'}

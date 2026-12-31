@@ -80,7 +80,7 @@ function importReplayFile(f){
 }
 function startReplay(m,from){
   if(!m||!m.frames||!m.frames.length||rep)return false;
-  rep={m,i:0,t:0,speed:1,from,evi:0,wasPaused:paused};
+  rep={m,i:0,t:0,speed:1,from,evi:0,wasPaused:paused,live:{proj:proj.slice(),pend:pend.slice(),fires:fires.slice(),gas:gas.slice(),parts:parts.slice(),rings:rings.slice(),tracers:tracers.slice(),bolts:bolts.slice(),munchHelos:munchHelos.slice(),curBouncer,curDet}};
   repC=document.createElement('canvas');repC.width=W;repC.height=H;repCtx=repC.getContext('2d');
   if(m.base)repCtx.drawImage(m.base,0,0);
   charging=false;power=0;parts.length=0;rings.length=0;tracers.length=0;bolts.length=0;fires.length=0;gas.length=0;proj.length=0;pend.length=0;munchHelos.length=0;curBouncer=null;curDet=null;paused=false;$('#pause').textContent='⏸';closeWepPan();if(from==='over')$('#menu').classList.add('hide');state='replay';
@@ -106,7 +106,8 @@ function tickReplay(dt){
 }
 function stopReplay(advance){
   if(!rep)return;
-  const f=rep.from,wp=rep.wasPaused;rep=null;repC=null;repCtx=null;
+  const f=rep.from,wp=rep.wasPaused,live=rep.live;rep=null;repC=null;repCtx=null;
+  if(live){proj=live.proj;pend=live.pend;fires=live.fires;gas=live.gas;parts=live.parts;rings=live.rings;tracers=live.tracers;bolts=live.bolts;munchHelos.length=0;munchHelos.push(...live.munchHelos);curBouncer=live.curBouncer;curDet=live.curDet;}
   charging=false;power=0;paused=!!wp;$('#pause').textContent=paused?'▶':'⏸';
   state=f==='end'?'settle':f;
   if(f==='over')$('#menu').classList.remove('hide');
@@ -151,6 +152,7 @@ function captureSnap(){
 }
 function restartMatch(){
   if(!matchSnap)return;
+  W=matchSnap.W;H=matchSnap.H;resize();
   tctx.globalCompositeOperation='source-over';tctx.clearRect(0,0,W,H);tctx.drawImage(matchSnap.terrain,0,0);
   mask.set(matchSnap.mask);
   bg=matchSnap.bg;
@@ -158,10 +160,10 @@ function restartMatch(){
   clouds=matchSnap.clouds.map(o=>({...o}));leaves=matchSnap.leaves.map(o=>({...o}));fireflies=matchSnap.fireflies.map(o=>({...o}));rain=matchSnap.rain.map(o=>({...o}));snow=matchSnap.snow.map(o=>({...o}));
   worms=matchSnap.worms.map(o=>({...o}));
   barrels=matchSnap.barrels.map(o=>({...o}));
-  proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];bolts=[];barFx=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;fireT=0;shots=0;shotT=0;target=null;curBouncer=null;curDet=null;dmgBoost=false;shake=0;slowT=0;tipMsg='';tipT=0;killFeed=[];comboN=0;comboT=0;dryTurns=0;ai=null;jumpT=0;jetSndT=0;walkSndT=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;camManual=false;charging=false;power=0;
+  proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];bolts=[];barFx=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;fireT=0;shots=0;shotT=0;target=null;curBouncer=null;curDet=null;dmgBoost=false;shake=0;slowT=0;tipMsg='';tipT=0;killFeed=[];comboN=0;comboT=0;dryTurns=0;ai=null;jumpT=0;jetSndT=0;walkSndT=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;camManual=false;charging=false;chargeHuman=false;chargeSrc='';power=0;$('#fire').classList.remove('on');
   WATER=WATER0;waterTarget=WATER0;
   turnNo=0;turnTeam=matchSnap.turnTeam;mvpDmg0=kdmg.slice();mvpKill0=kills.slice();cursor=[-1,-1,-1,-1];lastWpn=['bazooka','bazooka','bazooka','bazooka'];wpn='bazooka';
-  matchMod=matchSnap.mod||matchMod;matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
+  matchMod=matchSnap.mod||matchMod;GV=G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1);matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
   paused=false;$('#pause').textContent='⏸';
   buildTeams();buildWeps();
   $('#menu').classList.add('hide');
@@ -177,12 +179,12 @@ function startTurn(){
   if(!all[i]||!all[i].alive){endTurn();return}
   cursor[turnTeam]=i;cur=all[i];
   for(const w2 of all){w2.fuel=FUEL}
-  for(const w2 of worms){w2.invuln=false;w2.mirror=false;w2.aiJet=0;w2.aiJetDir=0;if(w2.sau>0){w2.sau=0;w2.para=true;w2.chute=false}if(!w2.air){w2.para=false;w2.chute=false}}
+  for(const w2 of worms){w2.invuln=false;w2.aiJet=0;w2.aiJetDir=0;if(w2.sau>0){w2.sau=0;w2.para=true;w2.chute=false}if(!w2.air){w2.para=false;w2.chute=false}}
   if(turnNo>=sdTurn){waterTarget=Math.max(340,WATER0-(turnNo-sdTurn+1)*20);if(turnNo===sdTurn)tip('🌊 Sudden death! The sea rises and worms wither',3.5)}
   if(turnNo>sdTurn)for(const w of worms){if(!w.alive)continue;w.hp-=5;w.flash=.3;texts.push({x:w.x,y:w.y-34,t:1.3,txt:'-5',c:'#ffb3c1'});if(w.hp<=0){w.hp=0;killWorm(w,false)}}
   if(!cur.alive){let j=cursor[turnTeam],n=0;do{j=(j+1)%all.length}while(!all[j].alive&&++n<=all.length);if(!all[j]||!all[j].alive){endTurn();return}cursor[turnTeam]=j;cur=all[j]}
   if(cur.poison&&!cur.invuln){if(cur.shield){cur.shield=false;texts.push({x:cur.x,y:cur.y-40,t:1.4,txt:'🛡️ Poison blocked!',c:'#7ff0ff'})}else{const rl=Math.min(5*cur.poison,Math.max(0,cur.hp-1));if(rl>0){cur.hp-=rl;cur.flash=.35;texts.push({x:cur.x,y:cur.y-34,t:1.6,txt:'☠ -'+rl,c:'#b9f06a'})}tip('☠ '+cur.name+' is poisoned'+(cur.poison>1?' x'+cur.poison:'')+'!',2.4)}}
-  for(const w2 of all)w2.shield=false;
+  for(const w2 of all){w2.shield=false;w2.mirror=false}
   if(turnNo>sdTurn+2&&Math.random()<.6){pend.push({t:1,x:220+Math.random()*(W-440),meteor:true});tip('☄️ Meteor incoming!',2)}
   if(cratesOn&&turnNo>2&&turnNo%(matchMod&&matchMod.id==='rich'?2:3)===0&&crates.length<(matchMod&&matchMod.id==='rich'?5:3))spawnCrate();
   wind=Math.round((Math.random()*20-10)*windK*(matchMod&&matchMod.id==='storm'?1.6:1));turnTime=turnSec;  power=0;charging=false;chargeHuman=false;chargeSrc='';retreat=0;quiet=0;settleT=0;target=null;curBouncer=null;curDet=null;lastTick=99;camManual=false;dmgBoost=false;inp.jet=false;
@@ -212,8 +214,8 @@ function gameOver(t){
   const at=recordAllTime(t);
   const atNames=[];for(let i=0;i<T;i++)atNames.push(esc(TN[i]));
   const allTime='<br><span style="font-size:13px;opacity:.75;font-weight:600">All-time ('+T+' teams × '+perTeam+'): '+atNames.map((n,i)=>n+' '+at.wins[i]).join(' – ')+(at.draws?' · draws '+at.draws:'')+' · '+at.matches+' match'+(at.matches===1?'':'es')+'</span>';
-  const md=[],mk=[],ms=[];let best=0;
-  for(let i=0;i<T;i++){const d=Math.max(0,kdmg[i]-mvpDmg0[i]),k=Math.max(0,kills[i]-mvpKill0[i]);md.push(d);mk.push(k);ms.push(d+80*k);if(ms[i]>best)best=ms[i]}
+  const md=[],mk=[],ms=[];let best=0;const mmB=matchMod&&matchMod.id==='bounty'?2:1;
+  for(let i=0;i<T;i++){const d=Math.max(0,kdmg[i]-mvpDmg0[i]),k=Math.max(0,kills[i]-mvpKill0[i]);md.push(d);mk.push(k);ms.push(d+80*k*mmB);if(ms[i]>best)best=ms[i]}
   let mvpHtml='';
   if(best>0){
     let leaders=[];for(let i=0;i<T;i++)if(ms[i]===best)leaders.push(i);
