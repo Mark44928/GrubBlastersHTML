@@ -17,7 +17,7 @@
 9. [Core State](#core-state)
 10. [Turn Flow](#turn-flow)
 11. [Gravity & Damage](#gravity--damage)
-12. [Weapons System (85 weapons)](#weapons-system-85-weapons)
+12. [Weapons System (86 weapons)](#weapons-system-86-weapons)
 13. [AI System](#ai-system)
 14. [Rendering Pipeline](#rendering-pipeline)
 15. [Game Loop](#game-loop)
@@ -181,7 +181,7 @@ endTurn() → next living team → gameOver() if ≤1 team remains
 
 ---
 
-## Weapons System (85 weapons)
+## Weapons System (86 weapons)
 
 | Type | Weapons |
 |---|---|
@@ -342,7 +342,7 @@ All reads guarded try/catch. Key entries:
 58. **Sentinel** has a dedicated `updateProj` branch: it must integrate gravity until `rest` (solid/worm/barrel below); firing requires `rest` + line-of-sight scan.
 59. **Match modifiers** (`matchMod`, rolled in `newGame`, banner `#mmbanner`): glass multiplies damage in `damageWorm` (after `dmgBoost`), storm scales `wind` in `startTurn`, rich changes crate cadence, lowgrav scales `GV` globally (`G*GRAVK[gravIdx]*.6` on `newGame`, `restartMatch`, `#grav`/setup-code changes — every projectile/barrel/crate/worm/guide uses it), bounty doubles kill points in the game-over MVP score (`dmg+80*kills*2`), medic doubles health crates in `pickCrate`. Snapshot stores `mod` for restart.
 60. **Minimap** (`drawMinimap`/`mmRefresh`, 0.5s cached terrain scan) + **gamepad** (`pollGamepad`, edge-detected buttons, menu-safe) + **adaptive graphics** (FPS<42→Low, <28→Potato, persists `gb_low`) must never fight manual graphics choice: picking `#gfx` turns `adaptOn` off (`gb_adapt=0`), adaptive only runs while unpaused in `aim`/`settle`, and `adaptCool` gates re-triggering.
-61. **Split (v3.0.0):** tests read their owning file (`test_gif`→world.js, `test_qr`→qrcode.js, `test_share_code`→world.js, `test_scheme_migration`→core+world, `test_settings_lock`→input.js, `test_megagrub`→concat, `test_quirks`→all). Moving a function means moving its test pointer too. SW precaches css+js (`grubblasters-v25`) and runtime-caches other same-origin GETs. Overlay keys: QR/export modals must stay in the button-activation guard; share-copy modal (`#shareCopy`) owns keys while visible; pointer maps clear on blur, `pointercancel`, `orientationchange` and `visibilitychange`; replay snapshots live `proj/pend/fires/gas/parts/rings/tracers/bolts/munchHelos/curBouncer/curDet` in `rep.live` and restores them in `stopReplay`; frozen AI ends its turn via `endTurn()`; detonators beat retreat-skip in `startCharge`; `lammie` is in the no-retreat list.
+61. **Split (v3.0.0):** tests read their owning file (`test_gif`→world.js, `test_qr`→qrcode.js, `test_share_code`→world.js, `test_scheme_migration`→core+world, `test_settings_lock`→input.js, `test_megagrub`→concat, `test_quirks`→all). Moving a function means moving its test pointer too. SW precaches css+js (`grubblasters-v26`) and runtime-caches other same-origin GETs. Overlay keys: QR/export modals must stay in the button-activation guard; share-copy modal (`#shareCopy`) owns keys while visible; pointer maps clear on blur, `pointercancel`, `orientationchange` and `visibilitychange`; replay snapshots live `proj/pend/fires/gas/parts/rings/tracers/bolts/munchHelos/curBouncer/curDet` in `rep.live` and restores them in `stopReplay`; frozen AI ends its turn via `endTurn()`; detonators beat retreat-skip in `startCharge`; `lammie` is in the no-retreat list.
 
 ---
 
@@ -414,6 +414,6 @@ This AGENTS.md is the **single source of truth**. If you find a discrepancy betw
 - v3.5.0 — Speedy Grub: deep rendering/simulation optimization pass with no gameplay changes. Visible-region cropping for bg/terrain blits and water paths, cached water/worm-shield/projectile/crate/grave gradients, row-span mask carving in crater/tunnel, half-rate minimap + gamepad polling, and change-gated HUD DOM writes. SW `grubblasters-v15`.
 - Audit fix (cache `grubblasters-v12`): sentinel falls once (was ×4 gravity + sink through floors, never died in water); swap refuses solid destinations (was: worm embedded in rock, ammo spent); targeted weapons no longer mis-count shots when fired with no mark; Mirror Shield only reflects enemy blasts and splashes the whole shooter team by falloff; frozen worms can no longer charge/jump/fire (were acted through freeze); gamepad stick no longer clobbers keyboard/touch input each frame; adaptive graphics steps back up Low→Medium (was one-way ratchet); stats modal restores prior pause state (was sticky-pause); quit/restart clear replay state; SW ignores cross-origin GETs. Docs: 85-weapon counts + multi-file claims synced.
 
-- Quirk sweep (cache `grubblasters-v25`): frozen AI turns end via `endTurn`; Grub Sheep is in the no-retreat list and detonators outrank retreat-skip; Mirror Shield clears with `shield` at the owner's start of turn so it can reflect the next enemy blast; replay snapshots and restores live `proj/pend/fires/gas/parts/rings/tracers/bolts/munchHelos/curBouncer/curDet`; shield/mirror update the weapon shelf immediately; invalid teleport/portal/swap placements no longer count as shots; torch/flamer skip the shooter's team; Low Gravity scales `GV` globally; Bounty doubles MVP kill points; manual Graphics choice disables Adaptive graphics; QR/Export buttons work from the keyboard; share-copy modal owns keyboard/backdrop/Esc and blocks gamepad; pointer maps clear on `visibilitychange`/`orientationchange`; hidden inputs no longer swallow keys; setup-code loads keep crate/wind defaults; `#fire` state clears on stats/restart/new-game/quit.
+- Quirk sweep (cache `grubblasters-v26`): frozen AI turns end via `endTurn`; Grub Sheep is in the no-retreat list and detonators outrank retreat-skip; Mirror Shield clears with `shield` at the owner's start of turn so it can reflect the next enemy blast; replay snapshots and restores live `proj/pend/fires/gas/parts/rings/tracers/bolts/munchHelos/curBouncer/curDet`; shield/mirror update the weapon shelf immediately; invalid teleport/portal/swap placements no longer count as shots; torch/flamer skip the shooter's team; Low Gravity scales `GV` globally; Bounty doubles MVP kill points; manual Graphics choice disables Adaptive graphics; QR/Export buttons work from the keyboard; share-copy modal owns keyboard/backdrop/Esc and blocks gamepad; pointer maps clear on `visibilitychange`/`orientationchange`; hidden inputs no longer swallow keys; setup-code loads keep crate/wind defaults; `#fire` state clears on stats/restart/new-game/quit.
 
 *Last updated: 2026-12-30 — Grub Blasters v3.5.0 Speedy Grub (quirk sweep)*

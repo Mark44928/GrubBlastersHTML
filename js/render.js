@@ -693,6 +693,12 @@ function drawProj(p){
     ctx.beginPath();ctx.rect(-9,-4,18,8);ctx.fill();ctx.stroke();
     ctx.fillStyle='#ffd54a';ctx.fillRect(-9,-1.5,18,3);
     ctx.fillStyle='#ff5252';ctx.beginPath();ctx.arc(0,-5,2,0,6.283);ctx.fill();
+  }else if(p.type==='meatball'){
+    ctx.rotate(p.age*4);ctx.fillStyle='#b06a3b';ctx.strokeStyle='#5f3c22';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.arc(0,0,7,0,6.283);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#7acb66';ctx.beginPath();ctx.arc(-2,-2,2,0,6.283);ctx.fill();
+    ctx.fillStyle='#d9a05b';ctx.beginPath();ctx.arc(2.5,1.5,1.6,0,6.283);ctx.fill();
+    ctx.strokeStyle='#7a4a2b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,2);ctx.quadraticCurveTo(0,4,5,1);ctx.stroke();
   }else{
     ctx.rotate(.3);ctx.fillStyle='#d32f2f';ctx.strokeStyle='#7f1010';ctx.lineWidth=1.5;ctx.fillRect(-3.5,-8,7,16);ctx.strokeRect(-3.5,-8,7,16);
     ctx.fillStyle='#ffd54a';ctx.beginPath();ctx.arc(0,-11+Math.random()*2,2.5,0,6.283);ctx.fill();

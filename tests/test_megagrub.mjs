@@ -7,7 +7,7 @@ const ok = (label, cond) => { if (!cond) { console.error("FAIL " + label); fail+
 const wepMatch = /const WEP=(\[[\s\S]*?\]);\n/.exec(src);
 ok("WEP found", !!wepMatch);
 const ids = eval(wepMatch[1]).map((w) => w.id);
-ok("85 weapons", ids.length === 85);
+ok("86 weapons", ids.length === 86);
 ok("unique ids", new Set(ids).size === ids.length);
 for (const n of ["lammie","rrampage","aqua","heal","shieldwall","rope","sentinel","baguette","confetti","mirror","drill","swap"])
   ok("new weapon " + n, ids.includes(n));
@@ -38,4 +38,4 @@ for (const id of ids) {
   ok("fire branch " + id, branch);
 }
 if (fail) process.exit(1);
-console.log("megagrub: 85 weapons + minimap/gamepad/adaptive/records wiring OK");
+console.log("megagrub: 86 weapons + minimap/gamepad/adaptive/records wiring OK");

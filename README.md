@@ -88,7 +88,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 
 ### Weapons and the shelf
 
-- Eighty-five weapons in a tap-to-open shelf menu: bazooka, grenade, dynamite, shotgun, blaze
+- Eighty-six weapons in a tap-to-open shelf menu: bazooka, grenade, dynamite, shotgun, blaze
   uppercut, mine, bouncer bug, airstrike, **Halo Strike**, **Major Munch**, teleport, halo
   grenade, cluster bomb, uzi, blowtorch, homing missile, bunker buster, seeker round, mango
   bomb, comet fist, burrow bomb, lightning, flying saucer, feral grubs, minigun, kamikaze,
@@ -104,7 +104,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - The shelf lists every weapon with its own vector icon, name, firing mode and remaining
   ammo. Weapons you have run out of stay on the shelf, greyed out with ×0, and light up
   again once you have ammo. Keyboard 1–7 selects from the shelf.
-- **Weapon Codex**: menu → 📚 opens a searchable, mode-filtered gallery of all 85 weapons
+- **Weapon Codex**: menu → 📚 opens a searchable, mode-filtered gallery of all 86 weapons
   with the current scheme's ammo, icon and firing mode.
 - Grenades, halo grenades, cluster bombs, mango bombs, mines and comet fists ricochet off
   grubs and barrels instead of passing through, so a bomb dropped on a grub's head sits
@@ -190,6 +190,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - **v3.0.0 MegaGrub**: twelve weapons (Grub Sheep, Rampage Buggy, Tidal Wave, Field Medic,
   Shield Wall, Ninja Rope, Sentry Grub, Baguette Blast, Confetti Cannon, Mirror Shield, Mega
   Drill, Swapper) for 85 in total; the Mega map (3600×800); a minimap with tap-to-jump camera
+- **v3.5.1 — Expired Meatball Diplomacy**: added Raw Expired Meatballs (86 weapons total), a thrown grub-snack that harmlessly splats on terrain but poisons any grub it directly hits — including your own teammate.
   and match stats (📊); gamepad support (left stick to move and aim, A to jump, RT to fire,
   LB/RB to cycle weapons, Start to pause); adaptive graphics that step down when the frame
   rate drops; match modifiers rolled per match (Double Crates, Storm Front, Low Gravity,
@@ -359,6 +360,7 @@ ammo, ∞ or a fixed count.
 | Phoenix | 1 per team | Firebird that rebirths twice from its own blast, each arc flying lower |
 | Tesla Coil | 2 per team | Deployed coil that stands still for 6 s and arcs lightning at nearby foes |
 | Acid Spray | 2 per team | Melee spray that poisons grubs it touches (+2 poison) |
+| Raw Expired Meatballs | 2 per team | Throw at a grub (friend or foe) — it eats the meatball and gets +1 poison; landing on the ground does nothing |
 | Time Bomb | 2 per team | Placed at your feet with a long 10 s fuse and an 80 HP blast |
 | Magnet Mine | 2 per team | Mark a spot — the floating mine attracts projectiles toward it |
 | Grub Elder | 1 per team | Walks with her umbrella and detonates near the enemy (75) — or press FIRE to blow her up early |
@@ -420,7 +422,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 416 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 417 KB in total.
 
 ## History
 

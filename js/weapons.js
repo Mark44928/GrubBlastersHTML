@@ -117,6 +117,7 @@ function fire(){
   else if(wpn==='phoenix'){useAmmo('phoenix');const p={type:'phoenix',x:sx,y:sy,vx:dx*100,vy:dy*100-100,age:0,fuse:8,r:55,dmg:45,bn:.7,fr:.9,hr:8,reborn:2,shooter:w};proj.push(p);SFX.launch();tip('🐦 Phoenix launched — reborn from ashes!',2);charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='tesla'){useAmmo('tesla');proj.push({type:'tesla',x:solid(sx,sy)?w.x:sx,y:solid(sx,sy)?w.y-2:sy,vx:0,vy:0,age:0,fuse:6,r:50,dmg:25,shooter:w});tip('⚡ Tesla coil deployed — zaps nearby foes!',2);SFX.thunder();charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='acid'){useAmmo('acid');startRec();const ax=w.x+dx*18,ay=w.y-4;let hit=false;for(const e of worms){if(!e.alive||e.team===w.team||e.invuln)continue;if(Math.abs(e.x-ax)<24&&Math.abs(e.y-ay)<26){e.poison=(e.poison||0)+2;e.flash=.5;texts.push({x:e.x,y:e.y-40,t:1.6,txt:'☠️ +2 Poison',c:'#b9f06a'});hit=true}}if(!hit)tip('☠️ Acid missed!',1.4);else SFX.hiss();charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
+  else if(wpn==='meatball'){useAmmo('meatball');const v=80+power*600;proj.push({type:'meatball',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,shooter:w});SFX.shot()}
   else if(wpn==='timebomb'){useAmmo('timebomb');proj.push({type:'timebomb',x:w.x+w.dir*18,y:w.y-8,vx:w.dir*25,vy:-50,age:0,fuse:10,r:0,dmg:80,bn:.2,fr:.3,shooter:w});tip('⏰ Time bomb placed — 10s fuse!',2.5);SFX.tick();charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='magnet'){if(!target){tip('Tap the map to place the magnet mine',2);return}useAmmo('magnet');proj.push({type:'magnet',x:target.x,y:target.y,vx:0,vy:0,age:0,fuse:15,r:80,dmg:0,shooter:w});SFX.pick();tip('🧲 Magnet mine placed — attracts projectiles!',2);charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='lammie'){useAmmo('lammie');const v=80+power*300;proj.push({type:'lammie',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,fuse:8,r:70,dmg:75,bn:.3,fr:.5,hr:6,shooter:w});curDet=proj[proj.length-1];SFX.chitter();tip('🐑 Grub Sheep away — FIRE to detonate!',2)}
@@ -260,6 +261,25 @@ function updateProj(dt){
       if(dy0)tunnelSeg(p.x,p.y,p.x,dy1+2,17);
       p.y=ny;
       if(p.y>=WATER-2){dead=true;splash(p.x,WATER);SFX.splash();boomFx(p.x,WATER-6,34);shake=Math.max(shake,12);SFX.boom(50)}
+      if(dead)proj.splice(i,1);
+      continue;
+    }
+    if(p.type==='meatball'){
+      p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);
+      const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;
+      let eater=null;
+      for(const e of worms)if(e.alive&&e!==p.shooter&&wormHit(e,nx,ny,3)){eater=e;break}
+      if(eater){
+        eater.poison=Math.min(2,(eater.poison||0)+1);eater.flash=.5;
+        texts.push({x:eater.x,y:eater.y-40,t:1.6,txt:'☠️ Expired meatball!',c:'#b9f06a'});
+        tip('🍖 '+eater.name+' ate an expired meatball — poisoned!',1.8);SFX.hiss();dead=true;
+      }else if(solid(nx,ny)||barrelAt(nx,ny)){
+        dead=true;
+      }else{
+        p.x=nx;p.y=ny;
+      }
+      if(!dead&&p.y>WATER){dead=true;splash(p.x,WATER);SFX.splash()}
+      if(!dead&&p.age>12)dead=true;
       if(dead)proj.splice(i,1);
       continue;
     }

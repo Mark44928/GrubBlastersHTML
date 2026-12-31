@@ -19,6 +19,7 @@ ok("detonators beat retreat skip", control.indexOf("if(curDet){detonateProj();re
 ok("torch skips own team", control.includes("e.alive&&e!==w&&e.team!==w.team&&!burned.has(e)"));
 ok("flamer skips own team", weapons.includes("(!p.shooter||e.team!==p.shooter.team)&&Math.hypot(e.x-fx,e.y-fy)<18"));
 ok("lammie has no retreat", weapons.includes("wpn==='cake'||wpn==='lammie'||wpn==='ballgun'"));
+ok("meatball poisons direct worm hits and dies harmlessly on terrain", weapons.includes("p.type==='meatball'") && weapons.includes("eater.poison=Math.min(2,(eater.poison||0)+1)") && weapons.includes("else if(solid(nx,ny)||barrelAt(nx,ny)){\n        dead=true;"));
 ok("shield shelf refreshes", weapons.includes("wpn==='shield'){useAmmo('shield');w.shield=true;") && weapons.includes("SFX.pick();charging=false;power=0;updateWeps();return}"));
 ok("mirror shelf refreshes", weapons.includes("wpn==='mirror'){useAmmo('mirror');cur.mirror=true;") && weapons.slice(weapons.indexOf("wpn==='mirror'"), weapons.indexOf("wpn==='shotgun'")).includes("updateWeps();return"));
 ok("invalid placements do not count shots", weapons.includes("const unshot=()=>{shotsFired--;") && weapons.includes("if(!doTeleport()){unshot();return}") && weapons.includes("if(found===null||found<24||tx<20||tx>W-20||found>WATER-24){unshot();"));
@@ -29,6 +30,6 @@ ok("bounty doubles MVP kill score", replay.includes("const mmB=matchMod&&matchMo
 ok("fire state cleanup", render.includes("paused=true;charging=false;power=0;$('#fire').classList.remove('on')") && world.includes("charging=false;chargeHuman=false;chargeSrc='';power=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;$('#fire').classList.remove('on');") && input.includes("rep=null;repC=null;repCtx=null;state='menu';paused=false;charging=false;chargeHuman=false;chargeSrc='';power=0;") && replay.includes("charging=false;chargeHuman=false;chargeSrc='';power=0;$('#fire').classList.remove('on');"));
 ok("JSON replay export closes settings", input.includes("downloadReplay();closeReplayExport();toggleSettings(false)"));
 ok("setup code defaults crates/wind marker", world.includes("if(o.cr!==undefined)cratesOn=+o.cr?true:false;") && world.includes("save('gb_wnd',windK);save('gb_wndv','1');"));
-ok("service worker cache bumped", sw.includes("grubblasters-v25"));
+ok("service worker cache bumped", sw.includes("grubblasters-v26"));
 if (fail) process.exit(1);
 console.log("quirks: input overlays, pointer resets, replay restore, mirror, modifiers OK");
