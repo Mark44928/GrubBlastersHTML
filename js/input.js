@@ -106,7 +106,7 @@ function updateGrubattleUI(){
   const levels=[];for(let t=0;t<battleTeams;t++)levels.push(TN[t]+' '+DIFF[battleDiff[t]].n);
   $('#grubattle-info').textContent='Uses your Customize options: '+perTeam+' grubs/team · '+maxHP+' HP · '+((schAll()[schIdx]||SCH[0]).n)+' · '+MAPS[mapIdx].n+' map · '+battleTeams+' bot teams (' + levels.join(', ') + ').';
 }
-function openGrubattle(){grubattleReturn=false;restoreBattleTeams();updateGrubattleUI();$('#grubattle').classList.remove('hide')}
+function openGrubattle(){grubattleReturn=false;updateGrubattleUI();$('#grubattle').classList.remove('hide');setTimeout(()=>{if(!$('#grubattle').classList.contains('hide'))$('#grubattleGo').focus()},30)}
 function closeGrubattle(){$('#grubattle').classList.add('hide')}
 function syncBattleSelects(){
   const bt=+$('#gbTeams').value;battleTeams=Math.max(2,Math.min(4,isNaN(bt)?2:bt));
@@ -117,7 +117,7 @@ function startGrubattle(){
   syncBattleSelects();closeGrubattle();grubattleReturn=false;initAudio();newGame('battle');
 }
 function openGrubattleCustomize(){
-  grubattleReturn=true;grubattleTeamBackup=teamCount;grubattleTeamsTouched=false;closeGrubattle();if(teamCount<battleTeams){teamCount=battleTeams;syncTeams()}toggleCustom(true);
+  restoreBattleTeams();grubattleReturn=true;grubattleTeamBackup=teamCount;grubattleTeamsTouched=false;closeGrubattle();if(teamCount<battleTeams){teamCount=battleTeams;syncTeams()}toggleCustom(true);
 }
 function toggleSettings(on){const s=$('#settings'),show=on!==undefined?on:s.classList.contains('hide');if(show){syncUI();settingsWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');s.classList.remove('hide')}else{s.classList.add('hide');paused=state==='menu'?false:(rotOn?true:settingsWasPaused);$('#pause').textContent=paused?'▶':'⏸'}}
 const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'};
@@ -127,6 +127,7 @@ addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const scm=document.getElementById('shareCopy');
   if(scm){if(k==='Escape'){scm.remove();e.preventDefault();return}if(e.target&&e.target.tagName==='INPUT')return;if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter'))return;if(k!=='Tab')e.preventDefault();return}
+  if(!$('#grubattle').classList.contains('hide')&&e.target&&e.target.tagName==='BUTTON'&&!$('#grubattle').contains(e.target)){e.preventDefault();return}
   if(e.target&&/^(INPUT|TEXTAREA|SELECT|A)$/.test(e.target.tagName)&&k!=='Escape'&&e.target.getClientRects().length)return;
   if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')&&(!$('#menu').classList.contains('hide')||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')||!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide')||!$('#grubattle').classList.contains('hide')||!$('#gamelog').classList.contains('hide')))return;
   if(!$('#gamelog').classList.contains('hide')){if(k==='Escape'){closeGameLog();e.preventDefault()}else if(!(e.target&&(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'))&&k!=='Tab')e.preventDefault();return}
@@ -233,7 +234,7 @@ $('#replayExport').addEventListener('click',e=>{if(e.target.id==='replayExport')
 $('#bcustom').onclick=()=>toggleCustom(true);$('#cclose').onclick=()=>toggleCustom(false);
 $('#ccopy').onclick=()=>{const u=location.href.split('#')[0]+'#m='+buildSetupCode();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(()=>tip('🔗 Setup link copied',2.2)).catch(()=>prompt('Copy setup link',u));else prompt('Copy setup link',u)};
 $('#cqr').onclick=showSetupQr;$('#qrclose').onclick=()=>$('#qrModal').classList.add('hide');
-$('#cload').onclick=()=>{const s=prompt('Paste a Grub Blasters setup code or link');if(!s)return;if(applySetupCode(s)){toggleCustom(false);tip('✅ Setup loaded',2.2)}else alert('Invalid setup code')};
+$('#cload').onclick=()=>{const s=prompt('Paste a Grub Blasters setup code or link');if(!s)return;if(applySetupCode(s)){if(grubattleReturn)grubattleTeamsTouched=true;toggleCustom(false);tip('✅ Setup loaded',2.2)}else alert('Invalid setup code')};
 $('#bsettings').onclick=()=>toggleSettings(true);$('#sclose').onclick=()=>toggleSettings(false);$('#gear').onclick=()=>toggleSettings();
 $('#rexport').onclick=openReplayExport;$('#rexcancel').onclick=closeReplayExport;
 $('#rexgo').onclick=()=>{const fmt=$('#rexfmt').value,fps=+$('#rexfps').value,width=+$('#rexw').value,loop=$('#rexloop').value==='Forever';if(fmt==='JSON'){downloadReplay();closeReplayExport();toggleSettings(false)}else recordReplayGif({fps,width,loop})};

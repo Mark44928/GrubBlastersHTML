@@ -427,7 +427,8 @@ function aiTurn(dt){
     if(!ai.loggedTarget){ai.loggedTarget=tg.name;logEvent('ai',TN[turnTeam]+' bot ('+D.n+') targets '+tg.name+' ['+TN[tg.team]+'] at ('+Math.round(tg.x)+','+Math.round(tg.y)+') · dist='+Math.round(dist)+'px · own HP '+Math.round(w.hp))}
     const has=id=>wepList().some(x=>x.id===id);
     if(!ai.usedResurrect&&has('resurrect')&&ammoOf('resurrect')>0&&w.hp>45&&graves.some(g=>g.team===w.team)&&worms.some(e=>!e.alive&&e.team===w.team)){dryTurns=0;ai.usedResurrect=true;wpn='resurrect';updateWeps();fire();ai.phase='think';ai.t=0;ai.loggedTarget=null;return}
-    if(!ai.usedSwitch&&has('switch')&&ammoOf('switch')>0&&w.hp<maxHP*.35&&worms.some(e=>e.team===w.team&&e.alive&&e.hp>w.hp+20)){dryTurns=0;ai.usedSwitch=true;wpn='switch';updateWeps();fire();ai.phase='think';ai.t=0;ai.loggedTarget=null;return}
+    const mates=worms.filter(e=>e.team===w.team);let mj=mates.indexOf(w),mn=0;do{mj=(mj+1)%mates.length}while(!mates[mj].alive&&++mn<=mates.length);const nextMate=mates[mj]&&mates[mj].alive&&mates[mj]!==w?mates[mj]:null;
+    if(!ai.usedSwitch&&has('switch')&&ammoOf('switch')>0&&w.hp<maxHP*.35&&nextMate&&nextMate.hp>w.hp+20){dryTurns=0;ai.usedSwitch=true;wpn='switch';updateWeps();fire();ai.phase='think';ai.t=0;ai.loggedTarget=null;return}
     if(!ai.usedExtra&&has('extratime')&&ammoOf('extratime')>0&&turnTime<8){dryTurns=0;ai.usedExtra=true;wpn='extratime';updateWeps();fire();ai.phase='think';ai.t=0;ai.loggedTarget=null;return}
     if(has('bouncer')&&ammoOf('bouncer')>0&&dist<340&&Math.random()<[.22,.3,.5,.6,.7][d]){dryTurns=0;wpn='bouncer';updateWeps();fire();ai.phase='done';return}
     if(has('herd')&&ammoOf('herd')>0&&dist<300&&Math.random()<[.18,.25,.45,.58,.65][d]){dryTurns=0;wpn='herd';updateWeps();fire();ai.phase='done';return}
@@ -451,7 +452,17 @@ function aiTurn(dt){
       ai.phase='aim';ai.t=0;return;
     }
     const canK=has('bunker')&&ammoOf('bunker')>0,canB=ammoOf('bazooka')>0;
-    if(!canK&&!canB){ai.phase='done';dryTurns++;if(dryTurns>4){dryTurns=0;gameOver(-1);return}endTurn();return}
+    if(!canK&&!canB){
+      const fb=wepList().find(x=>ammoOf(x.id)>0&&GUIDE_V[x.id]&&CHARGE.includes(x.id)&&!TARGETED.includes(x.id)&&!AIMLESS.includes(x.id)&&x.id!=='rope'&&x.id!=='drill'&&x.id!=='rrampage');
+      if(fb){
+        dryTurns=0;wpn=fb.id;updateWeps();
+        const plan=solveShot(w,tg,dir,fb.id,1);
+        plan.a=Math.max(-.2,Math.min(1.45,plan.a+(Math.random()-.5)*D.an));plan.p=Math.max(.15,Math.min(1,plan.p+(Math.random()-.5)*D.pn));
+        logEvent('ai',TN[turnTeam]+' bot ('+D.n+') has no bazooka/bunker ammo — falls back to '+fb.n+' vs '+tg.name+' · aim='+(plan.a*180/Math.PI).toFixed(1)+'° · power='+Math.round(plan.p*100)+'%');
+        ai.plan=plan;ai.phase='aim';ai.t=0;return;
+      }
+      ai.phase='done';dryTurns++;if(dryTurns>4){dryTurns=0;gameOver(-1);return}endTurn();return;
+    }
     dryTurns=0;
     const atk=chooseAttack(w,d,tg,canK,canB);if(!atk){ai.phase='done';endTurn();return}
     if(atk.tg!==tg){tg=atk.tg;dir=atk.dir;w.dir=dir;ai.loggedTarget=tg.name;logEvent('ai',TN[turnTeam]+' bot ('+D.n+') switches target to '+tg.name+' ['+TN[tg.team]+'] — better blast score')}
