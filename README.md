@@ -45,7 +45,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
   Hard or Brutal. Your side always faces an equal number of CPU teams, so four teams means
   two against two. CPU bots simulate the real projectile physics against the terrain and wind,
   score blast damage, kill shots, self-damage and friendly fire, compare the best targets and
-  bazooka/bunker plans, only walk to safe ground, and will use Resurrector, Switch Hedgehog
+  bazooka/bunker plans, only walk to safe ground, and will use Resurrector, Swap Grubs
   and Extra Time when they help.
 - **Grubattle**: watch 2–4 computer crews fight each other. Choose how many bot teams join,
   pick a difficulty for every bot (Baby through Brutal), and start — the battle uses your
@@ -112,7 +112,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
   elder, battle axe, sniper rifle, ballgun, flamethrower, cake, piano strike, watermelon,
   molotov, balance beam, grub sheep, rampage buggy, tidal wave, field medic, shield wall,
   ninja rope, sentry grub, baguette blast, confetti cannon, mirror shield, mega drill,
-  swapper, raw expired meatballs, **Resurrector**, **Switch Hedgehog**, **Extra Time**, **Low Gravity**, **Laser Sight**, **Land Spray**, **Mine Strike** and **Drill Strike**.
+  swapper, raw expired meatballs, **Resurrector**, **Swap Grubs**, **Extra Time**, **Low Gravity**, **Laser Sight**, **Land Spray**, **Mine Strike** and **Drill Strike**.
 - The shelf lists every weapon with its own vector icon, name, firing mode and remaining
   ammo. Weapons you have run out of stay on the shelf, greyed out with ×0, and light up
   again once you have ammo. Keyboard 1–7 selects from the shelf.
@@ -214,7 +214,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - **v3.5.2 — Meatball Volley**: upgraded Raw Expired Meatballs to a charged 3-ball fan with spin, crumbs, splat visuals and sound; each direct hit adds +1 poison (cap 2), invulnerable grubs are skipped, and ground/barrel splats remain harmless.
 - **v3.5.3 — Grubattle**: a new menu mode where 2–4 computer bots battle while you watch. Pick the number of bot teams and each bot's difficulty (Baby, Easy, Normal, Hard or Brutal) in the Grubattle card; the match uses your Customize options (the card has a 🎨 Customize options button), shows each bot's level in the turn banner, remembers the picks, and keeps every level across Rematch. The AI now supports a separate difficulty per team.
 - **v4.1.0 — Smart Bot**: bots now run a fast physical shot solver (coarse angle/power grid plus refinement rounds) against terrain, water and the target; every candidate is scored for expected enemy damage, kills, self-damage, friendly fire, barrels and crates. They rank targets by health, distance, water edge and clusters, compare bazooka and bunker plans, try other targets when the blast score is better, and only reposition when `walkSafe` confirms solid ground — no more walking into the sea or off cliffs. Bots also deploy Resurrector when a teammate's grave exists, switch away from a badly hurt grub, use Extra Time when the clock runs low, and solve Lammie lobs. Difficulty still scales aim/power error and solver refinement.
-- **v4.0.0 — Classic Artillery Overhaul**: added Ready phase (Off/3s/5s), classic-style crate drops with a five-crate cap and exploding/frozen crates, sudden-death withering capped at 1 HP, eight new weapons/utilities (Resurrector, Switch Hedgehog, Extra Time, Low Gravity, Laser Sight, Land Spray, Mine Strike, Drill Strike — 94 weapons total), and a quirk sweep: after any match ends the main-menu Customize structural controls (teams, grubs, scheme, map, islands) work again instead of being locked behind the old match state, Grubattle's Customize round-trip shows all bot teams for renaming/recoloring without losing the saved normal team count, and quitting Grubattle clears battle mode.
+- **v4.0.0 — Classic Artillery Overhaul**: added Ready phase (Off/3s/5s), classic-style crate drops with a five-crate cap and exploding/frozen crates, sudden-death withering capped at 1 HP, eight new weapons/utilities (Resurrector, Swap Grubs, Extra Time, Low Gravity, Laser Sight, Land Spray, Mine Strike, Drill Strike — 94 weapons total), and a quirk sweep: after any match ends the main-menu Customize structural controls (teams, grubs, scheme, map, islands) work again instead of being locked behind the old match state, Grubattle's Customize round-trip shows all bot teams for renaming/recoloring without losing the saved normal team count, and quitting Grubattle clears battle mode.
 - **v3.5.4 — GrubGameLog**: added the detailed gameplay log modal (`📜` HUD button and menu button) with structured entries for setup, rosters, turns, AI decisions, shots, traces, blasts, damage, statuses, crates, hazards, deaths, summaries and restarts; plus Copy/Download `.txt` and pause-restore handling. Grubattle quirks fixed: the Customize-return flag resets cleanly on Start battle, the Grubattle card lists each bot's chosen level live, and the new log records bot difficulties and every battle event.
   and match stats (📊); gamepad support (left stick to move and aim, A to jump, RT to fire,
   LB/RB to cycle weapons, Start to pause); adaptive graphics that step down when the frame
@@ -267,7 +267,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
   movement and firing until it counts down; sudden-death withering can never drop a grub
   below 1 HP; crates drop up to five and burst into 25-damage fire when caught in a blast.
   The classic utilities keep your turn alive: **♻️ Resurrector** revives a fallen teammate
-  at their grave for 25 of your HP, **🔁 Switch Hedgehog** hands the turn to another grub on
+  at their grave for 25 of your HP, **🔁 Swap Grubs** hands the turn to another grub on
   your team, **⏳ Extra Time** adds 30 seconds, **🪶 Low Gravity** halves gravity for the
   turn, and **🔴 Laser Sight** paints the trajectory in red. **🏗️ Land Spray** builds solid
   terrain, **💣 Mine Strike** drops six bouncing mines, and **🪛 Drill Strike** drops six
@@ -426,7 +426,7 @@ ammo, ∞ or a fixed count.
 | Mega Drill | 1 per team | A drilling rocket that tunnels through terrain toward your aim point, hurting grubs it reaches |
 | Swapper | 1 per team | Mark an enemy grub — swap places with it instantly |
 | Resurrector | 1 per team | Revives a fallen teammate at their grave with 25 HP taken from the active grub — does not end your turn |
-| Switch Hedgehog | 2 per team | Hands the turn to the next living teammate without ending it |
+| Swap Grubs | 2 per team | Hands the turn to the next living teammate without ending it |
 | Extra Time | 2 per team | Adds 30 seconds to the turn timer — does not end your turn |
 | Low Gravity | 2 per team | Halves gravity for the rest of the turn — does not end your turn |
 | Laser Sight | 1 per team | Paints the predicted trajectory red for the rest of the turn — does not end your turn |
