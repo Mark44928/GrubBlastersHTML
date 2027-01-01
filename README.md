@@ -44,6 +44,12 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - Hot-seat play for two to four teams, or a game against the computer on Baby, Easy, Normal,
   Hard or Brutal. Your side always faces an equal number of CPU teams, so four teams means
   two against two.
+- **Grubattle**: watch 2–4 computer crews fight each other. Choose how many bot teams join,
+  pick a difficulty for every bot (Baby through Brutal), and start — the battle uses your
+  current Customize options (grubs per team, HP, scheme, gravity, wind, map, islands,
+  barrels, crates, look), and the Grubattle card has a **🎨 Customize options** button that
+  opens them without losing your bot picks. Each bot keeps its own difficulty for the whole
+  match and Rematch.
 - Two to eight grubs per team and a starting-health slider from 50 to 500. Health crates and
   the vampire can heal a grub past its starting HP, as in classic artillery.
 - Weapon schemes: Normal, Greedy (every weapon unlimited), Pro Mode (scarce specials, no
@@ -100,7 +106,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
   elder, battle axe, sniper rifle, ballgun, flamethrower, cake, piano strike, watermelon,
   molotov, balance beam, grub sheep, rampage buggy, tidal wave, field medic, shield wall,
   ninja rope, sentry grub, baguette blast, confetti cannon, mirror shield, mega drill,
-  swapper.
+  swapper and raw expired meatballs.
 - The shelf lists every weapon with its own vector icon, name, firing mode and remaining
   ammo. Weapons you have run out of stay on the shelf, greyed out with ×0, and light up
   again once you have ammo. Keyboard 1–7 selects from the shelf.
@@ -191,6 +197,8 @@ destructible terrain while the wind changes every turn. The last team left wins.
   Shield Wall, Ninja Rope, Sentry Grub, Baguette Blast, Confetti Cannon, Mirror Shield, Mega
   Drill, Swapper) for 85 in total; the Mega map (3600×800); a minimap with tap-to-jump camera
 - **v3.5.1 — Expired Meatball Diplomacy**: added Raw Expired Meatballs (86 weapons total), a thrown grub-snack that harmlessly splats on terrain but poisons any grub it directly hits — including your own teammate.
+- **v3.5.2 — Meatball Volley**: upgraded Raw Expired Meatballs to a charged 3-ball fan with spin, crumbs, splat visuals and sound; each direct hit adds +1 poison (cap 2), invulnerable grubs are skipped, and ground/barrel splats remain harmless.
+- **v3.5.3 — Grubattle**: a new menu mode where 2–4 computer bots battle while you watch. Pick the number of bot teams and each bot's difficulty (Baby, Easy, Normal, Hard or Brutal) in the Grubattle card; the match uses your Customize options (the card has a 🎨 Customize options button), shows each bot's level in the turn banner, remembers the picks, and keeps every level across Rematch. The AI now supports a separate difficulty per team.
   and match stats (📊); gamepad support (left stick to move and aim, A to jump, RT to fire,
   LB/RB to cycle weapons, Start to pause); adaptive graphics that step down when the frame
   rate drops; match modifiers rolled per match (Double Crates, Storm Front, Low Gravity,
@@ -245,6 +253,10 @@ destructible terrain while the wind changes every turn. The last team left wins.
   1–7), hold Space to charge, use Enter or Shift to jump, and see the shortcuts below.
 - Phones and tablets should be played in landscape; in portrait the game pauses and reminds
   you to rotate.
+- Grubattle on the main menu lets 2–4 bots battle while you watch: pick how many bot teams
+  fight, give each bot a difficulty (Baby through Brutal), then press Start Grubattle. It
+  uses your current Customize options; tap 🎨 Customize options in the Grubattle card to
+  change the match setup and come back to your bot picks.
 - Watch the wind meter in the HUD. It pushes rockets and slanting rain.
 - Help & Controls is available from the menu button, or by pressing H.
 - The 🎬 button appears after a shot lands, or press R. FIRE cycles play, 3× and pause, S
@@ -360,7 +372,7 @@ ammo, ∞ or a fixed count.
 | Phoenix | 1 per team | Firebird that rebirths twice from its own blast, each arc flying lower |
 | Tesla Coil | 2 per team | Deployed coil that stands still for 6 s and arcs lightning at nearby foes |
 | Acid Spray | 2 per team | Melee spray that poisons grubs it touches (+2 poison) |
-| Raw Expired Meatballs | 2 per team | Throw at a grub (friend or foe) — it eats the meatball and gets +1 poison; landing on the ground does nothing |
+| Raw Expired Meatballs | 2 per team | Charged volley of 3 meatballs — direct hits are eaten for +1 poison each (friend or foe, capped at 2); ground and barrel splats are harmless |
 | Time Bomb | 2 per team | Placed at your feet with a long 10 s fuse and an 80 HP blast |
 | Magnet Mine | 2 per team | Mark a spot — the floating mine attracts projectiles toward it |
 | Grub Elder | 1 per team | Walks with her umbrella and detonates near the enemy (75) — or press FIRE to blow her up early |
@@ -422,7 +434,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 417 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 424 KB in total.
 
 ## History
 

@@ -177,6 +177,7 @@ let retreat=0,quiet=0,settleT=0,shots=0,shotT=0,shotD=null,shake=0,chargeHuman=f
 let frameNow=performance.now();
 let target=null,tipMsg='',tipT=0,ammo=[{},{},{},{}],curBouncer=null,curDet=null,chainFx=[],dryTurns=0;
 let rec=null,lastMovie=null,rep=null,repC=null,repCtx=null,autoRep=false;
+let aiDiff=[2,2,2,2],battleDiff=[2,2,2,2],battleTeams=2,battleTeamSaved=null;
 const inp={left:false,right:false,up:false,down:false,jet:false};
 let turnSec=30,guide=false,maxHP=100,lastWpn=['bazooka','bazooka','bazooka','bazooka'],skyIdx=-1,terIdx=-1,wxIdx=-1,jumpT=0,teamCount=2,schIdx=0,windK=1,cratesOn=true,mapIdx=0,jetSndT=0,walkSndT=0,isl=0,wsel=true,barrelsOn=true,barrelOil=false,barrelDrum=false,radar=true,uiTheme='modern',customs=[],songOn=true;
 let motion=2; // 0 Off · 1 Low · 2 Full — screen-shake and particle intensity
@@ -218,6 +219,7 @@ const WEP_ALIAS={boggy:'munch',sheep:'bouncer',firepunch:'uppercut',holy:'halo',
 function sanitizeAmmo(a){const o={};for(const k in a){if(WEP_ALIAS[k]||!WEPID.has(k))continue;const v=a[k];if(typeof v==='number'&&v>=0)o[k]=snapVal(Math.min(10,v))}for(const k in a){const nk=WEP_ALIAS[k];if(!nk||nk in o)continue;const v=a[k];if(typeof v==='number'&&v>=0)o[nk]=snapVal(Math.min(10,v))}return o}
 // <<< SCHEME_MIGRATE_END
 try{const a=lsGet('gb_diff'),b=lsGet('gb_per'),c=lsGet('gb_tt'),g=lsGet('gb_guide'),m=lsGet('gb_mute'),h=lsGet('gb_hp'),sk=lsGet('gb_sky'),te=lsGet('gb_ter'),wx=lsGet('gb_wx'),lo=lsGet('gb_low'),tm=lsGet('gb_teams'),sc=lsGet('gb_sch'),wn=lsGet('gb_wnd'),cr=lsGet('gb_crate'),bv=lsGet('gb_barl'),mp=lsGet('gb_map'),il=lsGet('gb_isl'),wsv=lsGet('gb_wsel'),dv=lsGet('gb_dv'),grv=lsGet('gb_grav'),sdd=lsGet('gb_sdv'),rtv=lsGet('gb_ret'),flv=lsGet('gb_fuel'),au=lsGet('gb_auto'),rd=lsGet('gb_radar'),uv=lsGet('gb_ui');const wndOld=lsGet('gb_wndv')===null;lsSet('gb_wndv','1');if(a!==null){const n=+a||0;diff=Math.max(0,Math.min(DIFF.length-1,dv===null&&n<=3?n+1:n))}if(dv===null&&a!==null)try{lsSet('gb_dv','1')}catch(e){}if(b!==null)perTeam=Math.max(2,Math.min(8,+b||3));if(c!==null){const tv=numV(c,1);turnSec=tv<10?(TT0[Math.max(0,Math.min(3,tv))]||30):Math.max(10,Math.min(60,tv))}if(g!==null)guide=g==='1';if(m!==null)muted=m==='1';if(lsGet('gb_hap')==='0')hap=false;if(h!==null){const hv=+h||0;maxHP=hv<50?[100,150,200][Math.max(0,Math.min(2,hv))]:Math.max(50,Math.min(500,hv))}for(let t=0;t<4;t++){const v=lsGet('gb_tn'+t);if(v!==null&&v.trim())TN[t]=v.trim().slice(0,12);const cv=lsGet('gb_tc'+t);if(cv!==null){colIdx[t]=Math.floor(Math.max(0,Math.min(PAL.length-1,isNaN(+cv)?t:+cv)));TC[t]=PAL[colIdx[t]]}}skyIdx=Math.max(-1,Math.min(6,numV(sk,-1)));terIdx=Math.max(-1,Math.min(6,numV(te,-1)));wxIdx=Math.max(-1,Math.min(4,numV(wx,-1)));if(lo!==null){ultra=lo==='3';low=ultra||lo==='1';med=lo==='2'};if(tm!==null)teamCount=Math.max(2,Math.min(4,+tm||2));{const csl=lsGet('gb_csch');if(csl!==null)try{const ca=JSON.parse(csl);if(Array.isArray(ca))customs=ca.filter(x=>x&&typeof x.n==='string'&&x.a&&typeof x.a==='object').slice(0,24).map(x=>({n:String(x.n).slice(0,14),a:sanitizeAmmo(x.a)}))}catch(e){}}if(sc!==null)schIdx=Math.max(0,Math.min(SCH.length+customs.length-1,+sc||0));if(wn!==null){let wv=Number.isFinite(+wn)?+wn:1;if(wndOld&&(wv===0||wv===1||wv===2)){wv=[.5,1,1.75][wv];lsSet('gb_wnd',wv)}windK=Math.max(0,Math.min(2.5,wv))}if(cr!==null)cratesOn=cr==='1';if(bv!==null){barrelOil=bv==='oil';barrelDrum=bv==='drum';barrelsOn=bv!=='Off'&&bv!=='0'}if(mp!==null)mapIdx=Math.max(0,Math.min(MAPS.length-1,+mp||0));if(il!==null)isl=Math.max(0,Math.min(6,+il||0));if(wsv!==null)wsel=wsv==='1';if(grv!==null){gravIdx=Math.max(0,Math.min(2,isNaN(+grv)?1:+grv));GV=G*GRAVK[gravIdx]}if(sdd!==null){sdIdx=Math.max(0,Math.min(2,isNaN(+sdd)?0:+sdd));sdTurn=SDT[sdIdx]}if(rtv!==null)retIdx=Math.max(0,Math.min(2,isNaN(+rtv)?1:+rtv));if(flv!==null){fuelIdx=Math.max(0,Math.min(2,isNaN(+flv)?1:+flv));FUEL=FUELV[fuelIdx]}if(au!==null)autoRep=au==='1';if(rd!==null)radar=rd==='1';if(uv!==null)uiTheme=uv==='classic'?'classic':uv==='gruvbox'?'gruvbox':uv==='tokyo'?'tokyo':uv==='dark'?'dark':uv==='nord'?'nord':uv==='oled'?'oled':uv==='everforest'?'everforest':uv==='greenit'?'greenit':uv==='bluney'?'bluney':uv==='yellen'?'yellen':'modern';if(lsGet('gb_song')==='0')songOn=false;{const mo=lsGet('gb_motion');if(mo!==null)motion=Math.max(0,Math.min(2,isNaN(+mo)?2:+mo));}{const tl=lsGet('gb_tlabels');if(tl!==null)teamLabels=tl==='1'}{const fp=lsGet('gb_fps');if(fp!==null)fpsOn=fp==='1'}{const mm=lsGet('gb_minimap');if(mm!==null)minimapOn=mm==='1'}{const ad=lsGet('gb_adapt');if(ad!==null)adaptOn=ad==='1'}{const vc=lsGet('gb_voice');if(vc!==null)voiceOn=vc==='1'}}catch(e){}
+try{for(let t=0;t<4;t++){const b=lsGet('gb_bd'+t);battleDiff[t]=b!==null?Math.max(0,Math.min(DIFF.length-1,isNaN(+b)?diff:+b)):diff}const bt=lsGet('gb_battleTeams');if(bt!==null)battleTeams=Math.max(2,Math.min(4,isNaN(+bt)?2:+bt))}catch(e){battleDiff=[diff,diff,diff,diff];battleTeams=2}
 document.body.classList.toggle('modern',uiTheme==='modern'||uiTheme==='dark'||uiTheme==='oled'||uiTheme==='everforest'||uiTheme==='yellen');document.body.classList.toggle('classic',uiTheme==='classic');document.body.classList.toggle('gruvbox',uiTheme==='gruvbox');document.body.classList.toggle('tokyo',uiTheme==='tokyo');document.body.classList.toggle('dark',uiTheme==='dark');document.body.classList.toggle('nord',uiTheme==='nord');document.body.classList.toggle('oled',uiTheme==='oled');document.body.classList.toggle('everforest',uiTheme==='everforest');document.body.classList.toggle('greenit',uiTheme==='greenit');document.body.classList.toggle('bluney',uiTheme==='bluney');document.body.classList.toggle('yellen',uiTheme==='yellen');resize();
 
 
@@ -329,10 +331,26 @@ function buildMatchModBanner(){
   el2.classList.toggle('hide',!matchMod);
 }
 function mmDmgMult(){return matchMod&&matchMod.id==='glass'?1.25:1}
+function restoreBattleTeams(){
+  if(battleTeamSaved===null)return;
+  teamCount=battleTeamSaved;battleTeamSaved=null;
+  if(typeof syncTeams==='function')syncTeams();
+  if(typeof syncUI==='function')syncUI();
+}
 function newGame(mode){
+  if(mode!=='battle')restoreBattleTeams();
   gameMode=mode;
   W=MAPS[mapIdx].w;resize();
-  aiOn=[false,false,false,false];if(mode==='cpu'){const h=Math.ceil(teamCount/2);for(let t=h;t<teamCount;t++)aiOn[t]=true}
+  aiOn=[false,false,false,false];
+  if(mode==='battle'){
+    const bt=Math.max(2,Math.min(4,battleTeams|0));
+    if(teamCount!==bt){if(battleTeamSaved===null)battleTeamSaved=teamCount;teamCount=bt;if(typeof syncTeams==='function')syncTeams()}
+    for(let t=0;t<teamCount;t++)aiOn[t]=true;
+    aiDiff=[0,1,2,3].map(t=>Math.max(0,Math.min(DIFF.length-1,battleDiff[t]|0)));
+  }else{
+    aiDiff=[diff,diff,diff,diff];
+    if(mode==='cpu'){const h=Math.ceil(teamCount/2);for(let t=h;t<teamCount;t++)aiOn[t]=true}
+  }
   pickTheme();weather=wxIdx<0?(Math.random()<.3?1:Math.random()<.44?2:0):wxIdx;genTerrain();mkBg();initScenery();
   worms=[];proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];shots=0;shotsFired=0;matchStarted=performance.now();mvpDmg0=kdmg.slice();mvpKill0=kills.slice();target=null;turnNo=0;curBouncer=null;curDet=null;bolts=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;rec=null;rep=null;repC=null;repCtx=null;lastMovie=null;lastWpn=['bazooka','bazooka','bazooka','bazooka'];jumpT=0;comboN=0;comboT=0;dryTurns=0;slowT=0;shake=0;tipMsg='';tipT=0;fireT=0;killFeed=[];camManual=false;charging=false;chargeHuman=false;chargeSrc='';power=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;$('#fire').classList.remove('on');
   WATER=WATER0;waterTarget=WATER0;paused=false;$('#pause').textContent='⏸';
@@ -355,7 +373,7 @@ function newGame(mode){
   });
   cursor=[-1,-1,-1,-1];turnTeam=Math.random()*teamCount|0;wpn='bazooka';
   buildTeams();buildWeps();buildBarrels();captureSnap();
-  $('#msg').textContent='Turn-based worm artillery. Blast the other team into the sea!';
+  $('#msg').textContent=mode==='battle'?'Grubattle: '+TN.slice(0,teamCount).join(' vs ')+' — watch the bots battle!':'Turn-based worm artillery. Blast the other team into the sea!';
   $('#menu').classList.add('hide');
   startTurn();
   cam.z=defaultZoom();cam.x=cur?cur.x:W/2;cam.y=cur?cur.y:H/2;camClamp();

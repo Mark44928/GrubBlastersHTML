@@ -55,6 +55,7 @@
   <div class="menu-primary">
     <button class="big" id="b2">⚔️ Local Multiplayer<small>Pass &amp; play · 2–4 teams</small></button>
     <button class="big alt" id="b1">🤖 vs Computer<small>Battle the CPU crew</small></button>
+    <button class="big wide" id="bgrubattle">🐛 Grubattle<small>2–4 bots battle · pick every level</small></button>
   </div>
   <div class="menu-grid">
     <button class="big alt" id="bcustom">🎨 Customize</button>
@@ -251,6 +252,23 @@
   </div>
   <button class="big" id="rexgo">Export</button>
   <button class="big alt" id="rexcancel">Cancel</button>
+</div></div>
+<div id="grubattle" class="hide" role="dialog" aria-modal="true" aria-label="Grubattle"><div class="card">
+  <h1>🐛 Grubattle</h1>
+  <p class="hint">Pick how many bots fight and a difficulty for each, then watch them battle. Your Customize match options apply.</p>
+  <div class="cgrid">
+    <section class="csec">
+      <label class="crow"><span>Bot teams</span><select id="gbTeams"><option>2</option><option>3</option><option>4</option></select></label>
+      <label class="crow" id="gbr0"><span><b id="gbn0">RED</b> bot difficulty</span><select id="gbd0"><option>Baby</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Brutal</option></select></label>
+      <label class="crow" id="gbr1"><span><b id="gbn1">BLUE</b> bot difficulty</span><select id="gbd1"><option>Baby</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Brutal</option></select></label>
+      <label class="crow hide" id="gbr2"><span><b id="gbn2">GREEN</b> bot difficulty</span><select id="gbd2"><option>Baby</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Brutal</option></select></label>
+      <label class="crow hide" id="gbr3"><span><b id="gbn3">GOLD</b> bot difficulty</span><select id="gbd3"><option>Baby</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Brutal</option></select></label>
+    </section>
+  </div>
+  <p class="hint" id="grubattle-info"></p>
+  <button class="big" id="grubattleGo">⚔️ Start Grubattle</button>
+  <button class="big alt" id="gbCustomize">🎨 Customize options</button>
+  <button class="big alt" id="grubattleClose">Cancel</button>
 </div></div>
 <div id="schemedit" class="hide" role="dialog" aria-modal="true" aria-label="Scheme editor"><div class="card">
   <h1>🔨 Weapon Schemes</h1>

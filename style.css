@@ -37,7 +37,7 @@ select{color-scheme:dark}
 @keyframes menuAura{from{transform:translateY(-6px) scale(1)}to{transform:translateY(10px) scale(1.08)}}
 .menu-logo{text-shadow:0 4px 18px rgba(0,0,0,.5);letter-spacing:.02em}
 .menu-primary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
-.menu-primary .big{margin:0}.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.menu-primary .big{margin:0}.menu-primary .wide{grid-column:1/-1}.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .menu-grid .big{margin:0;padding:10px 8px;font-size:14px;min-height:42px}
 .menu-grid .wide{grid-column:1/-1}
 #menu .big small{display:block;font-size:11px;font-weight:700;opacity:.72;margin-top:3px;letter-spacing:.01em}
@@ -157,6 +157,8 @@ body.pc .wep-btn,body.pc .wcell{cursor:pointer}
 .big{display:block;width:100%;margin:10px 0;padding:16px 26px;border-radius:16px;border:0;background:#ffcb3d;color:#222;font-size:20px;font-weight:800;touch-action:manipulation}
 .big.alt{background:#5fd0ff}
 #custom .card,#settings .card,#replayExport .card,#qrModal .card{width:min(780px,94vw)}
+#grubattle .card{width:min(560px,94vw);text-align:left}
+#grubattle .crow.hide{display:none}
 #qrbox svg{width:min(56vmin,320px);height:auto;display:block;margin:auto}
 .crow input[type=range]{flex:1;min-width:90px;accent-color:#3fa9ff}
 .crow output{min-width:44px;text-align:right;font-weight:700;color:#9fc3ee;font-size:13px}
@@ -180,8 +182,8 @@ label.crow{cursor:pointer}
 @media(hover:hover){.crow select:hover{border-color:rgba(255,203,61,.55)}.nbtns button:hover{filter:brightness(1.12)}}
 body.pc .crow select,body.pc .nbtns button{cursor:pointer}
 .hint{font-size:13px!important;opacity:.65!important;max-width:420px;line-height:1.45}
-#help,#custom,#settings,#story,#replayExport,#qrModal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,12,30,.8);backdrop-filter:blur(6px);z-index:9;padding:14px}
-#help.hide,#custom.hide,#settings.hide,#story.hide,#replayExport.hide,#qrModal.hide{display:none}
+#help,#custom,#settings,#story,#replayExport,#qrModal,#grubattle{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,12,30,.8);backdrop-filter:blur(6px);z-index:9;padding:14px}
+#help.hide,#custom.hide,#settings.hide,#story.hide,#replayExport.hide,#qrModal.hide,#grubattle.hide{display:none}
 #help .card{text-align:left;width:min(560px,94vw)}
 #help h2{margin:16px 0 4px;font-size:16px;color:#ffd54a}
 #help ul{margin:4px 0;padding-left:20px;font-size:14px;line-height:1.55}
@@ -225,7 +227,7 @@ body.modern .nbtns button{border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.3
 body.modern .nbtns button:active{transform:scale(.94)}
 body.modern #replay{border-color:rgba(255,209,102,.7);background:linear-gradient(180deg,rgba(255,209,102,.32),rgba(255,179,0,.2));box-shadow:0 3px 10px rgba(255,179,0,.25)}
 body.modern #menu{background:radial-gradient(120% 100% at 50% 0%,rgba(30,50,100,.5),rgba(4,8,20,.74));backdrop-filter:blur(7px)}
-body.modern #help,body.modern #custom,body.modern #settings,body.modern #story,body.modern #replayExport,body.modern #qrModal{background:radial-gradient(120% 100% at 50% 0%,rgba(24,40,84,.78),rgba(4,8,20,.85))}
+body.modern #help,body.modern #custom,body.modern #settings,body.modern #story,body.modern #replayExport,body.modern #qrModal,body.modern #grubattle{background:radial-gradient(120% 100% at 50% 0%,rgba(24,40,84,.78),rgba(4,8,20,.85))}
 /* ---------- gruvbox theme ---------- */
 body.gruvbox{--bg:#282828;--bg2:#3c3836;--fg:#ebdbb2;--acc:#fabd2f;--red:#fb4934;--orange:#fe8019;--green:#b8bb26;--blue:#83a598;--purple:#d3869b;--gray:#928374;background:#282828}
 body.gruvbox .team,body.gruvbox #mid,body.gruvbox .mini,body.gruvbox .btn,body.gruvbox .wep-btn,body.gruvbox .wcell,body.gruvbox .card,body.gruvbox .big,body.gruvbox .wep-pan,body.gruvbox #tip,body.gruvbox #replay,body.gruvbox #menu,body.gruvbox #help,body.gruvbox #custom,body.gruvbox #settings,body.gruvbox #story{background:var(--bg2);color:var(--fg);border-color:var(--gray)}

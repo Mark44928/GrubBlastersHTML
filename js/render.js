@@ -234,7 +234,7 @@ function drawWorm(w){
   ctx.fillStyle=w.hp<=25?'#ff8a80':'#fff';ctx.fillText(lab,w.x,w.y-33);
   ctx.restore();
 }
-const PGLOW={bazooka:'255,170,70',homing:'90,200,255',seeker:'255,220,110',bunker:'255,150,70',bomb:'255,170,80',comet:'255,90,60',mango:'255,225,70',grenade:'150,220,90',halo:'255,240,180',cluster:'150,225,110',mine:'255,90,90',napalm:'255,130,40',bundle:'255,100,70',rubber:'255,225,90',sticky:'130,230,130',carpet:'255,160,90',hornet:'210,230,255',burrow:'210,180,130',colossus:'210,215,220',bouncer:'120,255,150',herd:'255,105,70',buffalo:'190,120,72',stinkbug:'165,235,90',bomblet:'255,120,80',mortar:'255,140,40',frost:'153,205,255',drone:'79,172,207',freeze:'179,230,255',phoenix:'255,112,67',tesla:'156,255,44',timebomb:'101,31,255',magnet:'135,206,250',elder:'230,220,255',cake:'255,160,200',ballgun:'255,150,70',ball:'255,220,90',flamer:'255,130,40',piano:'255,230,150',melon:'120,255,120',molotov:'255,160,60',lammie:'240,220,200',rrampage:'255,90,70',baguette:'232,182,140',sentinel:'255,82,82',drill:'168,183,202',confetti:'167,123,255',aqua:'79,195,247'};
+const PGLOW={bazooka:'255,170,70',meatball:'145,195,90',homing:'90,200,255',seeker:'255,220,110',bunker:'255,150,70',bomb:'255,170,80',comet:'255,90,60',mango:'255,225,70',grenade:'150,220,90',halo:'255,240,180',cluster:'150,225,110',mine:'255,90,90',napalm:'255,130,40',bundle:'255,100,70',rubber:'255,225,90',sticky:'130,230,130',carpet:'255,160,90',hornet:'210,230,255',burrow:'210,180,130',colossus:'210,215,220',bouncer:'120,255,150',herd:'255,105,70',buffalo:'190,120,72',stinkbug:'165,235,90',bomblet:'255,120,80',mortar:'255,140,40',frost:'153,205,255',drone:'79,172,207',freeze:'179,230,255',phoenix:'255,112,67',tesla:'156,255,44',timebomb:'101,31,255',magnet:'135,206,250',elder:'230,220,255',cake:'255,160,200',ballgun:'255,150,70',ball:'255,220,90',flamer:'255,130,40',piano:'255,230,150',melon:'120,255,120',molotov:'255,160,60',lammie:'240,220,200',rrampage:'255,90,70',baguette:'232,182,140',sentinel:'255,82,82',drill:'168,183,202',confetti:'167,123,255',aqua:'79,195,247'};
 const glowGradCache=new Map();
 const trailGradCache=new Map();
 function glowRadial(gl,rr,bright){const k=gl+'|'+rr+'|'+(bright?1:0);let g=glowGradCache.get(k);if(g)return g;if(glowGradCache.size>96)glowGradCache.delete(glowGradCache.keys().next().value);g=ctx.createRadialGradient(0,0,0,0,0,rr);g.addColorStop(0,'rgba('+gl+','+(bright?.34:.15)+')');g.addColorStop(.55,'rgba('+gl+',.10)');g.addColorStop(1,'rgba('+gl+',0)');glowGradCache.set(k,g);return g}
@@ -694,11 +694,16 @@ function drawProj(p){
     ctx.fillStyle='#ffd54a';ctx.fillRect(-9,-1.5,18,3);
     ctx.fillStyle='#ff5252';ctx.beginPath();ctx.arc(0,-5,2,0,6.283);ctx.fill();
   }else if(p.type==='meatball'){
-    ctx.rotate(p.age*4);ctx.fillStyle='#b06a3b';ctx.strokeStyle='#5f3c22';ctx.lineWidth=1.4;
+    ctx.rotate(p.rot||p.age*4);
+    const mc=[['#b06a3b','#7acb66','#d9a05b'],['#a87444','#8fcf6b','#d6ad72'],['#9a5a32','#6fbf5f','#c99561']][p.variant||0];
+    ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(1.5,2,7.2,6.2,0,0,6.283);ctx.fill();
+    ctx.fillStyle=mc[0];ctx.strokeStyle='#5f3c22';ctx.lineWidth=1.4;
     ctx.beginPath();ctx.arc(0,0,7,0,6.283);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#7acb66';ctx.beginPath();ctx.arc(-2,-2,2,0,6.283);ctx.fill();
-    ctx.fillStyle='#d9a05b';ctx.beginPath();ctx.arc(2.5,1.5,1.6,0,6.283);ctx.fill();
-    ctx.strokeStyle='#7a4a2b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,2);ctx.quadraticCurveTo(0,4,5,1);ctx.stroke();
+    ctx.fillStyle=mc[1];ctx.beginPath();ctx.arc(-2.2,-2.2,2,0,6.283);ctx.fill();
+    ctx.fillStyle=mc[1];ctx.beginPath();ctx.arc(2.8,1.8,1.1,0,6.283);ctx.fill();
+    ctx.fillStyle=mc[2];ctx.beginPath();ctx.arc(2.2,-2.6,1.5,0,6.283);ctx.fill();
+    ctx.strokeStyle='#7a4a2b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,2);ctx.quadraticCurveTo(0,4.4,5,1);ctx.stroke();
+    ctx.fillStyle='rgba(143,207,107,.28)';ctx.beginPath();ctx.arc(-0.5,-0.5,9.5,0,6.283);ctx.fill();
   }else{
     ctx.rotate(.3);ctx.fillStyle='#d32f2f';ctx.strokeStyle='#7f1010';ctx.lineWidth=1.5;ctx.fillRect(-3.5,-8,7,16);ctx.strokeRect(-3.5,-8,7,16);
     ctx.fillStyle='#ffd54a';ctx.beginPath();ctx.arc(0,-11+Math.random()*2,2.5,0,6.283);ctx.fill();

@@ -199,44 +199,45 @@ function planShot(w,tg,dir,wpn){
   }
   return best;
 }
-function pickTarget(w){
+function pickTarget(w,d){
+  d=Number.isInteger(d)?d:diff;
   const en=worms.filter(e=>e.alive&&e.team!==w.team);if(!en.length)return null;
-  if(diff<=1)return en[Math.random()*en.length|0];
+  if(d<=1)return en[Math.random()*en.length|0];
   let best=null,bs=1e9;
-  for(const e of en){const s=Math.abs(e.x-w.x)-(diff>=2?(maxHP-e.hp)*2:0);if(s<bs){bs=s;best=e}}
+  for(const e of en){const s=Math.abs(e.x-w.x)-(d>=2?(maxHP-e.hp)*2:0);if(s<bs){bs=s;best=e}}
   return best;
 }
 function clearLine(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/4);for(let i=1;i<n;i++){const t=i/n;if(solid(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false}return true}
 function aiTurn(dt){
-  const w=cur,D=DIFF[diff];if((w.frozen||0)>0){if(ai.t>.9){endTurn()}else ai.t+=dt;return}ai.t+=dt;
+  const w=cur,d=Math.max(0,Math.min(DIFF.length-1,Array.isArray(aiDiff)?(aiDiff[turnTeam]??diff):diff)),D=DIFF[d];if((w.frozen||0)>0){if(ai.t>.9){endTurn()}else ai.t+=dt;return}ai.t+=dt;
   if(ai.phase==='wait'){if(ai.t>.9){ai.phase='think';ai.t=0}return}
   if(ai.phase==='think'){
-    const tg=pickTarget(w);if(!tg){endTurn();return}
+    const tg=pickTarget(w,d);if(!tg){endTurn();return}
     const dir=tg.x>w.x?1:-1;w.dir=dir;
     const dist=Math.hypot(tg.x-w.x,tg.y-w.y);
     const has=id=>wepList().some(x=>x.id===id);
-    if(has('bouncer')&&ammoOf('bouncer')>0&&dist<340&&Math.random()<[.22,.3,.5,.6,.7][diff]){dryTurns=0;wpn='bouncer';updateWeps();fire();ai.phase='done';return}
-    if(has('herd')&&ammoOf('herd')>0&&dist<300&&Math.random()<[.18,.25,.45,.58,.65][diff]){dryTurns=0;wpn='herd';updateWeps();fire();ai.phase='done';return}
-    if(has('buffalo')&&ammoOf('buffalo')>0&&dist<540&&Math.abs(tg.x-w.x)>80&&Math.abs(tg.y-w.y)<170&&Math.random()<[.14,.2,.42,.55,.62][diff]){dryTurns=0;w.dir=tg.x>=w.x?1:-1;wpn='buffalo';updateWeps();fire();ai.phase='done';return}
-    if(has('lammie')&&ammoOf('lammie')>0&&dist<380&&Math.random()<[.1,.18,.34,.45,.5][diff]){dryTurns=0;wpn='lammie';updateWeps();ai.plan={a:.45,p:.6};ai.phase='aim';ai.t=0;power=0;charging=false;return}
-    if(has('aqua')&&ammoOf('aqua')>0&&dist>200&&Math.random()<[.08,.15,.3,.42,.48][diff]){dryTurns=0;wpn='aqua';updateWeps();target={x:tg.x+(Math.random()-.5)*D.thr,y:tg.y};ai.phase='strike';ai.t=0;return}
-    if(has('sentinel')&&ammoOf('sentinel')>0&&dist>140&&dist<420&&Math.random()<[.06,.12,.24,.3,.34][diff]){dryTurns=0;wpn='sentinel';updateWeps();fire();ai.phase='done';return}
-    if(has('uppercut')&&ammoOf('uppercut')>0&&dist<46&&clearLine(w,tg)&&Math.random()<[.15,.2,.5,.55,.6][diff]){dryTurns=0;wpn='uppercut';updateWeps();fire();ai.phase='done';return}
-    if(has('shotgun')&&ammoOf('shotgun')>0&&dist<280&&clearLine(w,tg)&&Math.random()<[.18,.25,.6,.65,.7][diff]){
+    if(has('bouncer')&&ammoOf('bouncer')>0&&dist<340&&Math.random()<[.22,.3,.5,.6,.7][d]){dryTurns=0;wpn='bouncer';updateWeps();fire();ai.phase='done';return}
+    if(has('herd')&&ammoOf('herd')>0&&dist<300&&Math.random()<[.18,.25,.45,.58,.65][d]){dryTurns=0;wpn='herd';updateWeps();fire();ai.phase='done';return}
+    if(has('buffalo')&&ammoOf('buffalo')>0&&dist<540&&Math.abs(tg.x-w.x)>80&&Math.abs(tg.y-w.y)<170&&Math.random()<[.14,.2,.42,.55,.62][d]){dryTurns=0;w.dir=tg.x>=w.x?1:-1;wpn='buffalo';updateWeps();fire();ai.phase='done';return}
+    if(has('lammie')&&ammoOf('lammie')>0&&dist<380&&Math.random()<[.1,.18,.34,.45,.5][d]){dryTurns=0;wpn='lammie';updateWeps();ai.plan={a:.45,p:.6};ai.phase='aim';ai.t=0;power=0;charging=false;return}
+    if(has('aqua')&&ammoOf('aqua')>0&&dist>200&&Math.random()<[.08,.15,.3,.42,.48][d]){dryTurns=0;wpn='aqua';updateWeps();target={x:tg.x+(Math.random()-.5)*D.thr,y:tg.y};ai.phase='strike';ai.t=0;return}
+    if(has('sentinel')&&ammoOf('sentinel')>0&&dist>140&&dist<420&&Math.random()<[.06,.12,.24,.3,.34][d]){dryTurns=0;wpn='sentinel';updateWeps();fire();ai.phase='done';return}
+    if(has('uppercut')&&ammoOf('uppercut')>0&&dist<46&&clearLine(w,tg)&&Math.random()<[.15,.2,.5,.55,.6][d]){dryTurns=0;wpn='uppercut';updateWeps();fire();ai.phase='done';return}
+    if(has('shotgun')&&ammoOf('shotgun')>0&&dist<280&&clearLine(w,tg)&&Math.random()<[.18,.25,.6,.65,.7][d]){
       dryTurns=0;wpn='shotgun';updateWeps();
       w.aim=Math.max(-1.2,Math.min(1.45,Math.atan2(-(tg.y-w.y),Math.abs(tg.x-w.x))));
       ai.phase='gun';ai.t=0;return;
     }
-    if(has('munch')&&ammoOf('munch')>0&&dist>260&&Math.random()<[.08,.18,.35,.5,.6][diff]){dryTurns=0;wpn='munch';updateWeps();target={x:tg.x+(Math.random()-.5)*D.thr,y:tg.y};ai.phase='strike';ai.t=0;return}
-    if(has('airstrike')&&ammoOf('airstrike')>0&&dist>320&&Math.random()<[.15,.25,.45,.75,.8][diff]){
+    if(has('munch')&&ammoOf('munch')>0&&dist>260&&Math.random()<[.08,.18,.35,.5,.6][d]){dryTurns=0;wpn='munch';updateWeps();target={x:tg.x+(Math.random()-.5)*D.thr,y:tg.y};ai.phase='strike';ai.t=0;return}
+    if(has('airstrike')&&ammoOf('airstrike')>0&&dist>320&&Math.random()<[.15,.25,.45,.75,.8][d]){
       dryTurns=0;wpn='airstrike';updateWeps();target={x:tg.x+(Math.random()-.5)*D.thr,y:tg.y};ai.phase='strike';ai.t=0;return;
     }
-    if(has('homing')&&ammoOf('homing')>0&&dist>240&&Math.random()<[.1,.18,.32,.5,.55][diff]){
+    if(has('homing')&&ammoOf('homing')>0&&dist>240&&Math.random()<[.1,.18,.32,.5,.55][d]){
       dryTurns=0;wpn='homing';target={x:tg.x,y:tg.y};updateWeps();
       ai.plan={a:Math.max(-1.2,Math.min(1.45,Math.atan2(-(tg.y-w.y-60),Math.max(60,Math.abs(tg.x-w.x))))),p:.75};
       ai.phase='aim';ai.t=0;return;
     }
-    const canK=has('bunker')&&ammoOf('bunker')>0&&dist<420&&Math.random()<[.06,.12,.28,.3,.32][diff],canB=ammoOf('bazooka')>0;
+    const canK=has('bunker')&&ammoOf('bunker')>0&&dist<420&&Math.random()<[.06,.12,.28,.3,.32][d],canB=ammoOf('bazooka')>0;
     if(!canK&&!canB){ai.phase='done';dryTurns++;if(dryTurns>4){dryTurns=0;gameOver(-1);return}endTurn();return}
     dryTurns=0;wpn=canK?'bunker':'bazooka';updateWeps();
     const plan=planShot(w,tg,dir,wpn);

@@ -193,7 +193,8 @@ function startTurn(){
   if(!wl.some(x=>x.id===wpn)||ammoOf(wpn)===0)wpn=(wl.find(x=>ammoOf(x.id)>0)||wl[0]||{id:'bazooka'}).id;
   state='aim';ai={phase:'wait',t:0,walkLeft:3};
   inp.left=inp.right=inp.up=inp.down=false;
-  banner(TN[turnTeam]+' · '+cur.name,TC[turnTeam]);updateWeps();closeWepPan();
+  const bn=gameMode==='battle'?TN[turnTeam]+' · '+cur.name+' · '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:TN[turnTeam]+' · '+cur.name;
+  banner(bn,TC[turnTeam]);updateWeps();closeWepPan();
   if(Math.random()<.3)texts.push({x:cur.x,y:cur.y-46,t:2,txt:TAUNTS[Math.random()*TAUNTS.length|0],c:'#e8f4ff'});
 }
 function endTurn(){

@@ -3,10 +3,10 @@ const root = new URL("..", import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, root), "utf8");
 const input = read("js/input.js"), boot = read("js/boot.js"), control = read("js/control.js");
 const weapons = read("js/weapons.js"), replay = read("js/replay.js"), render = read("js/render.js");
-const world = read("js/world.js"), worms = read("js/worms.js"), sw = read("sw.js");
+const world = read("js/world.js"), worms = read("js/worms.js"), sw = read("sw.js"), html = read("index.html");
 let fail = 0;
 const ok = (label, cond) => { if (!cond) { console.error("FAIL " + label); fail++; } };
-ok("qr/export buttons allow keyboard activation", input.includes("!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide')))return;"));
+ok("qr/export buttons allow keyboard activation", input.includes("!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide')||!$('#grubattle').classList.contains('hide')))return;"));
 ok("share copy modal guards keys", input.includes("document.getElementById('shareCopy')") && boot.includes("!!document.getElementById('shareCopy')"));
 ok("share copy modal backdrop closes", world.includes("m.addEventListener('click',e=>{if(e.target===m)m.remove()});"));
 ok("hidden inputs do not swallow keys", input.includes("k!=='Escape'&&e.target.getClientRects().length"));
@@ -19,7 +19,12 @@ ok("detonators beat retreat skip", control.indexOf("if(curDet){detonateProj();re
 ok("torch skips own team", control.includes("e.alive&&e!==w&&e.team!==w.team&&!burned.has(e)"));
 ok("flamer skips own team", weapons.includes("(!p.shooter||e.team!==p.shooter.team)&&Math.hypot(e.x-fx,e.y-fy)<18"));
 ok("lammie has no retreat", weapons.includes("wpn==='cake'||wpn==='lammie'||wpn==='ballgun'"));
-ok("meatball poisons direct worm hits and dies harmlessly on terrain", weapons.includes("p.type==='meatball'") && weapons.includes("eater.poison=Math.min(2,(eater.poison||0)+1)") && weapons.includes("else if(solid(nx,ny)||barrelAt(nx,ny)){\n        dead=true;"));
+const mbf = weapons.slice(weapons.indexOf("wpn==='meatball'"), weapons.indexOf("wpn==='timebomb'"));
+const mbp = weapons.slice(weapons.indexOf("if(p.type==='meatball')"), weapons.indexOf("if(p.type==='lammie')"));
+ok("meatball fires a 3-ball charged volley", mbf.includes("for(let k=0;k<3;k++)") && mbf.includes("SFX.launch()") && mbf.includes("vspin"));
+ok("meatball poisons direct worm hits, skips invulnerable grubs and splats harmlessly on terrain",
+  mbp.includes("!e.invuln") && mbp.includes("eater.poison=Math.min(2,(eater.poison||0)+1)") &&
+  mbp.includes("SFX.splat();dead=true;") && !mbp.includes("explode(") && !mbp.includes("damageWorm("));
 ok("shield shelf refreshes", weapons.includes("wpn==='shield'){useAmmo('shield');w.shield=true;") && weapons.includes("SFX.pick();charging=false;power=0;updateWeps();return}"));
 ok("mirror shelf refreshes", weapons.includes("wpn==='mirror'){useAmmo('mirror');cur.mirror=true;") && weapons.slice(weapons.indexOf("wpn==='mirror'"), weapons.indexOf("wpn==='shotgun'")).includes("updateWeps();return"));
 ok("invalid placements do not count shots", weapons.includes("const unshot=()=>{shotsFired--;") && weapons.includes("if(!doTeleport()){unshot();return}") && weapons.includes("if(found===null||found<24||tx<20||tx>W-20||found>WATER-24){unshot();"));
@@ -30,6 +35,10 @@ ok("bounty doubles MVP kill score", replay.includes("const mmB=matchMod&&matchMo
 ok("fire state cleanup", render.includes("paused=true;charging=false;power=0;$('#fire').classList.remove('on')") && world.includes("charging=false;chargeHuman=false;chargeSrc='';power=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;$('#fire').classList.remove('on');") && input.includes("rep=null;repC=null;repCtx=null;state='menu';paused=false;charging=false;chargeHuman=false;chargeSrc='';power=0;") && replay.includes("charging=false;chargeHuman=false;chargeSrc='';power=0;$('#fire').classList.remove('on');"));
 ok("JSON replay export closes settings", input.includes("downloadReplay();closeReplayExport();toggleSettings(false)"));
 ok("setup code defaults crates/wind marker", world.includes("if(o.cr!==undefined)cratesOn=+o.cr?true:false;") && world.includes("save('gb_wnd',windK);save('gb_wndv','1');"));
-ok("service worker cache bumped", sw.includes("grubblasters-v26"));
+ok("grubattle menu, modal, bot-team picker and 4 difficulty pickers", html.includes('id="bgrubattle"') && html.includes('id="grubattleGo"') && html.includes('id="gbTeams"') && html.includes('id="gbCustomize"') && (html.match(/id="gbd[0-3]"/g)||[]).length===4 && html.includes('2–4 bots battle'));
+ok("grubattle runs 2-4 AI teams with per-team difficulties", world.includes("for(let t=0;t<teamCount;t++)aiOn[t]=true;") && world.includes("aiDiff=[0,1,2,3].map(t=>Math.max(0,Math.min(DIFF.length-1,battleDiff[t]|0)))") && world.includes("const bt=Math.max(2,Math.min(4,battleTeams|0));") && control.includes("Array.isArray(aiDiff)?(aiDiff[turnTeam]??diff):diff") && control.includes("pickTarget(w,d)") && !control.includes("DIFF[diff]"));
+ok("grubattle respects customize setup and restores team count", world.includes("if(mode!=='battle')restoreBattleTeams();") && world.includes("battleTeamSaved=teamCount") && input.includes("if(show)restoreBattleTeams();") && input.includes("newGame('battle')") && input.includes("openGrubattleCustomize") && input.includes("grubattleReturn"));
+ok("grubattle team count and difficulties persist", input.includes("save('gb_battleTeams',battleTeams)") && input.includes("save('gb_bd'+t,battleDiff[t])") && world.includes("lsGet('gb_battleTeams')") && world.includes("lsGet('gb_bd'+t)"));
+ok("service worker cache bumped", sw.includes("grubblasters-v29"));
 if (fail) process.exit(1);
 console.log("quirks: input overlays, pointer resets, replay restore, mirror, modifiers OK");
