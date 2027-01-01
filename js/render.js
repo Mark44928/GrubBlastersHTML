@@ -943,8 +943,8 @@ function draw(){
       ctx.beginPath();ctx.arc(cx,cy,8,0,6.283);ctx.moveTo(cx-13,cy);ctx.lineTo(cx+13,cy);ctx.moveTo(cx,cy-13);ctx.lineTo(cx,cy+13);ctx.stroke();
     }
     if((guide||w.laserSight)&&GUIDE_V[wpn]&&((wpn!=='homing'&&wpn!=='seeker')||target)){
-      const pw=Math.max(power,.05);
-      const pts=(wpn==='homing'||wpn==='seeker')?guideHoming(w,dx,dy,GUIDE_V[wpn](pw),wpn,target.x,target.y):arcPoints(w,dx,dy,GUIDE_V[wpn](pw),GUIDE_WIND[wpn]);
+      const pw=power;
+      const pts=(wpn==='homing'||wpn==='seeker')?guideHoming(w,dx,dy,GUIDE_V[wpn](pw),wpn,target.x,target.y):arcPoints(w,dx,dy,GUIDE_V[wpn](pw),wpn);
       if(w.laserSight&&pts.length){ctx.strokeStyle='rgba(255,60,60,.85)';ctx.lineWidth=1.5;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();ctx.fillStyle='#ff5252';ctx.beginPath();ctx.arc(pts[pts.length-1][0],pts[pts.length-1][1],3,0,6.283);ctx.fill()}
       if(guide){
         if(!low){ctx.strokeStyle='rgba(255,225,74,.22)';ctx.lineWidth=1.2;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}
@@ -1103,7 +1103,7 @@ function hud(){
   const rb=$('#replay');if(rb){const rh=!(lastMovie&&!rec);if(hudPrev.replay!==rh){hudPrev.replay=rh;rb.classList.toggle('hide',rh)}}
   if(state==='replay'){el.time.textContent='🎬';el.sd.textContent='';hudPrev.sd='';el.sd.classList.remove('hot');hudPrev.hot=null;return}
   {const tt=state==='aim'?(readyT>0?String(Math.ceil(readyT)):String(Math.ceil(turnTime))):'–';if(el.time.textContent!==tt)el.time.textContent=tt}const tl=state==='aim'&&readyT<=0&&turnTime<=5;if(hudPrev.tlow!==tl){hudPrev.tlow=tl;el.time.classList.toggle('low',tl)}
-  const mw=Math.min(50,Math.abs(wind)*5);const wfL=wind>=0?'50%':(50-mw)+'%',wfW=mw+'%';
+  const mw=Math.min(50,Math.abs(wind)/Math.max(1,windCap())*50);const wfL=wind>=0?'50%':(50-mw)+'%',wfW=mw+'%';
   if(hudPrev.wfL!==wfL){hudPrev.wfL=wfL;el.wf.style.left=wfL}
   if(hudPrev.wfW!==wfW){hudPrev.wfW=wfW;el.wf.style.width=wfW}
   const wtTxt='WIND '+(wind<0?'◀ ':'')+Math.abs(wind)+(wind>0?' ▶':'');

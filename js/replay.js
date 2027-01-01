@@ -189,7 +189,7 @@ function startTurn(){
   for(const w2 of all){w2.shield=false;w2.mirror=false}
   if(turnNo>sdTurn+2&&Math.random()<.6){const mx=220+Math.random()*(W-440);pend.push({t:1,x:mx,meteor:true});logEvent('hazard','Meteor incoming at x='+Math.round(mx));tip('☄️ Meteor incoming!',2)}
   if(cratesOn&&turnNo>1&&crates.length<5&&Math.random()<(matchMod&&matchMod.id==='rich'?.75:.45))spawnCrate();
-  wind=Math.round((Math.random()*20-10)*windK*(matchMod&&matchMod.id==='storm'?1.6:1));turnTime=turnSec;  power=0;charging=false;chargeHuman=false;chargeSrc='';retreat=0;quiet=0;settleT=0;target=null;curBouncer=null;curDet=null;lastTick=99;camManual=false;dmgBoost=false;inp.jet=false;
+  wind=rollWind();turnTime=turnSec;  power=0;charging=false;chargeHuman=false;chargeSrc='';retreat=0;quiet=0;settleT=0;target=null;curBouncer=null;curDet=null;lastTick=99;camManual=false;dmgBoost=false;inp.jet=false;
   wpn=lastWpn[turnTeam];
   const wl=wepList();
   if(!wl.some(x=>x.id===wpn)||ammoOf(wpn)===0)wpn=(wl.find(x=>ammoOf(x.id)>0)||wl[0]||{id:'bazooka'}).id;

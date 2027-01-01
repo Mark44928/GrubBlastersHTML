@@ -108,7 +108,7 @@ function updateWorld(dt){
   }
   for(let i=rings.length-1;i>=0;i--){rings[i].t+=dt*2.8;if(rings[i].t>=1)rings.splice(i,1)}
   for(let i=bolts.length-1;i>=0;i--){bolts[i].t-=dt;if(bolts[i].t<=0)bolts.splice(i,1)}
-  for(const c of clouds){c.x+=c.v*dt;if(c.x>W+120)c.x=-120}
+  for(const c of clouds){c.x+=(c.v+wind*2.5)*dt;if(c.x>W+120)c.x=-120;else if(c.x<-120)c.x=W+120}
   for(const l of leaves){
     l.p+=dt*2;l.x+=(wind*9+Math.sin(l.p)*10)*dt;l.y+=(14+Math.cos(l.p*.8)*8)*dt;
     if(l.x<-20)l.x=W+20;if(l.x>W+20)l.x=-20;if(l.y>WATER-10){l.y=-10;l.x=Math.random()*W}

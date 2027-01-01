@@ -76,7 +76,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - Floating islands mode splits the map into one to six sky islands to fight across.
 - The terrain is fully destructible. Craters stay where they were blown, and grubs standing
   on the edge of one fall.
-- Shifting wind bends rockets in flight.
+- Shifting wind drifts each turn, leans toward the map centre, and bends every unguided shell in flight; guided rounds ignore it.
 - Four sky themes (day, sunset, night, dawn) with Auto rolling one per match and Real Time
   following the device clock, plus four terrain themes (grass, desert, snow, rock).
 - Weather: rain, snow, and drifting fireflies on clear nights.
@@ -124,8 +124,9 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - An optional aim guide dots the predicted path of every ballistic weapon you charge:
   bazooka, bunker buster, grenade, halo, cluster, mango, comet, burrow, napalm, bundle,
   seeker and homing missiles, sticky and rubber bombs, splitter, mortar, drone and laser.
-  Wind bends the two rockets exactly as it does in play, and the seeker round and homing
-  missile draw their real curved path to the marked spot (they can't be fired without one).
+  Wind bends every unguided projectile with the same acceleration as live physics (guided
+  rounds ignore it), so the dots match the shot; the seeker round and homing missile draw
+  their real curved path to the marked spot (they can't be fired without one).
 - Optional aim guide, FPS counter, team labels (A/B/C/D over each grub) and other overlays
   live in ⚙ Settings.
 
@@ -213,6 +214,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - **v3.5.1 — Expired Meatball Diplomacy**: added Raw Expired Meatballs (86 weapons total), a thrown grub-snack that harmlessly splats on terrain but poisons any grub it directly hits — including your own teammate.
 - **v3.5.2 — Meatball Volley**: upgraded Raw Expired Meatballs to a charged 3-ball fan with spin, crumbs, splat visuals and sound; each direct hit adds +1 poison (cap 2), invulnerable grubs are skipped, and ground/barrel splats remain harmless.
 - **v3.5.3 — Grubattle**: a new menu mode where 2–4 computer bots battle while you watch. Pick the number of bot teams and each bot's difficulty (Baby, Easy, Normal, Hard or Brutal) in the Grubattle card; the match uses your Customize options (the card has a 🎨 Customize options button), shows each bot's level in the turn banner, remembers the picks, and keeps every level across Rematch. The AI now supports a separate difficulty per team.
+- **v4.2.0 — Wind Rework**: one shared wind model (`WIND_ACC`, `WIND_FACTOR`, `windFactor`/`windPush`) now drives live projectiles, the aim guide and the AI shot solver. Wind affects every unguided flying projectile (grenades, mortars, lammies, meatballs, confetti and the rest), not just the two rockets; guided rounds ignore it. The guide uses the exact charge power and the Molotov guide speed matches its live shot. Wind no longer jumps from edge to edge every turn: it drifts with the current wind and leans toward the map centre, and the HUD meter scales to the configured wind range. Clouds drift with the wind too, and the AI's Lammie solver now uses the same wind-blown physics as the sheep itself.
 - **v4.1.0 — Smart Bot**: bots now run a fast physical shot solver (coarse angle/power grid plus refinement rounds) against terrain, water and the target; every candidate is scored for expected enemy damage, kills, self-damage, friendly fire, barrels and crates. They rank targets by health, distance, water edge and clusters, compare bazooka and bunker plans, try other targets when the blast score is better, and only reposition when `walkSafe` confirms solid ground — no more walking into the sea or off cliffs. Bots also deploy Resurrector when a teammate's grave exists, switch away from a badly hurt grub, use Extra Time when the clock runs low, and solve Lammie lobs. Difficulty still scales aim/power error and solver refinement.
 - **v4.0.0 — Classic Artillery Overhaul**: added Ready phase (Off/3s/5s), classic-style crate drops with a five-crate cap and exploding/frozen crates, sudden-death withering capped at 1 HP, eight new weapons/utilities (Resurrector, Swap Grubs, Extra Time, Low Gravity, Laser Sight, Land Spray, Mine Strike, Drill Strike — 94 weapons total), and a quirk sweep: after any match ends the main-menu Customize structural controls (teams, grubs, scheme, map, islands) work again instead of being locked behind the old match state, Grubattle's Customize round-trip shows all bot teams for renaming/recoloring without losing the saved normal team count, and quitting Grubattle clears battle mode.
 - **v3.5.4 — GrubGameLog**: added the detailed gameplay log modal (`📜` HUD button and menu button) with structured entries for setup, rosters, turns, AI decisions, shots, traces, blasts, damage, statuses, crates, hazards, deaths, summaries and restarts; plus Copy/Download `.txt` and pause-restore handling. Grubattle quirks fixed: the Customize-return flag resets cleanly on Start battle, the Grubattle card lists each bot's chosen level live, and the new log records bot difficulties and every battle event.
@@ -285,7 +287,9 @@ destructible terrain while the wind changes every turn. The last team left wins.
   change the match setup and come back to your bot picks.
 - Open 📜 GrubGameLog from the HUD or the main menu to read, copy or download the full
   play-by-play of the match — every turn, bot decision, shot, blast, damage number and rule hint.
-- Watch the wind meter in the HUD. It pushes rockets and slanting rain.
+- Watch the wind meter in the HUD. It scales to the configured wind range and pushes
+  unguided shells, slanting rain, snow, leaves, gas and clouds; wind drifts between turns
+  and leans toward the map centre so edge grubs get fewer dead-into-the-wall gusts.
 - Help & Controls is available from the menu button, or by pressing H.
 - The 🎬 button appears after a shot lands, or press R. FIRE cycles play, 3× and pause, S
   slows it down, Esc closes it, and Auto Replay in ⚙ Settings plays every turn back
@@ -471,7 +475,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 458 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 459 KB in total.
 
 ## History
 

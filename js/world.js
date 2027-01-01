@@ -194,6 +194,8 @@ let teamLabels=false, fpsOn=false, fpsVal=0, fpsAcc=0, fpsN=0;
 let minimapOn=true, adaptOn=true, voiceOn=true, adaptCool=0, matchMod=null, matchStats=[];
 let barEls=[],nameEls=[],chipEls=[];
 let readySec=0,readyT=0,lowGravTurn=false;
+function windFactor(type){return WIND_FACTOR[type]??0}
+function windPush(type){return wind*WIND_ACC*windFactor(type)}
 const numV=(v,d)=>{const x=parseInt(v,10);return isNaN(x)?d:x};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
@@ -361,6 +363,15 @@ function buildMatchModBanner(){
 }
 function mmDmgMult(){return matchMod&&matchMod.id==='glass'?1.25:1}
 function baseGV(){return G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1)}
+function windCap(){return 10*windK*(matchMod&&matchMod.id==='storm'?1.6:1)}
+function rollWind(){
+  const lim=Math.round(windCap());if(!(lim>0))return 0;
+  if(turnNo<=1)return Math.round((Math.random()*2-1)*lim);
+  const storm=matchMod&&matchMod.id==='storm';
+  const drift=(Math.random()*2-1)*Math.min(lim,5*windK*(storm?1.3:1));
+  const bias=cur?((W/2-cur.x)/(W/2))*Math.min(lim,3*windK*(storm?1.2:1)):0;
+  return Math.max(-lim,Math.min(lim,Math.round(wind*.55+drift+bias)));
+}
 function restoreBattleTeams(){
   if(battleTeamSaved===null)return;
   teamCount=battleTeamSaved;battleTeamSaved=null;

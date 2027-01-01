@@ -152,18 +152,18 @@ function delScheme(){const c=customs[sed.idx];if(!c)return;if(!confirm('Delete "
 function dlSchemes(){stashScheme();persistCustoms();const blob=new Blob([JSON.stringify(customs,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='grub-schemes.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);tip('⬇️ Schemes downloaded',2)}
 function importSchemes(file){const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result),arr=Array.isArray(j)?j:Array.isArray(j&&j.schemes)?j.schemes:null;if(!arr)throw 0;const ok=arr.filter(x=>x&&typeof x.n==='string'&&x.a&&typeof x.a==='object').slice(0,500).map(x=>({n:String(x.n).slice(0,14)||'Imported',a:sanitizeAmmo(x.a)}));if(!ok.length)throw 0;const add=ok.slice(0,24-customs.length);if(!add.length){tip('Max 24 schemes',2.2);return}const drop=ok.length-add.length;customs=customs.concat(add);sed.idx=customs.length-add.length;persistCustoms();buildSchSel();loadSchemeEditor();tip('📂 Imported '+add.length+' scheme'+(add.length>1?'s':'')+(drop?' — '+drop+' dropped (max 24)':''),2.2)}catch(e){tip('Import failed — not a schemes JSON',2.4)}};rd.readAsText(file)}
 /* ---------- AI ---------- */
-function simBaz(sx,sy,vx,vy){
-  let x=sx,y=sy;const dt=1/60;
+function simBaz(sx,sy,vx,vy,wpn='bazooka'){
+  let x=sx,y=sy;const dt=1/60,wf=windFactor(wpn),wa=wind*WIND_ACC*wf;
   for(let i=0;i<420;i++){
-    vx+=wind*4*dt;vy+=GV*dt;x+=vx*dt;y+=vy*dt;
+    if(wf)vx+=wa*dt;vy+=GV*dt;x+=vx*dt;y+=vy*dt;
     if(x<-50||x>W+50||y>WATER)return{x,y:WATER};
     if(solid(x,y))return{x,y};
   }
   return{x,y};
 }
-function arcPoints(w,dx,dy,v,wn){
-  let x=w.x+dx*14,y=w.y-2+dy*14,vx=dx*v,vy=dy*v;const pts=[],dt=1/60;
-  for(let i=0;i<420;i++){if(wn)vx+=wind*4*dt;vy+=GV*dt;x+=vx*dt;y+=vy*dt;if(x<-50||x>W+50||y>WATER||solid(x,y))break;if(i%4===0)pts.push([x,y])}
+function arcPoints(w,dx,dy,v,wpn){
+  let x=w.x+dx*14,y=w.y-2+dy*14,vx=dx*v,vy=dy*v;const pts=[],dt=1/60,wf=windFactor(wpn),wa=wind*WIND_ACC*wf;
+  for(let i=0;i<420;i++){if(wf)vx+=wa*dt;vy+=GV*dt;x+=vx*dt;y+=vy*dt;if(x<-50||x>W+50||y>WATER||solid(x,y))break;if(i%4===0)pts.push([x,y])}
   return pts;
 }
 function guideHoming(w,dx,dy,v,wpn,tx,ty){
@@ -187,10 +187,10 @@ function guideHoming(w,dx,dy,v,wpn,tx,ty){
   }
   return pts;
 }
-function simShot(w,dx,dy,v,tg){
-  let x=w.x+dx*14,y=w.y-2+dy*14,vx=dx*v,vy=dy*v;const dt=1/60;
+function simShot(w,dx,dy,v,tg,wpn){
+  let x=w.x+dx*14,y=w.y-2+dy*14,vx=dx*v,vy=dy*v;const dt=1/60,wf=windFactor(wpn||'bazooka'),wa=wind*WIND_ACC*wf;
   for(let i=0;i<420;i++){
-    vx+=wind*4*dt;vy+=GV*dt;x+=vx*dt;y+=vy*dt;
+    if(wf)vx+=wa*dt;vy+=GV*dt;x+=vx*dt;y+=vy*dt;
     if(x<-50||x>W+50)return{x,y,water:false,out:true};
     if(y>WATER)return{x,y:WATER,water:true};
     if(tg&&tg.alive&&Math.abs(x-tg.x)<11&&Math.abs(y-tg.y)<13&&wormHit(tg,x,y,3))return{x,y,water:false,hit:tg};
@@ -216,7 +216,7 @@ function solveShot(w,tg,dir,wpn,rounds){
   const st=BOT_WSTAT[wpn]||BOT_WSTAT.bazooka;let best=null;
   const ev=(a,p)=>{
     const dx=dir*Math.cos(a),dy=-Math.sin(a),v=(GUIDE_V[wpn]||GUIDE_V.bazooka)(p);
-    const hit=simShot(w,dx,dy,v,tg),err=Math.hypot(hit.x-tg.x,hit.y-tg.y),bv=blastValue(w,hit.x,hit.y,st.r,st.d,tg);
+    const hit=simShot(w,dx,dy,v,tg,wpn),err=Math.hypot(hit.x-tg.x,hit.y-tg.y),bv=blastValue(w,hit.x,hit.y,st.r,st.d,tg);
     const c={a,p,err,score:bv.score-err*.08-(hit.water?45:0),self:bv.self,friendly:bv.friendly,x:hit.x,y:hit.y,water:!!hit.water};
     if(!best||c.score>best.score)best=c;
   };

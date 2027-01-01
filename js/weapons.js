@@ -269,6 +269,7 @@ function explode(x,y,r,dmg,by,kb){
 function updateProj(dt){
   for(let i=proj.length-1;i>=0;i--){
     const p=proj[i];p.age+=dt;let dead=false,stop=false;
+    if(!p.rest&&!p.stuck){const wp=windPush(p.type);if(wp)p.vx+=wp*dt}
     const rocket=p.type==='bazooka'||p.type==='bomb'||p.type==='homing'||p.type==='bunker'||p.type==='seeker'||p.type==='burrow'||p.type==='phoenix'||p.type==='mortar'||p.type==='freeze';
     if(p.type==='colossus'){
       p.vy=Math.min(p.vy+GV*dt,900);
@@ -607,7 +608,6 @@ function updateProj(dt){
     if(p.stuck){p.vx=0;p.vy=0}
     else if(p.rest&&!solid(p.x,p.y+3)&&!barrelAt(p.x,p.y+3)&&!wormAt(null,p.x,p.y+3))p.rest=false;
     if(!p.rest&&!p.stuck){
-      if(p.type==='bazooka'||p.type==='bunker')p.vx+=wind*4*dt;
       if(p.type==='homing'&&!p.dud&&p.age<5.5){
         const sp=Math.hypot(p.vx,p.vy)||1;
         if(Math.hypot(p.tx-p.x,p.ty-p.y)<14){dead=true;explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null)}
