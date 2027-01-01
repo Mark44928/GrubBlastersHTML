@@ -14,7 +14,7 @@ ok("no async/defer/module", !/async|defer|type="module"/.test(html));
 // DOM-before-script: every id the scripts query at load must appear before the first game <script src>
 const firstScript = html.indexOf('<script src="js/qrcode.js"');
 const dome = html.slice(0, firstScript);
-for (const id of ["c","teams","time","wf","wtxt","fire","sd","tip","menu","msg","b2","b1","bgrubattle","records","recBody","recClose","recReset","shot","replay","rst","pause","gear","quit","minimap","mstats","mmbanner","rot","brecords","minimapOn","adaptOn","voiceOn","grubattle","gbTeams","gbd0","gbd1","gbd2","gbd3","grubattleGo","gbCustomize","grubattleClose"])
+for (const id of ["c","teams","time","wf","wtxt","fire","sd","tip","menu","msg","b2","b1","bgrubattle","records","recBody","recClose","recReset","shot","replay","rst","pause","gear","quit","minimap","mstats","mmbanner","rot","brecords","minimapOn","adaptOn","voiceOn","grubattle","gbTeams","gbd0","gbd1","gbd2","gbd3","grubattleGo","gbCustomize","grubattleClose","blog","logbtn","gamelog","gamelogInfo","gamelogText","gamelogCopy","gamelogDownload","gamelogClose"])
   ok("dom before scripts #" + id, dome.includes('id="' + id + '"'));
 ok("records modal before scripts", firstScript > html.indexOf('id="records"'));
 // 'use strict' exactly once, in core.js, after qrcode in load order
@@ -33,7 +33,7 @@ ok("minimap hidden while shelf open", read("js/render.js").includes("panOpen"));
 ok("mstats in icon row", (() => { const h = read("index.html"), a = h.indexOf('<div id="icons">'), b = h.indexOf('id="mstats"'); return a >= 0 && b > a && b < h.indexOf('</div>', a); })());
 ok("mstats not absolutely positioned", !/#mstats\{[^}]*position:absolute/.test(css));
 const sw = read("sw.js");
-ok("sw precaches css+js", sw.includes("./style.css") && sw.includes("./js/boot.js") && sw.includes("grubblasters-v29"));
+ok("sw precaches css+js", sw.includes("./style.css") && sw.includes("./js/boot.js") && sw.includes("grubblasters-v30"));
 ok("native dropdowns use dark color scheme", /select\{color-scheme:dark\}/.test(css));
 const menu = html.slice(html.indexOf('<div id="menu"'), html.indexOf('<div id="help"'));
 ok("menu has no Grubsong banner", !/grubsong-strip|menu-hero|GRUBSONG/.test(menu) && !/\.grubsong-strip|\.menu-hero/.test(css));

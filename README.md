@@ -183,6 +183,14 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - Replay export and import: save the last turn as an animated GIF (10, 15 or 20 FPS, at 320,
   480 or 640 px, as a one-shot or a looping file) or as JSON with the cached terrain, and
   load a saved replay again from ⚙ Settings → Replay.
+- **GrubGameLog**: open it from the 📜 button in the HUD or the main menu for an extremely
+  detailed record of the match. It logs the full setup and roster, each turn's worm/HP/wind/water/
+  status, AI target/reposition/planning decisions, every shot with angle/power/ammo and target,
+  bullet traces, explosions (radius, damage, knockback, boosts), each damage and HP change,
+  shields/invulnerability/mirror reflections, kills and combos, crates, barrels, fire, gas,
+  poison, sudden death, match modifier rolls, timer expiries, final team summaries and MVP.
+  The log pauses the game while open, survives quitting to the menu, resets on a new match or
+  restart, keeps the newest 6,000 entries, and can be copied or downloaded as a `.txt` file.
 - Grub names turn red when health runs low, and the winner gets victory confetti.
 
 ### Under the hood
@@ -199,6 +207,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - **v3.5.1 — Expired Meatball Diplomacy**: added Raw Expired Meatballs (86 weapons total), a thrown grub-snack that harmlessly splats on terrain but poisons any grub it directly hits — including your own teammate.
 - **v3.5.2 — Meatball Volley**: upgraded Raw Expired Meatballs to a charged 3-ball fan with spin, crumbs, splat visuals and sound; each direct hit adds +1 poison (cap 2), invulnerable grubs are skipped, and ground/barrel splats remain harmless.
 - **v3.5.3 — Grubattle**: a new menu mode where 2–4 computer bots battle while you watch. Pick the number of bot teams and each bot's difficulty (Baby, Easy, Normal, Hard or Brutal) in the Grubattle card; the match uses your Customize options (the card has a 🎨 Customize options button), shows each bot's level in the turn banner, remembers the picks, and keeps every level across Rematch. The AI now supports a separate difficulty per team.
+- **v3.5.4 — GrubGameLog**: added the detailed gameplay log modal (`📜` HUD button and menu button) with structured entries for setup, rosters, turns, AI decisions, shots, traces, blasts, damage, statuses, crates, hazards, deaths, summaries and restarts; plus Copy/Download `.txt` and pause-restore handling. Grubattle quirks fixed: the Customize-return flag resets cleanly on Start battle, the Grubattle card lists each bot's chosen level live, and the new log records bot difficulties and every battle event.
   and match stats (📊); gamepad support (left stick to move and aim, A to jump, RT to fire,
   LB/RB to cycle weapons, Start to pause); adaptive graphics that step down when the frame
   rate drops; match modifiers rolled per match (Double Crates, Storm Front, Low Gravity,
@@ -257,6 +266,8 @@ destructible terrain while the wind changes every turn. The last team left wins.
   fight, give each bot a difficulty (Baby through Brutal), then press Start Grubattle. It
   uses your current Customize options; tap 🎨 Customize options in the Grubattle card to
   change the match setup and come back to your bot picks.
+- Open 📜 GrubGameLog from the HUD or the main menu to read, copy or download the full
+  play-by-play of the match — every turn, bot decision, shot, blast, damage number and rule hint.
 - Watch the wind meter in the HUD. It pushes rockets and slanting rain.
 - Help & Controls is available from the menu button, or by pressing H.
 - The 🎬 button appears after a shot lands, or press R. FIRE cycles play, 3× and pause, S
@@ -434,7 +445,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 424 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 439 KB in total.
 
 ## History
 

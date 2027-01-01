@@ -31,7 +31,7 @@ function update(dt){
   updateWorld(dt);
   if(fires.length){
     fireT-=dt;
-    if(fireT<=0){fireT=.45;for(const w of worms){if(!w.alive)continue;for(const f of fires)if(Math.hypot(w.x-f.x,w.y+4-f.y)<f.r+5){damageWorm(w,5,f.by,true);break}}}
+    if(fireT<=0){fireT=.45;for(const w of worms){if(!w.alive)continue;for(const f of fires)if(Math.hypot(w.x-f.x,w.y+4-f.y)<f.r+5){logEvent('hazard',TN[w.team]+' '+w.name+' is burned by fire at ('+Math.round(f.x)+','+Math.round(f.y)+')');damageWorm(w,5,f.by,true);break}}}
     for(let i=fires.length-1;i>=0;i--){const f=fires[i];f.t+=dt;f.life-=dt;
       if(f.life<=0||f.y>WATER-4){fires.splice(i,1);continue}
       if(f.life<1.2)f.r=Math.max(4,f.r-dt*8);
@@ -43,7 +43,7 @@ function update(dt){
     for(let i=gas.length-1;i>=0;i--){const g=gas[i];g.t+=dt;g.life-=dt;g.x+=wind*22*dt;g.y-=7*dt;
       if(g.life<=0){gas.splice(i,1);continue}
       if(Math.random()<.3)parts.push({x:g.x+(Math.random()-.5)*22,y:g.y+26-Math.random()*54,vx:(Math.random()-.5)*10+wind*8,vy:-14,life:1+Math.random(),max:1.6,c:'rgba(150,210,60,.4)',s:5+Math.random()*6,g:-10,d:.8});
-      for(const w of worms){if(!w.alive||w.gasCd>0||w.invuln)continue;if(Math.abs(w.x-g.x)<26&&w.y>g.y-70&&w.y<g.y+22){if(w.shield){w.shield=false;texts.push({x:w.x,y:w.y-40,t:1.4,txt:'🛡️ Poison blocked!',c:'#7ff0ff'})}else{w.poison=Math.min(2,(w.poison||0)+1);texts.push({x:w.x,y:w.y-34,t:1.4,txt:'☠ POISONED',c:'#b9f06a'})}w.gasCd=1.5;SFX.gas()}}
+      for(const w of worms){if(!w.alive||w.gasCd>0||w.invuln)continue;if(Math.abs(w.x-g.x)<26&&w.y>g.y-70&&w.y<g.y+22){if(w.shield){w.shield=false;texts.push({x:w.x,y:w.y-40,t:1.4,txt:'🛡️ Poison blocked!',c:'#7ff0ff'});logEvent('status',TN[w.team]+' '+w.name+' gas poison blocked by shield')}else{w.poison=Math.min(2,(w.poison||0)+1);texts.push({x:w.x,y:w.y-34,t:1.4,txt:'☠ POISONED',c:'#b9f06a'});logEvent('hazard',TN[w.team]+' '+w.name+' enters poison gas at ('+Math.round(g.x)+','+Math.round(g.y)+') → poison '+w.poison+'/2')}w.gasCd=1.5;SFX.gas()}}
     }
   }
   for(const w of worms)if(w.gasCd>0)w.gasCd=Math.max(0,w.gasCd-dt);
@@ -51,7 +51,7 @@ function update(dt){
     if(cur&&!cur.alive){state='settle';retreat=0;charging=false;power=0}
     else{
       turnTime-=dt;
-      if(turnTime<=0){charging=false;power=0;target=null;state='settle';retreat=0;quiet=0;settleT=0}
+      if(turnTime<=0){logEvent('turn','Turn timer expired for '+TN[turnTeam]+' '+cur.name);charging=false;power=0;target=null;state='settle';retreat=0;quiet=0;settleT=0}
       else if(turnTime<=5&&Math.ceil(turnTime)!==lastTick){lastTick=Math.ceil(turnTime);SFX.tick()}
     }
   }
@@ -69,7 +69,7 @@ function update(dt){
   }
   updateProj(dt);
   while(chainFx.length){const q=chainFx.pop();const idx=proj.indexOf(q);if(idx<0)continue;proj.splice(idx,1);explode(q.x,q.y,q.r,q.dmg,q.shooter?q.shooter.team:null)}
-  while(barFx.length){const b=barFx.pop();explode(b.x,b.y,54,60,b.by,1.15);if(b.oil){ignite(b.x,b.y,54,b.by);tip('🛢️ Oil drum ignites!',1.5)}}
+  while(barFx.length){const b=barFx.pop();logEvent('blast','Barrel detonates at ('+Math.round(b.x)+','+Math.round(b.y)+') · '+(b.oil?'oil drum':'TNT')+' · radius 54 · damage 60');explode(b.x,b.y,54,60,b.by,1.15);if(b.oil){ignite(b.x,b.y,54,b.by);tip('🛢️ Oil drum ignites!',1.5);logEvent('hazard','Oil fire spreads from barrel at ('+Math.round(b.x)+','+Math.round(b.y)+')')}}
   if(barrels.some(b=>b.dead))barrels=barrels.filter(b=>!b.dead);
   if(shots>0){shotT-=dt;if(shotT<=0){shootGun();shots--;shotT=shotCfg.delay}}
   if(state==='settle'){
@@ -1007,7 +1007,36 @@ function buildTeams(){
   hudPrev.tN=[];hudPrev.tBar=[];hudPrev.tAct=[];hudPrev.sd=null;hudPrev.hot=null;
 }
 const el={time:$('#time'),wf:$('#wf'),wt:$('#wtxt'),fire:$('#fire'),sd:$('#sd'),tip:$('#tip')};
-let statsWasPaused=false;
+let statsWasPaused=false,logWasPaused=false;
+function renderGameLog(){
+  const pre=$('#gamelogText'),info=$('#gamelogInfo');if(!pre)return;
+  if(!gameLog.length){pre.textContent='No gameplay recorded yet — start a match and GrubGameLog will track every turn, shot, blast, damage event and rule change.';if(info)info.textContent='Empty log';return}
+  pre.textContent=gameLogText();
+  if(info)info.textContent=gameLog.length+' entries · '+turnNo+' turns · mode '+gameMode+(matchMod?' · '+matchMod.n:'');
+}
+function openGameLog(){
+  const box=$('#gamelog');if(!box)return;
+  logWasPaused=paused;
+  if(state!=='menu'&&!paused){paused=true;charging=false;power=0;$('#fire').classList.remove('on');$('#pause').textContent='▶'}
+  renderGameLog();box.classList.remove('hide');
+}
+function closeGameLog(){
+  const box=$('#gamelog');if(!box)return;box.classList.add('hide');
+  if(state!=='menu'){paused=logWasPaused;$('#pause').textContent=paused?'▶':'⏸'}
+}
+function copyGameLog(){
+  const text=gameLogText();
+  const done=()=>tip('📜 GrubGameLog copied',2.2);
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){tip('Copy failed — try Download',2.4)}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
+}
+function downloadGameLog(){
+  const blob=new Blob([gameLogText()],{type:'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='grub-gamelog-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.txt';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+  tip('📜 GrubGameLog downloaded',2.2);
+}
 function closeStats(){$('#records').classList.add('hide');if(state!=='menu')paused=statsWasPaused;$('#pause').textContent=paused?'▶':'⏸'}
 function openStats(){statsWasPaused=paused;if(state!=='menu'){if(!paused){paused=true;charging=false;power=0;$('#fire').classList.remove('on')}$('#pause').textContent='▶'}
   const rb=$('#records');if(!rb)return;

@@ -159,6 +159,7 @@ Run `make check`. Run `make sync-size`. Verify manually. Never say "it works" wi
 - **`inp`** — walk/aim booleans (+`jet`); **`paused`** — sim paused; **`dmgBoost`** — 1.5x Damage armed
 - **Jetpack:** `fuel` (0–`FUEL`), `JET_T=1000`, `JET_DRAIN=55`/s · **Saucer:** `sau` (0–`SAU_F=240`), `SAU_T=1500` · **Kamikaze:** `w.kam` + charge speed 380px/s, gravity-free
 - **Replay:** `rec` (20 Hz), `lastMovie`
+- **Log:** `gameLog` (capped at `LOG_CAP=6000` entries), `logStart`; entries are `{sec, turn, cat, msg}`.
 
 ---
 
@@ -178,6 +179,13 @@ endTurn() → next living team → gameOver() if ≤1 team remains
 - **`damageWorm(w,d,by,silent)`** — Shield absorbs one hit; `invuln` blocks all; `dmgBoost` ×1.5.
 - **`killWorm(w,drown,by)`** — MUST set `w.hp=0`.
 - **`explode(x,y,r,dmg,by,kb)`** — crater + radial knockback/damage (`f=1-d/(r+14)`), mine chains, shake `Math.min(26,r/4.5)`.
+
+---
+
+## GrubGameLog
+- `logReset()` starts a fresh log and clock; `logEvent(cat,msg)` appends a timestamped entry (`sec`, `turn`, `cat`, `msg`), dropping the oldest past `LOG_CAP=6000`; `gameLogText()` renders the `#seq [mm:ss.SSS] [T00] [CATEGORY] message` text with header.
+- Hook coverage: `newGame` (`logMatchStart`: mode/map/teams/roster/rules/modifier/bot levels), `restartMatch` (reset + snapshot-restored setup), `startTurn` (turn, statuses, sudden death, poison, wither, meteors, taunts), `fire`/weapon helpers (shots, aim/power/ammo, target, bullets, strikes, portal/swap/teleport, invalid-shot cancel), `explode` (blast radius/damage/knockback, mirror reflect, chains), `damageWorm`/`killWorm`/`freezeWorm`/`jump`/`pickCrate`/`spawnCrate`, `aiTurn` (target/reposition/plan), render hazards/timer/barrels/gas/fire, and `gameOver` (winner, final stats, MVPs).
+- `#logbtn` (HUD) and `#blog` (menu) call `openGameLog()`; modal `#gamelog` has `#gamelogInfo`, scrollable `#gamelogText`, `#gamelogCopy`, `#gamelogDownload`, `#gamelogClose`. `openGameLog` pauses a live match with `logWasPaused` and `closeGameLog` restores it; backdrop/Esc close; the log survives quit to menu and resets on `newGame`/`restartMatch`.
 
 ---
 
@@ -419,6 +427,7 @@ This AGENTS.md is the **single source of truth**. If you find a discrepancy betw
 - Audit fix (cache `grubblasters-v12`): sentinel falls once (was ×4 gravity + sink through floors, never died in water); swap refuses solid destinations (was: worm embedded in rock, ammo spent); targeted weapons no longer mis-count shots when fired with no mark; Mirror Shield only reflects enemy blasts and splashes the whole shooter team by falloff; frozen worms can no longer charge/jump/fire (were acted through freeze); gamepad stick no longer clobbers keyboard/touch input each frame; adaptive graphics steps back up Low→Medium (was one-way ratchet); stats modal restores prior pause state (was sticky-pause); quit/restart clear replay state; SW ignores cross-origin GETs. Docs: 85-weapon counts + multi-file claims synced.
 
 - v3.5.3 — Grubattle (cache `grubblasters-v29`): menu mode for 2–4 AI bots with per-bot difficulties (Baby–Brutal) using current Customize options. Adds `#grubattle` modal (`#gbTeams`, `#gbd0`–`#gbd3`, `#gbCustomize`, `#grubattleGo`), per-team `aiDiff`, persisted `gb_battleTeams` and `gb_bd0`–`gb_bd3`, `battleDiff`/`battleTeams`, `battleTeamSaved`/`restoreBattleTeams` so the saved team count survives, level in turn banners, keyboard/backdrop close, Customize round-trip via `grubattleReturn`, and tests for menu/modal/AI/persistence wiring.
+- v3.5.4 — GrubGameLog (cache `grubblasters-v30`): detailed match log with 6,000-entry cap, `#gamelog` modal (`#logbtn`/`#blog`, copy/download/pause-restore), and hooks across setup, turns, AI, shots, blasts, damage, deaths, crates, hazards and summaries. Grubattle fixes: `grubattleReturn` resets on start; the card shows each selected bot level live; the log records bot levels and battle events.
 - Quirk sweep (cache `grubblasters-v27`): frozen AI turns end via `endTurn`; Grub Sheep is in the no-retreat list and detonators outrank retreat-skip; Mirror Shield clears with `shield` at the owner's start of turn so it can reflect the next enemy blast; replay snapshots and restores live `proj/pend/fires/gas/parts/rings/tracers/bolts/munchHelos/curBouncer/curDet`; shield/mirror update the weapon shelf immediately; invalid teleport/portal/swap placements no longer count as shots; torch/flamer skip the shooter's team; Low Gravity scales `GV` globally; Bounty doubles MVP kill points; manual Graphics choice disables Adaptive graphics; QR/Export buttons work from the keyboard; share-copy modal owns keyboard/backdrop/Esc and blocks gamepad; pointer maps clear on `visibilitychange`/`orientationchange`; hidden inputs no longer swallow keys; setup-code loads keep crate/wind defaults; `#fire` state clears on stats/restart/new-game/quit.
 
-*Last updated: 2026-12-30 — Grub Blasters v3.5.0 Speedy Grub (quirk sweep)*
+*Last updated: 2026-12-30 — Grub Blasters v3.5.4 GrubGameLog*

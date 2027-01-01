@@ -31,7 +31,7 @@
   <div id="top">
     <div id="teams"></div>
     <div id="mid"><div id="time" aria-live="off">30</div><div id="wind"><i id="wf"></i><u></u></div><div id="wtxt">WIND</div><div id="xd" class="hide">💪 1.5×</div><div id="iv" class="hide">🛡️ INVULN</div><div id="sh" class="hide">🛡️ SHIELD</div><div id="sd" aria-live="polite"></div></div>
-    <div id="icons"><button class="mini" id="shot" title="Download a screenshot" aria-label="Screenshot">📷</button><button class="mini hide" id="mstats" title="Match stats" aria-label="Match stats">📊</button><button class="mini" id="replay" title="Replay" aria-label="Replay">🎬</button><button class="mini" id="rst" title="Restart" aria-label="Restart">🔄</button><button class="mini" id="pause" title="Pause" aria-label="Pause">⏸</button><button class="mini" id="gear" title="Settings" aria-label="Settings">⚙️</button><button class="mini" id="quit" title="Quit to menu" aria-label="Quit to menu">✕</button></div>
+    <div id="icons"><button class="mini" id="shot" title="Download a screenshot" aria-label="Screenshot">📷</button><button class="mini hide" id="mstats" title="Match stats" aria-label="Match stats">📊</button><button class="mini" id="logbtn" title="GrubGameLog — detailed match log" aria-label="GrubGameLog">📜</button><button class="mini" id="replay" title="Replay" aria-label="Replay">🎬</button><button class="mini" id="rst" title="Restart" aria-label="Restart">🔄</button><button class="mini" id="pause" title="Pause" aria-label="Pause">⏸</button><button class="mini" id="gear" title="Settings" aria-label="Settings">⚙️</button><button class="mini" id="quit" title="Quit to menu" aria-label="Quit to menu">✕</button></div>
   </div>
   <canvas id="minimap" width="176" height="100" class="hide" aria-label="Minimap: tap to jump the camera"></canvas><div id="mmbanner" class="hide" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top));z-index:8;background:rgba(10,20,45,.72);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none"></div><div id="banner" aria-live="polite"></div>
   <div id="tip" aria-live="polite"></div>
@@ -64,6 +64,7 @@
     <button class="big alt" id="bcodex">📚 Weapon Codex</button>
     <button class="big alt" id="bstory">📖 Story &amp; Lore</button>
     <button class="big alt" id="brecords">🏆 Career Records</button>
+    <button class="big alt wide" id="blog">📜 GrubGameLog<small>Extremely detailed match log</small></button>
     <button class="big alt wide" id="bshare">📣 Share this game</button>
   </div>
   <p class="hint">Tap or drag to aim · hold FIRE to charge · double-tap jump to backflip!</p>
@@ -79,7 +80,8 @@
     <li>Pinch (or scroll) to zoom — the camera follows the active worm and any shell in flight. Two-finger drag (or right-drag) pans the map; move or fire to snap back.</li>
     <li>Tap one of your other worms to take control of it (turn <b>Worm Select</b> off in ⚙️ Settings to disable).</li>
     <li>After firing you get a short retreat window; press <span class="kbd">FIRE</span> to skip it. Use <span class="kbd">🎬</span> (or <span class="kbd">R</span>) to replay the last shot — <span class="kbd">FIRE</span> cycles play / 3× / pause, <span class="kbd">S</span> slow-mo, <span class="kbd">Esc</span>/<span class="kbd">Enter</span> closes; Auto Replay is in ⚙️ Settings.</li>
-    <li>HUD buttons: <span class="kbd">📷</span> screenshot · <span class="kbd">🎬</span> replay · <span class="kbd">🔄</span> restart this map · <span class="kbd">⏸</span> pause · <span class="kbd">⚙️</span> Settings · <span class="kbd">✕</span> quit to the menu.</li>
+    <li>HUD buttons: <span class="kbd">📷</span> screenshot · <span class="kbd">📜</span> GrubGameLog · <span class="kbd">🎬</span> replay · <span class="kbd">🔄</span> restart this map · <span class="kbd">⏸</span> pause · <span class="kbd">⚙️</span> Settings · <span class="kbd">✕</span> quit to the menu.</li>
+    <li><b>📜 GrubGameLog</b> opens from the HUD or main menu: an extremely detailed play-by-play of setup, rosters, turns, AI choices, shots, explosions, damage/HP changes, statuses, crates, hazards, deaths and the final summary. Copy it or download it as a `.txt`; the log pauses the match while open and keeps the last match after quitting.</li>
   </ul>
   <h2>Weapons</h2>
   <ul>
@@ -290,6 +292,11 @@
 <h1>🏆 Career Records</h1><p class="hint">Stored on this device only — no account, no network.</p>
 <div id="recBody"></div>
 <div class="nbtns" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn" id="recReset" style="padding:8px 14px;font-size:13px">🗑️ Reset records</button><button class="big" id="recClose">Close</button></div>
+</div></div>
+<div id="gamelog" class="hide" role="dialog" aria-modal="true" aria-label="GrubGameLog"><div class="card gamelog-card">
+<h1>📜 GrubGameLog</h1><p class="hint" id="gamelogInfo"></p>
+<pre id="gamelogText" tabindex="0" aria-label="Detailed gameplay log"></pre>
+<div class="nbtns" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn" id="gamelogCopy" style="padding:8px 14px;font-size:13px">📋 Copy log</button><button class="btn" id="gamelogDownload" style="padding:8px 14px;font-size:13px">⬇️ Download .txt</button><button class="btn" id="gamelogClose" style="padding:8px 14px;font-size:13px">Close</button></div>
 </div></div>
 <script src="js/qrcode.js"></script>
 <script src="js/core.js"></script>

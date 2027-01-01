@@ -345,6 +345,10 @@ body.yellen #replay{border-color:var(--acc);background:linear-gradient(180deg,rg
 /* ---------- accessibility ---------- */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 @media (forced-colors: active){.btn,.mini,.big,.wep-btn,.wcell,.nbtns button,.team,.crow select{border:1px solid ButtonText}}
+#gamelog{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,12,30,.84);backdrop-filter:blur(7px);z-index:11;padding:14px}
+#gamelog.hide{display:none}
+#gamelog .card{width:min(920px,94vw);max-height:88vh;display:flex;flex-direction:column;text-align:left}
+#gamelogText{flex:1 1 0;min-height:0;overflow:auto;margin:0;padding:12px;border-radius:12px;border:1px solid rgba(150,190,255,.22);background:#071020;color:#dbeafe;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
 #codex{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,12,30,.84);backdrop-filter:blur(7px);z-index:11;padding:14px}
 #codex.hide{display:none}
 #codex .card{width:min(920px,94vw);max-height:88vh;display:flex;flex-direction:column;gap:10px;background:var(--bg2);color:var(--fg);border:1px solid var(--gray);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.45)}

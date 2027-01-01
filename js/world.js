@@ -189,6 +189,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const ALL_TIME_WINS_KEY='grub-blasters-all-time-wins-v1';
 let mvpDmg0=[0,0,0,0],mvpKill0=[0,0,0,0];
+let gameLog=[],logStart=0;const LOG_CAP=6000;
 const atClamp=v=>{v=Math.floor(+v);return Number.isFinite(v)?Math.max(0,Math.min(999999,v)):0};
 function loadAllTime(){
   const out={},raw=lsGet(ALL_TIME_WINS_KEY);
@@ -237,6 +238,24 @@ function boxNorm(o,x,y,hw,hh){const dx=x-o.x,dy=y-o.y;return Math.abs(dx)*hh>Mat
 function halfW(dy){return dy<-6?2+(dy+8)*.75:dy<-3?3.5+(dy+6)/3:dy<0?4.5:4.5-dy*.4375}
 function wormHit(w,x,y,pad){pad=pad||0;const dy=y-w.y;if(dy<-8-pad||dy>8+pad)return false;return Math.abs(x-w.x)<=halfW(dy<-8?-8:dy>8?8:dy)+pad}
 function tip(m,t){tipMsg=m;tipT=t||2}
+function logReset(){gameLog=[];logStart=performance.now()}
+function logClock(sec){const ms=Math.max(0,Math.round(sec*1000));return String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms%60000/1000)).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')}
+function logEvent(cat,msg){if(!Array.isArray(gameLog))gameLog=[];const now=performance.now(),sec=Math.max(0,(now-(logStart||now))/1000);gameLog.push({sec,turn:typeof turnNo==='number'?turnNo:0,cat:String(cat||'info'),msg:String(msg==null?'':msg)});if(gameLog.length>LOG_CAP)gameLog.splice(0,gameLog.length-LOG_CAP)}
+function gameLogText(){
+  const lines=['GrubGameLog — Grub Blasters','Entries: '+gameLog.length+' · generated: '+new Date().toISOString(),'Format: #seq [mm:ss.SSS] [T00] [CATEGORY] message',''];
+  for(let i=0;i<gameLog.length;i++){const e=gameLog[i];lines.push('#'+String(i+1).padStart(4,'0')+' ['+logClock(e.sec)+'] [T'+String(e.turn||0).padStart(2,'0')+'] ['+e.cat.toUpperCase()+'] '+e.msg)}
+  return lines.join('\n');
+}
+function logMatchStart(mode){
+  const scheme=(schAll()[schIdx]||SCH[0]).n;
+  const barrelMode=!barrelsOn?'Off':barrelDrum?'Barrel only':barrelOil?'Oil only':'On';
+  const weatherName=['Clear','Rain','Snow','Storm'][weather]||String(weather);
+  logEvent('system','MATCH START — mode='+mode+' · map='+MAPS[mapIdx].n+' ('+W+'×'+H+') · teams='+teamCount+' · grubs/team='+perTeam+' · HP='+maxHP+' · scheme='+scheme+' · turn='+turnSec+'s · wind='+windK+'× · gravity='+GRAVK[gravIdx]+'× · sudden death='+SDN[sdIdx]+' (turn '+sdTurn+') · retreat='+RETN[retIdx]+' · fuel='+FUELN[fuelIdx]+' · crates='+(cratesOn?'On':'Off')+' · barrels='+barrelMode+' ('+barrels.length+', '+barrels.filter(b=>b.oil).length+' oil) · islands='+ISLN[isl]+' · weather='+weatherName+' · sky='+SKYN[skyIdx+1]+' · terrain='+GROUNDN[terIdx+1]+' · aim guide='+(guide?'On':'Off')+' · modifier='+(matchMod?matchMod.n+' — '+matchMod.desc:'none'));
+  const teams=[];for(let t=0;t<teamCount;t++)teams.push(TN[t]+' ['+TC[t]+'] '+(aiOn[t]?'AI'+(aiDiff[t]!=null?'-'+DIFF[aiDiff[t]].n:''):'Human'));
+  logEvent('system','Teams: '+teams.join(' | '));
+  for(let t=0;t<teamCount;t++){const rs=worms.filter(w=>w.team===t).map(w=>w.name+'@('+Math.round(w.x)+','+Math.round(w.y)+')');logEvent('roster',TN[t]+' ('+rs.length+'): '+rs.join(', '))}
+  if(mode==='battle')logEvent('system','Grubattle: '+teamCount+' bot teams · '+Array.from({length:teamCount},(_,t)=>TN[t]+'='+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[t]??diff))].n).join(', '));
+}
 function b64uEncode(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64uDecode(s){let v=String(s).replace(/-/g,'+').replace(/_/g,'/');while(v.length%4)v+='=';return decodeURIComponent(escape(atob(v)))}
 function buildSetupCode(){
@@ -312,7 +331,7 @@ function showCopyModal(u,tx,msg){
   document.body.appendChild(m);
 }
 function ammoOf(id){const a=ammo[turnTeam];return a&&id in a?a[id]:Infinity}
-function useAmmo(id){const a=ammo[turnTeam];if(a&&id in a)a[id]--}
+function useAmmo(id){const a=ammo[turnTeam];if(a&&id in a){a[id]--;logEvent('ammo',TN[turnTeam]+' ammo '+id+' → '+a[id])}}
 function initScenery(){
   clouds=[];for(let i=0;i<(low?0:med?2:4);i++)clouds.push({x:Math.random()*W,y:40+Math.random()*230,s:.7+Math.random()*.8,v:4+Math.random()*9});
   leaves=[];for(let i=0;i<(low?0:med?6:12);i++)leaves.push({x:Math.random()*W,y:Math.random()*H*.8,p:Math.random()*6.3,s:2+Math.random()*2});
@@ -352,7 +371,7 @@ function newGame(mode){
     if(mode==='cpu'){const h=Math.ceil(teamCount/2);for(let t=h;t<teamCount;t++)aiOn[t]=true}
   }
   pickTheme();weather=wxIdx<0?(Math.random()<.3?1:Math.random()<.44?2:0):wxIdx;genTerrain();mkBg();initScenery();
-  worms=[];proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];shots=0;shotsFired=0;matchStarted=performance.now();mvpDmg0=kdmg.slice();mvpKill0=kills.slice();target=null;turnNo=0;curBouncer=null;curDet=null;bolts=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;rec=null;rep=null;repC=null;repCtx=null;lastMovie=null;lastWpn=['bazooka','bazooka','bazooka','bazooka'];jumpT=0;comboN=0;comboT=0;dryTurns=0;slowT=0;shake=0;tipMsg='';tipT=0;fireT=0;killFeed=[];camManual=false;charging=false;chargeHuman=false;chargeSrc='';power=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;$('#fire').classList.remove('on');
+  worms=[];proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];shots=0;shotsFired=0;matchStarted=performance.now();logReset();mvpDmg0=kdmg.slice();mvpKill0=kills.slice();target=null;turnNo=0;curBouncer=null;curDet=null;bolts=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;rec=null;rep=null;repC=null;repCtx=null;lastMovie=null;lastWpn=['bazooka','bazooka','bazooka','bazooka'];jumpT=0;comboN=0;comboT=0;dryTurns=0;slowT=0;shake=0;tipMsg='';tipT=0;fireT=0;killFeed=[];camManual=false;charging=false;chargeHuman=false;chargeSrc='';power=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;$('#fire').classList.remove('on');
   WATER=WATER0;waterTarget=WATER0;paused=false;$('#pause').textContent='⏸';
   matchMod=rollMatchMod();GV=G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1);matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
   const n=perTeam*teamCount,slots=[];
@@ -372,7 +391,7 @@ function newGame(mode){
     worms.push({team:tm[i],name:names[i],x,y:best-9,vx:0,vy:0,hp:maxHP,dh:maxHP,dir:x<W/2?1:-1,aim:.5,alive:true,air:true,wob:0,flash:0,flip:0,lowFlip:0,fuel:FUEL,sau:0,jet:false,aiJet:0,aiJetDir:0,invuln:false,para:false,chute:false,shield:false,gasCd:0,poison:0,frozen:0,squash:0,slide:0,slideDir:0});
   });
   cursor=[-1,-1,-1,-1];turnTeam=Math.random()*teamCount|0;wpn='bazooka';
-  buildTeams();buildWeps();buildBarrels();captureSnap();
+  buildTeams();buildWeps();buildBarrels();captureSnap();logMatchStart(mode);
   $('#msg').textContent=mode==='battle'?'Grubattle: '+TN.slice(0,teamCount).join(' vs ')+' — watch the bots battle!':'Turn-based worm artillery. Blast the other team into the sea!';
   $('#menu').classList.add('hide');
   startTurn();

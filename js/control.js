@@ -215,6 +215,7 @@ function aiTurn(dt){
     const tg=pickTarget(w,d);if(!tg){endTurn();return}
     const dir=tg.x>w.x?1:-1;w.dir=dir;
     const dist=Math.hypot(tg.x-w.x,tg.y-w.y);
+    if(!ai.loggedTarget){ai.loggedTarget=tg.name;logEvent('ai',TN[turnTeam]+' bot ('+D.n+') targets '+tg.name+' ['+TN[tg.team]+'] at ('+Math.round(tg.x)+','+Math.round(tg.y)+') · dist='+Math.round(dist)+'px · own HP '+Math.round(w.hp))}
     const has=id=>wepList().some(x=>x.id===id);
     if(has('bouncer')&&ammoOf('bouncer')>0&&dist<340&&Math.random()<[.22,.3,.5,.6,.7][d]){dryTurns=0;wpn='bouncer';updateWeps();fire();ai.phase='done';return}
     if(has('herd')&&ammoOf('herd')>0&&dist<300&&Math.random()<[.18,.25,.45,.58,.65][d]){dryTurns=0;wpn='herd';updateWeps();fire();ai.phase='done';return}
@@ -241,9 +242,10 @@ function aiTurn(dt){
     if(!canK&&!canB){ai.phase='done';dryTurns++;if(dryTurns>4){dryTurns=0;gameOver(-1);return}endTurn();return}
     dryTurns=0;wpn=canK?'bunker':'bazooka';updateWeps();
     const plan=planShot(w,tg,dir,wpn);
-    if(plan.err>D.thr&&ai.walkLeft>0){ai.phase='walk';ai.t=0;ai.walkLeft--;ai.walkDir=dir;return}
+    if(plan.err>D.thr&&ai.walkLeft>0){ai.phase='walk';ai.t=0;ai.walkLeft--;ai.walkDir=dir;logEvent('ai',TN[turnTeam]+' bot ('+D.n+') repositions to improve shot (plan error '+Math.round(plan.err)+'px > '+D.thr+'px, tries left '+ai.walkLeft+')');return}
     plan.a=Math.max(-.2,Math.min(1.45,plan.a+(Math.random()-.5)*D.an));
     plan.p=Math.max(.15,Math.min(1,plan.p+(Math.random()-.5)*D.pn));
+    logEvent('ai',TN[turnTeam]+' bot ('+D.n+') plans '+wpn+' · aim='+(plan.a*180/Math.PI).toFixed(1)+'° · power='+Math.round(plan.p*100)+'% · solver error='+Math.round(plan.err)+'px');
     ai.plan=plan;ai.phase='aim';ai.t=0;return;
   }
   if(ai.phase==='gun'){if(ai.t>.7){fire();ai.phase='done'}return}

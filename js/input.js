@@ -103,7 +103,8 @@ function toggleCustom(on){const c=$('#custom'),show=on!==undefined?on:c.classLis
 function updateGrubattleUI(){
   $('#gbTeams').value=battleTeams;
   for(let t=0;t<4;t++){$('#gbd'+t).value=DIFF[battleDiff[t]].n;$('#gbn'+t).textContent=TN[t];$('#gbr'+t).classList.toggle('hide',t>=battleTeams)}
-  $('#grubattle-info').textContent='Uses your Customize options: '+perTeam+' grubs/team · '+maxHP+' HP · '+((schAll()[schIdx]||SCH[0]).n)+' · '+MAPS[mapIdx].n+' map · '+battleTeams+' bot teams.';
+  const levels=[];for(let t=0;t<battleTeams;t++)levels.push(TN[t]+' '+DIFF[battleDiff[t]].n);
+  $('#grubattle-info').textContent='Uses your Customize options: '+perTeam+' grubs/team · '+maxHP+' HP · '+((schAll()[schIdx]||SCH[0]).n)+' · '+MAPS[mapIdx].n+' map · '+battleTeams+' bot teams (' + levels.join(', ') + ').';
 }
 function openGrubattle(){grubattleReturn=false;restoreBattleTeams();updateGrubattleUI();$('#grubattle').classList.remove('hide')}
 function closeGrubattle(){$('#grubattle').classList.add('hide')}
@@ -113,7 +114,7 @@ function syncBattleSelects(){
   save('gb_battleTeams',battleTeams);updateGrubattleUI();
 }
 function startGrubattle(){
-  syncBattleSelects();closeGrubattle();initAudio();newGame('battle');
+  syncBattleSelects();closeGrubattle();grubattleReturn=false;initAudio();newGame('battle');
 }
 function openGrubattleCustomize(){
   grubattleReturn=true;closeGrubattle();toggleCustom(true);
@@ -127,7 +128,8 @@ addEventListener('keydown',e=>{
   const scm=document.getElementById('shareCopy');
   if(scm){if(k==='Escape'){scm.remove();e.preventDefault();return}if(e.target&&e.target.tagName==='INPUT')return;if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter'))return;if(k!=='Tab')e.preventDefault();return}
   if(e.target&&/^(INPUT|TEXTAREA|SELECT|A)$/.test(e.target.tagName)&&k!=='Escape'&&e.target.getClientRects().length)return;
-  if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')&&(!$('#menu').classList.contains('hide')||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')||!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide')||!$('#grubattle').classList.contains('hide')))return;
+  if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')&&(!$('#menu').classList.contains('hide')||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')||!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide')||!$('#grubattle').classList.contains('hide')||!$('#gamelog').classList.contains('hide')))return;
+  if(!$('#gamelog').classList.contains('hide')){if(k==='Escape'){closeGameLog();e.preventDefault()}else if(!(e.target&&(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'))&&k!=='Tab')e.preventDefault();return}
   if(!$('#grubattle').classList.contains('hide')){if(k==='Escape'){closeGrubattle();e.preventDefault()}else if(!(e.target&&(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'))&&k!=='Tab')e.preventDefault();return}
   if(!$('#codex').classList.contains('hide')){if(k==='Escape'){closeCodex();e.preventDefault()}else if(!(e.target&&e.target.tagName==='INPUT')&&k!=='Tab')e.preventDefault();return}
   if(!$('#story').classList.contains('hide')){if(k==='Escape'||k==='Enter'){$('#story').classList.add('hide');e.preventDefault()}else if(k!=='Tab')e.preventDefault();return}
@@ -217,6 +219,7 @@ function selCh(id,v){
 ['#tms','#cnt','#hp','#tt','#lvl','#sch','#wnd','#crt','#barl','#map','#isl','#ag','#grav','#sdx','#ret','#fuel','#sky','#ter','#wx','#gfx','#smute','#msong','#wsel','#iface','#hap','#radar','#aut','#motion','#tlabels','#fps','#minimapOn','#adaptOn','#voiceOn'].forEach(id=>$(id).addEventListener('change',e=>{selCh(id,e.target.value);syncUI()}));
 ['#hp','#tt','#wnd'].forEach(id=>$(id).addEventListener('input',e=>{selCh(id,e.target.value);syncUI()}));
 for(let t=0;t<4;t++){const i=t;$('#tn'+i).style.background=TC[i];$('#tn'+i).onclick=function(){const v=prompt(TN[i]+' team name',TN[i]);if(v===null)return;const s=v.trim().slice(0,12);if(!s)return;TN[i]=s;this.textContent=s;if(nameEls[i])nameEls[i].textContent=s;save('gb_tn'+i,s)};$('#tc'+i).style.background=TC[i];$('#tc'+i).onclick=function(){colIdx[i]=(colIdx[i]+1)%PAL.length;TC[i]=PAL[colIdx[i]];this.style.background=TC[i];$('#tn'+i).style.background=TC[i];if(nameEls[i])nameEls[i].style.color=TC[i];if(barEls[i])barEls[i].style.background=TC[i];save('gb_tc'+i,colIdx[i])}}
+$('#blog').onclick=()=>openGameLog();$('#logbtn').onclick=()=>openGameLog();$('#gamelogClose').onclick=closeGameLog;$('#gamelogCopy').onclick=copyGameLog;$('#gamelogDownload').onclick=downloadGameLog;$('#gamelog').addEventListener('click',e=>{if(e.target.id==='gamelog')closeGameLog()});
 $('#brecords').onclick=()=>openStats();
 $('#recClose').onclick=()=>closeStats();
 $('#recReset').onclick=()=>{if(confirm('Reset all career records? This cannot be undone.')){try{localStorage.removeItem(ALL_TIME_WINS_KEY)}catch(e){}openStats();tip('🗑️ Records reset',2)}};

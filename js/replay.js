@@ -164,6 +164,7 @@ function restartMatch(){
   WATER=WATER0;waterTarget=WATER0;
   turnNo=0;turnTeam=matchSnap.turnTeam;mvpDmg0=kdmg.slice();mvpKill0=kills.slice();cursor=[-1,-1,-1,-1];lastWpn=['bazooka','bazooka','bazooka','bazooka'];wpn='bazooka';
   matchMod=matchSnap.mod||matchMod;GV=G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1);matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
+  logReset();logEvent('system','↻ Match restarted from saved snapshot — terrain, barrels, rosters and turn order restored');logMatchStart(gameMode);
   paused=false;$('#pause').textContent='⏸';
   buildTeams();buildWeps();
   $('#menu').classList.add('hide');
@@ -180,12 +181,12 @@ function startTurn(){
   cursor[turnTeam]=i;cur=all[i];
   for(const w2 of all){w2.fuel=FUEL}
   for(const w2 of worms){w2.invuln=false;w2.aiJet=0;w2.aiJetDir=0;if(w2.sau>0){w2.sau=0;w2.para=true;w2.chute=false}if(!w2.air){w2.para=false;w2.chute=false}}
-  if(turnNo>=sdTurn){waterTarget=Math.max(340,WATER0-(turnNo-sdTurn+1)*20);if(turnNo===sdTurn)tip('🌊 Sudden death! The sea rises and worms wither',3.5)}
-  if(turnNo>sdTurn)for(const w of worms){if(!w.alive)continue;w.hp-=5;w.flash=.3;texts.push({x:w.x,y:w.y-34,t:1.3,txt:'-5',c:'#ffb3c1'});if(w.hp<=0){w.hp=0;killWorm(w,false)}}
+  if(turnNo>=sdTurn){waterTarget=Math.max(340,WATER0-(turnNo-sdTurn+1)*20);if(turnNo===sdTurn){tip('🌊 Sudden death! The sea rises and worms wither',3.5);logEvent('hazard','SUDDEN DEATH activated — sea target '+Math.round(waterTarget)+', water at '+Math.round(WATER))}else logEvent('hazard','Sea rises: water target '+Math.round(waterTarget))}
+  if(turnNo>sdTurn)for(const w of worms){if(!w.alive)continue;const hp0=w.hp;w.hp-=5;w.flash=.3;texts.push({x:w.x,y:w.y-34,t:1.3,txt:'-5',c:'#ffb3c1'});logEvent('hazard',TN[w.team]+' '+w.name+' withers -5 HP ('+Math.round(hp0)+'→'+Math.max(0,Math.round(w.hp))+')');if(w.hp<=0){w.hp=0;killWorm(w,false)}}
   if(!cur.alive){let j=cursor[turnTeam],n=0;do{j=(j+1)%all.length}while(!all[j].alive&&++n<=all.length);if(!all[j]||!all[j].alive){endTurn();return}cursor[turnTeam]=j;cur=all[j]}
-  if(cur.poison&&!cur.invuln){if(cur.shield){cur.shield=false;texts.push({x:cur.x,y:cur.y-40,t:1.4,txt:'🛡️ Poison blocked!',c:'#7ff0ff'})}else{const rl=Math.min(5*cur.poison,Math.max(0,cur.hp-1));if(rl>0){cur.hp-=rl;cur.flash=.35;texts.push({x:cur.x,y:cur.y-34,t:1.6,txt:'☠ -'+rl,c:'#b9f06a'})}tip('☠ '+cur.name+' is poisoned'+(cur.poison>1?' x'+cur.poison:'')+'!',2.4)}}
+  if(cur.poison&&!cur.invuln){if(cur.shield){cur.shield=false;texts.push({x:cur.x,y:cur.y-40,t:1.4,txt:'🛡️ Poison blocked!',c:'#7ff0ff'});logEvent('status',TN[cur.team]+' '+cur.name+' poison tick blocked by shield')}else{const hp0=cur.hp,rl=Math.min(5*cur.poison,Math.max(0,cur.hp-1));if(rl>0){cur.hp-=rl;cur.flash=.35;texts.push({x:cur.x,y:cur.y-34,t:1.6,txt:'☠ -'+rl,c:'#b9f06a'})}logEvent('hazard',TN[cur.team]+' '+cur.name+' poison x'+cur.poison+' in '+hp0+'→'+Math.max(0,Math.round(cur.hp))+' HP ('+cur.name+' loses '+rl+')');tip('☠ '+cur.name+' is poisoned'+(cur.poison>1?' x'+cur.poison:'')+'!',2.4)}}
   for(const w2 of all){w2.shield=false;w2.mirror=false}
-  if(turnNo>sdTurn+2&&Math.random()<.6){pend.push({t:1,x:220+Math.random()*(W-440),meteor:true});tip('☄️ Meteor incoming!',2)}
+  if(turnNo>sdTurn+2&&Math.random()<.6){const mx=220+Math.random()*(W-440);pend.push({t:1,x:mx,meteor:true});logEvent('hazard','Meteor incoming at x='+Math.round(mx));tip('☄️ Meteor incoming!',2)}
   if(cratesOn&&turnNo>2&&turnNo%(matchMod&&matchMod.id==='rich'?2:3)===0&&crates.length<(matchMod&&matchMod.id==='rich'?5:3))spawnCrate();
   wind=Math.round((Math.random()*20-10)*windK*(matchMod&&matchMod.id==='storm'?1.6:1));turnTime=turnSec;  power=0;charging=false;chargeHuman=false;chargeSrc='';retreat=0;quiet=0;settleT=0;target=null;curBouncer=null;curDet=null;lastTick=99;camManual=false;dmgBoost=false;inp.jet=false;
   wpn=lastWpn[turnTeam];
@@ -195,7 +196,9 @@ function startTurn(){
   inp.left=inp.right=inp.up=inp.down=false;
   const bn=gameMode==='battle'?TN[turnTeam]+' · '+cur.name+' · '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:TN[turnTeam]+' · '+cur.name;
   banner(bn,TC[turnTeam]);updateWeps();closeWepPan();
-  if(Math.random()<.3)texts.push({x:cur.x,y:cur.y-46,t:2,txt:TAUNTS[Math.random()*TAUNTS.length|0],c:'#e8f4ff'});
+  const st=[];if(cur.poison)st.push('poison x'+cur.poison);if(cur.shield)st.push('shield');if(cur.invuln)st.push('invulnerable');if((cur.frozen||0)>0)st.push('frozen');if(dmgBoost)st.push('damage boost');
+  logEvent('turn','TURN '+turnNo+' — '+TN[turnTeam]+' '+cur.name+' ['+(aiOn[turnTeam]?'AI '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:'Human')+'] HP '+Math.round(cur.hp)+'/'+maxHP+' pos=('+Math.round(cur.x)+','+Math.round(cur.y)+') weapon='+wpn+' wind='+wind+' water='+Math.round(WATER)+(turnNo>=sdTurn?' SUDDEN_DEATH':'')+(st.length?' status='+st.join(','):''));
+  if(Math.random()<.3){const tn=TAUNTS[Math.random()*TAUNTS.length|0];texts.push({x:cur.x,y:cur.y-46,t:2,txt:tn,c:'#e8f4ff'});logEvent('chat',TN[turnTeam]+' '+cur.name+' says: "'+tn+'"')}
 }
 function endTurn(){
   const hadRec=!!rec;finishRec();closeWepPan();
@@ -228,6 +231,9 @@ function gameOver(t){
     if(leaders.length===1){const i=leaders[0];mvpHtml='<br><span style="font-size:13px;opacity:.75;font-weight:600">MVP: '+esc(TN[i])+' — '+Math.round(md[i])+' dmg + '+mk[i]+' kill'+(mk[i]===1?'':'s')+' · '+Math.round(best)+' pts</span>'}
     else mvpHtml='<br><span style="font-size:13px;opacity:.75;font-weight:600">MVP: '+leaders.map(i=>esc(TN[i])).join(' &amp; ')+' — tie · '+Math.round(best)+' pts</span>';
   }
+  logEvent('system','MATCH OVER — '+(t<0?'DRAW':'WINNER '+TN[t]+' ['+TC[t]+']')+' · turns='+turnNo+' · shots='+shotsFired+' · elapsed='+clock+' · sessionScore='+wins.slice(0,T).join('–')+' · kills='+kills.slice(0,T).join('/')+' · damage='+kdmg.slice(0,T).map(Math.round).join('/'));
+  for(let i=0;i<T;i++){const ms2=matchStats[i]||{};let hp=0,alive=0;for(const w of worms)if(w.team===i&&w.alive){hp+=w.hp;alive++}logEvent('summary',TN[i]+': '+alive+' alive · '+Math.round(hp)+' HP · dmg '+Math.round(ms2.dmg||0)+' · kills '+(ms2.kills||0)+' · shots '+(ms2.shots||0)+' · crates '+(ms2.crates||0)+' · healed '+(ms2.healed||0))}
+  if(best>0)logEvent('summary','MVP line: '+mvpHtml.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').trim());
   $('#msg').innerHTML=(t<0?'Draw! Everybody sleeps with the fishes.':esc(TN[t])+' TEAM WINS! 🏆')+sum+pace+allTime+mvpHtml+'<br><button class="big alt" id="shareWin" style="margin-top:8px;font-size:15px;padding:8px 16px">📣 Share result</button><button class="big alt" id="rematchBtn" style="margin-top:8px;font-size:15px;padding:8px 16px">🔁 Rematch</button>';
   $('#shareWin').onclick=()=>shareGame(t<0?'We drew in Grub Blasters!':TN[t]+' team wins! I played Grub Blasters — come blast with me:');
   $('#rematchBtn').onclick=()=>{initAudio();newGame(gameMode)};
