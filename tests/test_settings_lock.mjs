@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 
 const src = readFileSync(new URL("../js/input.js", import.meta.url), "utf8");
 const guards = [
-  "if(state!=='menu'){syncTeams();syncUI();tip('Start a new match to change teams'",
-  "if(state!=='menu'){syncTeams();syncUI();tip('Start a new match to change grubs per team'",
-  "if(state!=='menu'){syncUI();tip('Start a new match to change the map'",
-  "if(state!=='menu'){syncUI();tip('Start a new match to change islands'",
+  "if(state!=='menu'&&state!=='over'){syncTeams();syncUI();tip('Start a new match to change teams'",
+  "if(state!=='menu'&&state!=='over'){syncTeams();syncUI();tip('Start a new match to change grubs per team'",
+  "if(state!=='menu'&&state!=='over'){syncUI();tip('Start a new match to change the map'",
+  "if(state!=='menu'&&state!=='over'){syncUI();tip('Start a new match to change islands'",
   "if(show){syncUI();customWasPaused=paused",
   "if(show){syncUI();settingsWasPaused=paused",
   "addEventListener('change',e=>{selCh(id,e.target.value);syncUI()})",

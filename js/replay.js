@@ -69,7 +69,7 @@ function importReplayFile(f){
       const o=JSON.parse(rd.result);
       if(!o||o.v!==1||!Array.isArray(o.frames)||o.frames.length<3||!Array.isArray(o.ev)||o.frames.length>500||o.ev.length>5000)throw 0;
       if(!o.frames.every(f=>f&&typeof f.t==='number'&&isFinite(f.t)&&[f.wm,f.pj,f.ba,f.cr,f.gv,f.fi,f.ga,f.bo].every(Array.isArray)&&typeof f.water==='number'&&isFinite(f.water)&&f.cam&&[f.cam.x,f.cam.y,f.cam.z].every(v=>typeof v==='number'&&isFinite(v))&&[f.wm,f.pj,f.cr,f.fi,f.ga].every(a2=>a2.every(q=>q&&typeof q==='object'))&&f.ba.every(q=>q&&typeof q==='object')&&f.gv.every(q=>q&&typeof q==='object')))throw 0;
-      if(!o.ev.every(e=>e&&typeof e==='object'&&typeof e.k==='string'&&typeof e.t==='number'&&isFinite(e.t)&&(!['c','t','b'].includes(e.k)||['x','y','r'].every(k2=>typeof e[k2]==='number'&&isFinite(e[k2])))&&(e.k!=='s'||['x0','y0','x1','y1','r'].every(k2=>typeof e[k2]==='number'&&isFinite(e[k2])))&&(e.k!=='l'||['x1','y1','x2','y2'].every(k2=>typeof e[k2]==='number'&&isFinite(e[k2])))&&(e.k!=='g'||(typeof e.x==='number'&&typeof e.y==='number'))))throw 0;
+      if(!o.ev.every(e=>e&&typeof e==='object'&&typeof e.k==='string'&&typeof e.t==='number'&&isFinite(e.t)&&(!['c','t','b','m'].includes(e.k)||['x','y','r'].every(k2=>typeof e[k2]==='number'&&isFinite(e[k2])))&&(e.k!=='s'||['x0','y0','x1','y1','r'].every(k2=>typeof e[k2]==='number'&&isFinite(e[k2])))&&(e.k!=='l'||['x1','y1','x2','y2'].every(k2=>typeof e[k2]==='number'&&isFinite(e[k2])))&&(e.k!=='g'||(typeof e.x==='number'&&typeof e.y==='number'))))throw 0;
       const done=(base)=>{lastMovie={dur:Number(o.dur)||o.frames[o.frames.length-1].t||1,ev:o.ev,frames:o.frames,base,autoPlayed:true};toggleSettings(false);tip('🎬 Replay loaded — press 🎬',2.5)};
       if(typeof o.base==='string'&&o.base.startsWith('data:image/')){
         const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);done(c)};img.onerror=()=>done(null);img.src=o.base;
@@ -98,6 +98,7 @@ function tickReplay(dt){
     else if(e.k==='t'){repCtx.globalCompositeOperation='destination-out';repCtx.beginPath();repCtx.arc(e.x,e.y,e.r,0,6.283);repCtx.fill();repCtx.globalCompositeOperation='source-over'}
     else if(e.k==='s'){repCtx.globalCompositeOperation='destination-out';repCtx.strokeStyle='#000';repCtx.lineWidth=e.r*2;repCtx.lineCap='round';repCtx.beginPath();repCtx.moveTo(e.x0,e.y0);repCtx.lineTo(e.x1,e.y1);repCtx.stroke();repCtx.globalCompositeOperation='source-over';repCtx.lineCap='butt'}
     else if(e.k==='g'){if(e.kind==='wall'){repCtx.fillStyle='#5a6a80';repCtx.fillRect(e.x-26,e.y-30,52,60);repCtx.fillStyle='#a8b7ca';repCtx.fillRect(e.x-26,e.y-30,52,6)}else{repCtx.fillStyle='#6b4423';repCtx.fillRect(e.x-40,e.y-4,80,8);repCtx.fillStyle='#8b6433';repCtx.fillRect(e.x-40,e.y,80,4)}}
+    else if(e.k==='m'){repCtx.fillStyle=gnd.d1;repCtx.beginPath();repCtx.arc(e.x,e.y,e.r,0,6.283);repCtx.fill();repCtx.fillStyle=gnd.g1;repCtx.beginPath();repCtx.arc(e.x,e.y-e.r*.35,e.r*.72,0,6.283);repCtx.fill()}
     else if(e.k==='b'){boomFx(e.x,e.y,e.r);rings.push({x:e.x,y:e.y,r0:e.r*.3,r1:e.r*1.8,t:0});if(e.r>=60)rings.push({x:e.x,y:e.y,r0:e.r*.15,r1:e.r*2.3,t:-.2});SFX.boom(e.r)}
     else if(e.k==='l')tracers.push({x1:e.x1,y1:e.y1,x2:e.x2,y2:e.y2,t:.12});
   }
@@ -163,7 +164,7 @@ function restartMatch(){
   proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];bolts=[];barFx=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;fireT=0;shots=0;shotT=0;target=null;curBouncer=null;curDet=null;dmgBoost=false;shake=0;slowT=0;tipMsg='';tipT=0;killFeed=[];comboN=0;comboT=0;dryTurns=0;ai=null;jumpT=0;jetSndT=0;walkSndT=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;camManual=false;charging=false;chargeHuman=false;chargeSrc='';power=0;$('#fire').classList.remove('on');
   WATER=WATER0;waterTarget=WATER0;
   turnNo=0;turnTeam=matchSnap.turnTeam;mvpDmg0=kdmg.slice();mvpKill0=kills.slice();cursor=[-1,-1,-1,-1];lastWpn=['bazooka','bazooka','bazooka','bazooka'];wpn='bazooka';
-  matchMod=matchSnap.mod||matchMod;GV=G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1);matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
+  matchMod=matchSnap.mod||matchMod;GV=baseGV();lowGravTurn=false;readyT=0;matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
   logReset();logEvent('system','↻ Match restarted from saved snapshot — terrain, barrels, rosters and turn order restored');logMatchStart(gameMode);
   paused=false;$('#pause').textContent='⏸';
   buildTeams();buildWeps();
@@ -172,7 +173,7 @@ function restartMatch(){
   cam.z=defaultZoom();cam.x=cur?cur.x:W/2;cam.y=cur?cur.y:H/2;camClamp();camManual=false;
 }
 function startTurn(){
-  turnNo++;
+  turnNo++;lowGravTurn=false;GV=baseGV();readyT=readySec;
   if(turnNo===1&&matchMod)tip(matchMod.n+' — '+matchMod.desc,3.2);
   const all=worms.filter(w=>w.team===turnTeam);let i=cursor[turnTeam],tries=0;
   if(!all.length){endTurn();return}
@@ -180,24 +181,25 @@ function startTurn(){
   if(!all[i]||!all[i].alive){endTurn();return}
   cursor[turnTeam]=i;cur=all[i];
   for(const w2 of all){w2.fuel=FUEL}
-  for(const w2 of worms){w2.invuln=false;w2.aiJet=0;w2.aiJetDir=0;if(w2.sau>0){w2.sau=0;w2.para=true;w2.chute=false}if(!w2.air){w2.para=false;w2.chute=false}}
+  for(const w2 of worms){w2.invuln=false;w2.laserSight=false;w2.aiJet=0;w2.aiJetDir=0;if(w2.sau>0){w2.sau=0;w2.para=true;w2.chute=false}if(!w2.air){w2.para=false;w2.chute=false}}
   if(turnNo>=sdTurn){waterTarget=Math.max(340,WATER0-(turnNo-sdTurn+1)*20);if(turnNo===sdTurn){tip('🌊 Sudden death! The sea rises and worms wither',3.5);logEvent('hazard','SUDDEN DEATH activated — sea target '+Math.round(waterTarget)+', water at '+Math.round(WATER))}else logEvent('hazard','Sea rises: water target '+Math.round(waterTarget))}
-  if(turnNo>sdTurn)for(const w of worms){if(!w.alive)continue;const hp0=w.hp;w.hp-=5;w.flash=.3;texts.push({x:w.x,y:w.y-34,t:1.3,txt:'-5',c:'#ffb3c1'});logEvent('hazard',TN[w.team]+' '+w.name+' withers -5 HP ('+Math.round(hp0)+'→'+Math.max(0,Math.round(w.hp))+')');if(w.hp<=0){w.hp=0;killWorm(w,false)}}
+  if(turnNo>sdTurn)for(const w of worms){if(!w.alive)continue;const hp0=w.hp,nh=Math.max(1,hp0-5),loss=hp0-nh;if(loss>0){w.hp=nh;w.flash=.3;texts.push({x:w.x,y:w.y-34,t:1.3,txt:'-'+loss,c:'#ffb3c1'});logEvent('hazard',TN[w.team]+' '+w.name+' withers -'+loss+' HP ('+Math.round(hp0)+'→'+Math.round(w.hp)+') — sudden death cannot kill')}}
   if(!cur.alive){let j=cursor[turnTeam],n=0;do{j=(j+1)%all.length}while(!all[j].alive&&++n<=all.length);if(!all[j]||!all[j].alive){endTurn();return}cursor[turnTeam]=j;cur=all[j]}
   if(cur.poison&&!cur.invuln){if(cur.shield){cur.shield=false;texts.push({x:cur.x,y:cur.y-40,t:1.4,txt:'🛡️ Poison blocked!',c:'#7ff0ff'});logEvent('status',TN[cur.team]+' '+cur.name+' poison tick blocked by shield')}else{const hp0=cur.hp,rl=Math.min(5*cur.poison,Math.max(0,cur.hp-1));if(rl>0){cur.hp-=rl;cur.flash=.35;texts.push({x:cur.x,y:cur.y-34,t:1.6,txt:'☠ -'+rl,c:'#b9f06a'})}logEvent('hazard',TN[cur.team]+' '+cur.name+' poison x'+cur.poison+' in '+hp0+'→'+Math.max(0,Math.round(cur.hp))+' HP ('+cur.name+' loses '+rl+')');tip('☠ '+cur.name+' is poisoned'+(cur.poison>1?' x'+cur.poison:'')+'!',2.4)}}
   for(const w2 of all){w2.shield=false;w2.mirror=false}
   if(turnNo>sdTurn+2&&Math.random()<.6){const mx=220+Math.random()*(W-440);pend.push({t:1,x:mx,meteor:true});logEvent('hazard','Meteor incoming at x='+Math.round(mx));tip('☄️ Meteor incoming!',2)}
-  if(cratesOn&&turnNo>2&&turnNo%(matchMod&&matchMod.id==='rich'?2:3)===0&&crates.length<(matchMod&&matchMod.id==='rich'?5:3))spawnCrate();
+  if(cratesOn&&turnNo>1&&crates.length<5&&Math.random()<(matchMod&&matchMod.id==='rich'?.75:.45))spawnCrate();
   wind=Math.round((Math.random()*20-10)*windK*(matchMod&&matchMod.id==='storm'?1.6:1));turnTime=turnSec;  power=0;charging=false;chargeHuman=false;chargeSrc='';retreat=0;quiet=0;settleT=0;target=null;curBouncer=null;curDet=null;lastTick=99;camManual=false;dmgBoost=false;inp.jet=false;
   wpn=lastWpn[turnTeam];
   const wl=wepList();
   if(!wl.some(x=>x.id===wpn)||ammoOf(wpn)===0)wpn=(wl.find(x=>ammoOf(x.id)>0)||wl[0]||{id:'bazooka'}).id;
   state='aim';ai={phase:'wait',t:0,walkLeft:3};
   inp.left=inp.right=inp.up=inp.down=false;
+  if(readyT>0)tip('⏳ Get ready — '+readyT+'s',readyT);
   const bn=gameMode==='battle'?TN[turnTeam]+' · '+cur.name+' · '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:TN[turnTeam]+' · '+cur.name;
   banner(bn,TC[turnTeam]);updateWeps();closeWepPan();
   const st=[];if(cur.poison)st.push('poison x'+cur.poison);if(cur.shield)st.push('shield');if(cur.invuln)st.push('invulnerable');if((cur.frozen||0)>0)st.push('frozen');if(dmgBoost)st.push('damage boost');
-  logEvent('turn','TURN '+turnNo+' — '+TN[turnTeam]+' '+cur.name+' ['+(aiOn[turnTeam]?'AI '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:'Human')+'] HP '+Math.round(cur.hp)+'/'+maxHP+' pos=('+Math.round(cur.x)+','+Math.round(cur.y)+') weapon='+wpn+' wind='+wind+' water='+Math.round(WATER)+(turnNo>=sdTurn?' SUDDEN_DEATH':'')+(st.length?' status='+st.join(','):''));
+  logEvent('turn','TURN '+turnNo+' — '+TN[turnTeam]+' '+cur.name+' ['+(aiOn[turnTeam]?'AI '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:'Human')+'] HP '+Math.round(cur.hp)+'/'+maxHP+' pos=('+Math.round(cur.x)+','+Math.round(cur.y)+') weapon='+wpn+' wind='+wind+' water='+Math.round(WATER)+(readySec?' ready='+readySec+'s':'')+(turnNo>=sdTurn?' SUDDEN_DEATH':'')+(st.length?' status='+st.join(','):''));
   if(Math.random()<.3){const tn=TAUNTS[Math.random()*TAUNTS.length|0];texts.push({x:cur.x,y:cur.y-46,t:2,txt:tn,c:'#e8f4ff'});logEvent('chat',TN[turnTeam]+' '+cur.name+' says: "'+tn+'"')}
 }
 function endTurn(){

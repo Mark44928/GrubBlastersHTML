@@ -7,9 +7,9 @@ const ok = (label, cond) => { if (!cond) { console.error("FAIL " + label); fail+
 const wepMatch = /const WEP=(\[[\s\S]*?\]);\n/.exec(src);
 ok("WEP found", !!wepMatch);
 const ids = eval(wepMatch[1]).map((w) => w.id);
-ok("86 weapons", ids.length === 86);
+ok("94 weapons", ids.length === 94);
 ok("unique ids", new Set(ids).size === ids.length);
-for (const n of ["lammie","rrampage","aqua","heal","shieldwall","rope","sentinel","baguette","confetti","mirror","drill","swap"])
+for (const n of ["lammie","rrampage","aqua","heal","shieldwall","rope","sentinel","baguette","confetti","mirror","drill","swap","resurrect","switch","extratime","lowgrav","lasersight","landspray","minedrop","drillstrike"])
   ok("new weapon " + n, ids.includes(n));
 ok("legacy sheep id not a weapon", !ids.includes("sheep"));
 const arr = (name) => { const m = new RegExp("const " + name + "=\\[([^\\]]+)\\];").exec(src); return m ? [...m[1].matchAll(/'([a-z]+)'/g)].map((x) => x[1]) : []; };
@@ -24,7 +24,7 @@ for (const fn of ["function rollMatchMod","function drawMinimap","function pollG
   ok("has " + fn, src.includes(fn));
 for (const id of ["minimap","mstats","brecords","records","recClose","recReset","minimapOn","adaptOn","voiceOn","mmbanner"])
   ok("dom #" + id, src.includes('id="' + id + '"'));
-ok("v3.5.0 label", src.includes("v3.5.0") && src.includes("Speedy Grub"));
+ok("v4.1.0 label", src.includes("v4.1.0") && src.includes("Smart Bot"));
 ok("Mega map", src.includes("{n:'Mega',w:3600}"));
 ok("no zoom lock", !src.includes("user-scalable=no"));
 ok("visibility pause", src.includes("visibilitychange"));
@@ -38,4 +38,4 @@ for (const id of ids) {
   ok("fire branch " + id, branch);
 }
 if (fail) process.exit(1);
-console.log("megagrub: 86 weapons + minimap/gamepad/adaptive/records wiring OK");
+console.log("megagrub: 94 weapons + minimap/gamepad/adaptive/records wiring OK");

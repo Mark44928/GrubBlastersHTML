@@ -3,21 +3,24 @@
 function spawnCrate(){
   for(let tries=0;tries<20;tries++){
     const x=200+Math.random()*(W-400);let y=0;while(y<H&&!solid(x,y))y++;
-    if(y<WATER-60){const type=Math.random()<.4?'health':Math.random()<.35?'ammo':'util';crates.push({x,y:-30,vy:0,chute:true,type});logEvent('crate',TN[turnTeam]+' supply crate spawned: '+type+' at ('+Math.round(x)+','+Math.round(y)+')');tip('📦 Supply crate incoming!',2.2);return}
+    if(y<WATER-60){const r=Math.random(),type=r<.35?'health':r<.67?'ammo':'util';crates.push({x,y:-30,vy:0,chute:true,type,frozen:0});logEvent('crate',TN[turnTeam]+' supply crate spawned: '+type+' at ('+Math.round(x)+','+Math.round(y)+')');tip('📦 Supply crate incoming!',2.2);return}
   }
 }
 function pickCrate(c){
   const w=cur;if(!w||!w.alive)return false;
   const A=ammo[w.team]||{},ks=Object.keys(A).filter(k=>A[k]>0);
+  const utilPool=ks.filter(k=>UTILITY_IDS.includes(k)),weaponPool=ks.filter(k=>!UTILITY_IDS.includes(k));
   let kind=c.type;const hp0=w.hp,po0=w.poison||0;let msg='';
-  if(kind==='ammo'&&!ks.length)kind='health';
+  if(kind==='ammo'&&!weaponPool.length)kind='health';
+  if(kind==='util'&&!utilPool.length)kind='health';
   if(kind==='health'){
     const g=(matchMod&&matchMod.id==='medic')?70:35;
-    w.hp+=g;if(matchStats[w.team]){matchStats[w.team].crates++;matchStats[w.team].healed+=g}texts.push({x:w.x,y:w.y-44,t:1.6,txt:'+'+g+' HP',c:'#7dff7d'});if(w.poison){w.poison=0;texts.push({x:w.x,y:w.y-56,t:1.8,txt:'CURED',c:'#b9f06a'})}
+    w.hp+=g;if(matchStats[w.team])matchStats[w.team].healed+=g;texts.push({x:w.x,y:w.y-44,t:1.6,txt:'+'+g+' HP',c:'#7dff7d'});if(w.poison){w.poison=0;texts.push({x:w.x,y:w.y-56,t:1.8,txt:'CURED',c:'#b9f06a'})}
     msg='health crate +'+g+' HP'+(po0?' (cured poison)':'')+' · HP '+Math.round(hp0)+'→'+Math.round(w.hp);
   }
-  if(kind==='ammo'&&ks.length){const k=ks[Math.random()*ks.length|0];A[k]++;texts.push({x:w.x,y:w.y-44,t:1.8,txt:'+1 '+k,c:'#ffe14a'});updateWeps();msg='ammo crate +1 '+k+' ('+A[k]+' now)'}
-  if(kind==='util'){w.hp+=15;if(matchStats[w.team])matchStats[w.team].crates++;texts.push({x:w.x,y:w.y-44,t:1.8,txt:'✚ +15 HP',c:'#7dff7d'});const ks2=Object.keys(A).filter(k=>A[k]>0);let k2='';if(ks2.length){k2=ks2[Math.random()*ks2.length|0];A[k2]++;updateWeps()}msg='utility crate +15 HP'+(k2?' +1 '+k2:'')+' · HP '+Math.round(hp0)+'→'+Math.round(w.hp)}
+  if(kind==='ammo'){const k=weaponPool[Math.random()*weaponPool.length|0];A[k]++;texts.push({x:w.x,y:w.y-44,t:1.8,txt:'+1 '+k,c:'#ffe14a'});updateWeps();msg='ammo crate +1 '+k+' ('+A[k]+' now)'}
+  if(kind==='util'){const k=utilPool[Math.random()*utilPool.length|0];A[k]++;texts.push({x:w.x,y:w.y-44,t:1.8,txt:'+1 '+k,c:'#8ff0ff'});updateWeps();msg='utility crate +1 '+k+' ('+A[k]+' now)'}
+  if(matchStats[w.team])matchStats[w.team].crates++;
   logEvent('crate',TN[w.team]+' '+w.name+' picks '+(msg||kind+' crate')+' at ('+Math.round(c.x)+','+Math.round(c.y)+')');
   SFX.pick();return true;
 }
@@ -90,12 +93,13 @@ function updateWorld(dt){
   }
   for(let i=crates.length-1;i>=0;i--){
     const c=crates[i];
+    if(c.frozen>0)c.frozen=Math.max(0,c.frozen-dt);
     if(c.y<0||(!solid(c.x,c.y+10)&&!barrelAt(c.x,c.y+10))){
       if(c.chute)c.y+=90*dt;else{c.vy=Math.min(c.vy+GV*dt,MAX_FALL_VY);c.y+=c.vy*dt}
       if(c.y>=0&&(solid(c.x,c.y+10)||barrelAt(c.x,c.y+10))){c.chute=false;c.vy=0}
     }else{c.chute=false;c.vy=0}
     if(c.y>WATER){splash(c.x,WATER);crates.splice(i,1);continue}
-    if(cur&&cur.alive&&(state==='aim'||(state==='settle'&&retreat>0))&&Math.hypot(cur.x-c.x,cur.y-c.y)<20){if(pickCrate(c))crates.splice(i,1)}
+    if(!(c.frozen>0)&&cur&&cur.alive&&(state==='aim'||(state==='settle'&&retreat>0))&&Math.hypot(cur.x-c.x,cur.y-c.y)<20){if(pickCrate(c))crates.splice(i,1)}
   }
   for(let i=graves.length-1;i>=0;i--){
     const g=graves[i];
@@ -178,6 +182,9 @@ function stepWorm(w,dt){
       w.vy=0;break;
     }
   }
+}
+function freezeCratesNear(x,y,r){
+  for(const c of crates)if(Math.hypot(c.x-x,c.y-y)<r)c.frozen=Math.max(c.frozen||0,4);
 }
 function freezeWorm(w,t){
   if(!w.alive||w.invuln||!(t>0))return;

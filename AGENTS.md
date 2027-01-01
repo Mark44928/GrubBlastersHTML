@@ -17,7 +17,7 @@
 9. [Core State](#core-state)
 10. [Turn Flow](#turn-flow)
 11. [Gravity & Damage](#gravity--damage)
-12. [Weapons System (86 weapons)](#weapons-system-86-weapons)
+12. [Weapons System (94 weapons)](#weapons-system-94-weapons)
 13. [AI System](#ai-system)
 14. [Rendering Pipeline](#rendering-pipeline)
 15. [Game Loop](#game-loop)
@@ -40,8 +40,8 @@
 
 - **Live:** https://mark44928.github.io/GrubBlastersHTML/
 - **Repo:** https://github.com/Mark44928/GrubBlastersHTML
-- **Version:** 3.5.0 (Speedy Grub)
-- **File size:** ~404 KB total (index.html ~45 KB shell + style.css + js/, no dependencies)
+- **Version:** 4.1.0 (Smart Bot)
+- **File size:** ~458 KB total (index.html ~45 KB shell + style.css + js/, no dependencies)
 - **Language:** Vanilla JavaScript (ES6+), HTML5, CSS3
 - **Target:** Mobile browsers (Android/iOS) + Desktop. PWA via inline `data:application/manifest+json` manifest.
 - **Canvas:** 2D context, logical pixels, DPR-capped at 2
@@ -170,7 +170,7 @@ Player: walk (58 px/s) → aim (clamp −1.2…1.45 rad) → charge (0.75/s) →
 After firing: state='settle' → retreat window (0/3/6 s, skip with FIRE) → ends when quiet or 25 s cap
 endTurn() → next living team → gameOver() if ≤1 team remains
 ```
-**Sudden death:** turn ≥ sdTurn: sea +20px/turn, 5 wither/turn from turn 17, 60% meteor from turn 19.
+**Sudden death:** turn ≥ sdTurn: sea +20px/turn, 5 wither/turn from turn 17 (never below 1 HP), 60% meteor from turn 19.
 **Retreat:** `(wpn bouncer/stinkbug/comet/kamikaze/suicide/elder/cake/ballgun/flamer OR ai)?0:RETV[retIdx]`
 
 ### Gravity & Damage
@@ -182,6 +182,11 @@ endTurn() → next living team → gameOver() if ≤1 team remains
 
 ---
 
+## Classic Artillery Rules & Crates
+- **Ready phase:** `readySec` 0/3/5s (`gb_ready`, Customize `#ready`, setup code `rd`). `startTurn` sets `readyT=readySec`; `update` counts it down instead of `turnTime`, and `control`/`aiTurn`/`startCharge`/`fire`/`jump`/`setWpn`/aiming return while `readyT>0`; HUD shows the countdown.
+- **Crates:** drop roll before each turn while fewer than 5 exist (45%, 75% with Double Crates). Types health/ammo/util. Unavailable crate types fall back to health. Health heals 35 (70 Medic) and cures poison; ammo grants +1 limited non-utility weapon; utility grants +1 limited `UTILITY_IDS` item. Frost/freezer sets `crate.frozen=4`; frozen crates cannot be collected. Explosions burst crates for 25 dmg radius 34 and ignite.
+- **Low gravity / Laser Sight:** `lowGravTurn` halves `GV` via `baseGV()` until next `startTurn`; `w.laserSight` paints the trajectory red for the rest of the turn. Both reset per turn.
+
 ## GrubGameLog
 - `logReset()` starts a fresh log and clock; `logEvent(cat,msg)` appends a timestamped entry (`sec`, `turn`, `cat`, `msg`), dropping the oldest past `LOG_CAP=6000`; `gameLogText()` renders the `#seq [mm:ss.SSS] [T00] [CATEGORY] message` text with header.
 - Hook coverage: `newGame` (`logMatchStart`: mode/map/teams/roster/rules/modifier/bot levels), `restartMatch` (reset + snapshot-restored setup), `startTurn` (turn, statuses, sudden death, poison, wither, meteors, taunts), `fire`/weapon helpers (shots, aim/power/ammo, target, bullets, strikes, portal/swap/teleport, invalid-shot cancel), `explode` (blast radius/damage/knockback, mirror reflect, chains), `damageWorm`/`killWorm`/`freezeWorm`/`jump`/`pickCrate`/`spawnCrate`, `aiTurn` (target/reposition/plan), render hazards/timer/barrels/gas/fire, and `gameOver` (winner, final stats, MVPs).
@@ -189,15 +194,15 @@ endTurn() → next living team → gameOver() if ≤1 team remains
 
 ---
 
-## Weapons System (86 weapons)
+## Weapons System (94 weapons)
 
 | Type | Weapons |
 |---|---|
-| **AIMLESS** (no aim tap) | dynamite, mine, bouncer, herd, uppercut, stinkbug, saucer, xdmg, invuln, parachute, prod, suicide, skip, shield, earthquake, vampire, girder, vacuum, frost, tesla, timebomb, elder, battleaxe, ballgun, flamer, cake, balance, heal, shieldwall, sentinel, mirror |
-| **TARGETED** (tap map, then FIRE) | airstrike, halostrike, munch, teleport, homing, seeker, lightning, carpet, nuke, hornet, colossus, drone, portal, magnet, meteor, blackhole, seismic, sniper, piano, aqua, swap |
-| **CHARGE** (hold to charge) | bazooka, grenade, halo, cluster, bunker, homing, seeker, mango, comet, burrow, napalm, bundle, sticky, rubber, splitter, mortar, drone, melon, molotov, lammie, rrampage, baguette, confetti, drill, rope, meatball |
+| **AIMLESS** (no aim tap) | dynamite, mine, bouncer, herd, uppercut, stinkbug, saucer, xdmg, invuln, parachute, prod, suicide, skip, shield, earthquake, vampire, girder, vacuum, frost, tesla, timebomb, elder, battleaxe, ballgun, flamer, cake, balance, heal, shieldwall, sentinel, mirror, resurrect, switch, extratime, lowgrav, lasersight |
+| **TARGETED** (tap map, then FIRE) | airstrike, halostrike, munch, teleport, homing, seeker, lightning, carpet, nuke, hornet, colossus, drone, portal, magnet, meteor, blackhole, seismic, sniper, piano, aqua, swap, minedrop, drillstrike |
+| **CHARGE** (hold to charge) | bazooka, grenade, halo, cluster, bunker, homing, seeker, mango, comet, burrow, napalm, bundle, sticky, rubber, splitter, mortar, drone, melon, molotov, lammie, rrampage, baguette, confetti, drill, rope, meatball, landspray |
 
-**Key behaviors:** Bazooka ∞ammo, wind-affected, 0.25s grace. Raw Expired Meatballs: 3-ball charged fan, direct hit +1 poison (cap 2, friend or foe), skips invulnerable grubs, ground/barrel splat harmless.  Bouncer/Feral Grub wander/detonate. Homing: 150px straight then track ≤3rad/s, duds after 5s. Seeker Round: r88, 9s timeout. Mango Bomb: 5 burst (30 HP minis + 10 HP core). Kamikaze: suicidal dig. Mine: 2s arm, <17px trigger, persists turns. Sticky: sticks on contact, 3.5s detonate. Granite Grub: targeted, vertical shaft, 100 dmg. **Always use `useAmmo(id)`** — direct decrement makes `NaN`.
+**Key behaviors:** Bazooka ∞ammo, wind-affected, 0.25s grace. Resurrector transfers up to 25 HP to a dead teammate at their grave and removes the grave; Switch Hedgehog moves `cur` to the next living teammate; Extra Time adds 30s; Low Gravity halves gravity for the turn; Laser Sight paints the guide path red; Land Spray creates a solid mound (`buildTerrain`, recorded as replay `m`); Mine Strike drops 6 mines; Drill Strike drops 6 mini drills. Utility weapons do not end the turn. `UTILITY_IDS` drives utility-crate rewards. Raw Expired Meatballs: 3-ball charged fan, direct hit +1 poison (cap 2, friend or foe), skips invulnerable grubs, ground/barrel splat harmless.  Bouncer/Feral Grub wander/detonate. Homing: 150px straight then track ≤3rad/s, duds after 5s. Seeker Round: r88, 9s timeout. Mango Bomb: 5 burst (30 HP minis + 10 HP core). Kamikaze: suicidal dig. Mine: 2s arm, <17px trigger, persists turns. Sticky: sticks on contact, 3.5s detonate. Granite Grub: targeted, vertical shaft, 100 dmg. **Always use `useAmmo(id)`** — direct decrement makes `NaN`.
 
 **Damage Baseline:** Bazooka/Grenade/Homing/Bouncer-Feral Grub 50/50/50/75 · Cluster 10+30×5 · Mango 10+30×5 · Halo/Seeker 100 · Shotgun 25×2 · Dynamite/Mine 75/50 · Minigun 6×16 · Uppercut/Kamikaze/Comet/Burrow 30 · Suicide 30+poison · Blowtorch 15 · Airstrike/Carpet 30×5 · Granite Grub 100 · Barrel 60 · **Grub of Lies:** up to 6×32-wall bursts, 32 per worm contact · **v2.6.0:** Grub Elder 75 · Battleaxe ½ victim HP · Sniper 60 · Ballgun 8×~18 balls · Flamer 4/0.12s stream ~50 · Cake 75 (FIRE stops it) · Piano 80×3 bounces · Melon 30+35×5 slices · Molotov 25+fire pool · Balance Beam evens all HP.
 
@@ -205,10 +210,11 @@ endTurn() → next living team → gameOver() if ≤1 team remains
 
 ## AI System
 - `aiTurn(dt)` — `wait → think → (gun|strike|walk|aim→charge) → done`.
-- `DIFF[diff]` — Baby/Easy/Normal/Hard/Brutal tunes aim/power error.
+- `DIFF[diff]` — Baby/Easy/Normal/Hard/Brutal tunes aim/power error; higher levels use more solver refinement and the 3-target comparison.
 - `aiTurn` uses the active team's `aiDiff[turnTeam]` (fallback `diff`) for target choice, weapon odds, aim/power error and reaction threshold; `pickTarget(w,d)` takes the level explicitly.
+- **Shot solver:** `simShot(w,dx,dy,v,tg)` integrates projectile physics with wind/gravity, terrain, water and direct target hits; `blastValue` scores expected enemy damage, kill bonuses, self-damage, friendly fire, barrels and crates; `solveShot` searches a coarse 12×9 angle/power grid then refines around the best candidate with halved steps for `rounds` rounds; `planShot` wraps 3 rounds. `chooseAttack` ranks up to 3 targets via `targetScore`/`rankTargets`, evaluates bazooka coarse plans, compares a bunker plan on the best target, then refines the winner. `walkSafe` guarantees solid ground ahead before any `walk` phase; bots avoid self-damage, respect team safety, solve Lammie shots, and use Resurrector/Switch Hedgehog/Extra Time when valid. AI logs target switches, plan miss/score/self-risk.
 - Baby/Easy: random target; Normal+: lowest-HP enemy. CPU teams: first `ceil(teamCount/2)` human.
-- **Grubattle** (`newGame('battle')`, menu `#bgrubattle` → `#grubattle` modal): 2–4 AI teams (`#gbTeams`, `battleTeams`, persisted in `gb_battleTeams`; `aiOn` set for every team), each with its own difficulty (`#gbd0`–`#gbd3`, persisted in `gb_bd0`–`gb_bd3`, loaded into `battleDiff[4]`). All other Customize options (grubs/team, HP, scheme, wind, map, islands, gravity, rules, look) apply; the modal's **🎨 Customize options** button (`#gbCustomize`) hides Grubattle, opens Customize, and reopens Grubattle when Customize closes (`grubattleReturn`). The saved team count is stashed in `battleTeamSaved` when the battle changes it and restored by `restoreBattleTeams()` on quit, opening Customize or a non-battle `newGame`; Rematch keeps the bot count and levels. Turn banners append each bot's level.
+- **Grubattle** (`newGame('battle')`, menu `#bgrubattle` → `#grubattle` modal): 2–4 AI teams (`#gbTeams`, `battleTeams`, persisted in `gb_battleTeams`; `aiOn` set for every team), each with its own difficulty (`#gbd0`–`#gbd3`, persisted in `gb_bd0`–`gb_bd3`, loaded into `battleDiff[4]`). All other Customize options (grubs/team, HP, scheme, wind, map, islands, gravity, rules, look) apply; the modal's **🎨 Customize options** button (`#gbCustomize`) hides Grubattle, opens Customize, and reopens Grubattle when Customize closes (`grubattleReturn`). Opening Customize from Grubattle temporarily raises `teamCount` to `battleTeams` so 3rd/4th bot team names/colors are editable; `grubattleTeamBackup`/`grubattleTeamsTouched` restore the saved normal team count if the user did not change Teams. The saved team count is stashed in `battleTeamSaved` when the battle changes it and restored by `restoreBattleTeams()` on quit, opening Customize or a non-battle `newGame`; quit resets `gameMode='pvp'`. Rematch keeps the bot count and levels. Turn banners append each bot's level. Structural Customize controls (`#tms/#cnt/#sch/#map/#isl`) are allowed in `state==='menu'` **and** `'over'`.
 - AI never gets retreat; weapon choice gated by `has(id)` + `ammoOf()>0`.
 - `humanTurn()` gates player input. Count dry turns to prevent AI stall → draw.
 
@@ -244,6 +250,7 @@ All reads guarded try/catch. Key entries:
 | `gb_diff` | 2 (Normal) | Migration via `gb_dv` |
 | `gb_bd0`–`gb_bd3` | `diff` | Grubattle bot difficulties (0–4) |
 | `gb_battleTeams` | 2 | Grubattle bot teams (2–4) |
+| `gb_ready` | 0 | Ready phase seconds (0/3/5, setup code `rd`) |
 | `gb_wnd` | 1 | Index→multiplier via `gb_wndv` (write marker!) |
 | `gb_hp` | 100 | Legacy 0–2 index migration |
 | `gb_tt` | 30s | Legacy 0–3 index migration |
@@ -427,7 +434,9 @@ This AGENTS.md is the **single source of truth**. If you find a discrepancy betw
 - Audit fix (cache `grubblasters-v12`): sentinel falls once (was ×4 gravity + sink through floors, never died in water); swap refuses solid destinations (was: worm embedded in rock, ammo spent); targeted weapons no longer mis-count shots when fired with no mark; Mirror Shield only reflects enemy blasts and splashes the whole shooter team by falloff; frozen worms can no longer charge/jump/fire (were acted through freeze); gamepad stick no longer clobbers keyboard/touch input each frame; adaptive graphics steps back up Low→Medium (was one-way ratchet); stats modal restores prior pause state (was sticky-pause); quit/restart clear replay state; SW ignores cross-origin GETs. Docs: 85-weapon counts + multi-file claims synced.
 
 - v3.5.3 — Grubattle (cache `grubblasters-v29`): menu mode for 2–4 AI bots with per-bot difficulties (Baby–Brutal) using current Customize options. Adds `#grubattle` modal (`#gbTeams`, `#gbd0`–`#gbd3`, `#gbCustomize`, `#grubattleGo`), per-team `aiDiff`, persisted `gb_battleTeams` and `gb_bd0`–`gb_bd3`, `battleDiff`/`battleTeams`, `battleTeamSaved`/`restoreBattleTeams` so the saved team count survives, level in turn banners, keyboard/backdrop close, Customize round-trip via `grubattleReturn`, and tests for menu/modal/AI/persistence wiring.
-- v3.5.4 — GrubGameLog (cache `grubblasters-v30`): detailed match log with 6,000-entry cap, `#gamelog` modal (`#logbtn`/`#blog`, copy/download/pause-restore), and hooks across setup, turns, AI, shots, blasts, damage, deaths, crates, hazards and summaries. Grubattle fixes: `grubattleReturn` resets on start; the card shows each selected bot level live; the log records bot levels and battle events.
+- v3.5.4 — GrubGameLog (cache `grubblasters-v31`): detailed match log with 6,000-entry cap, `#gamelog` modal (`#logbtn`/`#blog`, copy/download/pause-restore), fixed-height scrollable preview, and hooks across setup, turns, AI, shots, blasts, damage, deaths, crates, hazards and summaries. Grubattle fixes: `grubattleReturn` resets on start; the card shows each selected bot level live; the log records bot levels and battle events.
+- v4.1.0 — Smart Bot (cache `grubblasters-v32`): physical shot solver with coarse grid + refinement, blast-scored target/weapon selection (`blastValue`/`chooseAttack`), ranked targets (`targetScore`/`rankTargets`), safe walking (`walkSafe`), AI use of Resurrector/Switch Hedgehog/Extra Time, and Lammie solving.
+- v4.0.0 — Classic Artillery Overhaul (cache `grubblasters-v32`): Ready phase (`#ready`, `gb_ready`, `readyT`), classic crate drop/cap/explosion/freeze rules, sudden-death wither capped at 1 HP, and eight new weapons/utilities (Resurrector, Switch Hedgehog, Extra Time, Low Gravity, Laser Sight, Land Spray, Mine Strike, Drill Strike; 94 total) wired through `fire()`, `updateProj()`, `drawProj()`, AI, schemes and `UTILITY_IDS`. Quirk sweep: post-match Customize structural controls work in `'over'`; Grubattle Customize shows all bot team rows with restore backup; quit resets `gameMode`; `#lvl` always refreshes `aiDiff`; `baseGV()` coherent after `#grav`/setup/restart; duplicate `explode` replay push removed.
 - Quirk sweep (cache `grubblasters-v27`): frozen AI turns end via `endTurn`; Grub Sheep is in the no-retreat list and detonators outrank retreat-skip; Mirror Shield clears with `shield` at the owner's start of turn so it can reflect the next enemy blast; replay snapshots and restores live `proj/pend/fires/gas/parts/rings/tracers/bolts/munchHelos/curBouncer/curDet`; shield/mirror update the weapon shelf immediately; invalid teleport/portal/swap placements no longer count as shots; torch/flamer skip the shooter's team; Low Gravity scales `GV` globally; Bounty doubles MVP kill points; manual Graphics choice disables Adaptive graphics; QR/Export buttons work from the keyboard; share-copy modal owns keyboard/backdrop/Esc and blocks gamepad; pointer maps clear on `visibilitychange`/`orientationchange`; hidden inputs no longer swallow keys; setup-code loads keep crate/wind defaults; `#fire` state clears on stats/restart/new-game/quit.
 
-*Last updated: 2026-12-30 — Grub Blasters v3.5.4 GrubGameLog*
+*Last updated: 2026-12-30 — Grub Blasters v4.1.0 Smart Bot*

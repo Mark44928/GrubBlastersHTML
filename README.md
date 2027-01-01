@@ -43,7 +43,10 @@ destructible terrain while the wind changes every turn. The last team left wins.
 
 - Hot-seat play for two to four teams, or a game against the computer on Baby, Easy, Normal,
   Hard or Brutal. Your side always faces an equal number of CPU teams, so four teams means
-  two against two.
+  two against two. CPU bots simulate the real projectile physics against the terrain and wind,
+  score blast damage, kill shots, self-damage and friendly fire, compare the best targets and
+  bazooka/bunker plans, only walk to safe ground, and will use Resurrector, Switch Hedgehog
+  and Extra Time when they help.
 - **Grubattle**: watch 2–4 computer crews fight each other. Choose how many bot teams join,
   pick a difficulty for every bot (Baby through Brutal), and start — the battle uses your
   current Customize options (grubs per team, HP, scheme, gravity, wind, map, islands,
@@ -85,8 +88,11 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - Napalm and oil drums set the ground on fire, and the flames keep hurting anything standing
   in them while they burn. The stinkbug leaves a cloud of poison instead, and a health crate
   cures it.
-- Parachuted supply crates give health or bonus ammo. Crates can refill any weapon that has
-  limited ammo in the current scheme, and utility crates patch up a grub and top up ammo.
+- Parachuted supply crates follow classic artillery crate rules: up to five can wait on the map,
+  a crate may drop before each turn (health, ammo or utility), and explosions make crates
+  burst for 25 damage and scatter fire. Health crates heal and cure poison, ammo crates
+  refill a limited weapon, and utility crates grant a random limited utility. Frost freezes
+  crates shut so they cannot be collected until they thaw.
 - Proximity mines arm after two seconds, sit there between turns, chain-react when shot, and
   are solid enough to bump into.
 - A crate radar rings the screen edge with gold arrows pointing at off-screen crates
@@ -94,7 +100,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 
 ### Weapons and the shelf
 
-- Eighty-six weapons in a tap-to-open shelf menu: bazooka, grenade, dynamite, shotgun, blaze
+- Ninety-four weapons in a tap-to-open shelf menu: bazooka, grenade, dynamite, shotgun, blaze
   uppercut, mine, bouncer bug, airstrike, **Halo Strike**, **Major Munch**, teleport, halo
   grenade, cluster bomb, uzi, blowtorch, homing missile, bunker buster, seeker round, mango
   bomb, comet fist, burrow bomb, lightning, flying saucer, feral grubs, minigun, kamikaze,
@@ -106,11 +112,11 @@ destructible terrain while the wind changes every turn. The last team left wins.
   elder, battle axe, sniper rifle, ballgun, flamethrower, cake, piano strike, watermelon,
   molotov, balance beam, grub sheep, rampage buggy, tidal wave, field medic, shield wall,
   ninja rope, sentry grub, baguette blast, confetti cannon, mirror shield, mega drill,
-  swapper and raw expired meatballs.
+  swapper, raw expired meatballs, **Resurrector**, **Switch Hedgehog**, **Extra Time**, **Low Gravity**, **Laser Sight**, **Land Spray**, **Mine Strike** and **Drill Strike**.
 - The shelf lists every weapon with its own vector icon, name, firing mode and remaining
   ammo. Weapons you have run out of stay on the shelf, greyed out with ×0, and light up
   again once you have ammo. Keyboard 1–7 selects from the shelf.
-- **Weapon Codex**: menu → 📚 opens a searchable, mode-filtered gallery of all 86 weapons
+- **Weapon Codex**: menu → 📚 opens a searchable, mode-filtered gallery of all 94 weapons
   with the current scheme's ammo, icon and firing mode.
 - Grenades, halo grenades, cluster bombs, mango bombs, mines and comet fists ricochet off
   grubs and barrels instead of passing through, so a bomb dropped on a grub's head sits
@@ -207,6 +213,8 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - **v3.5.1 — Expired Meatball Diplomacy**: added Raw Expired Meatballs (86 weapons total), a thrown grub-snack that harmlessly splats on terrain but poisons any grub it directly hits — including your own teammate.
 - **v3.5.2 — Meatball Volley**: upgraded Raw Expired Meatballs to a charged 3-ball fan with spin, crumbs, splat visuals and sound; each direct hit adds +1 poison (cap 2), invulnerable grubs are skipped, and ground/barrel splats remain harmless.
 - **v3.5.3 — Grubattle**: a new menu mode where 2–4 computer bots battle while you watch. Pick the number of bot teams and each bot's difficulty (Baby, Easy, Normal, Hard or Brutal) in the Grubattle card; the match uses your Customize options (the card has a 🎨 Customize options button), shows each bot's level in the turn banner, remembers the picks, and keeps every level across Rematch. The AI now supports a separate difficulty per team.
+- **v4.1.0 — Smart Bot**: bots now run a fast physical shot solver (coarse angle/power grid plus refinement rounds) against terrain, water and the target; every candidate is scored for expected enemy damage, kills, self-damage, friendly fire, barrels and crates. They rank targets by health, distance, water edge and clusters, compare bazooka and bunker plans, try other targets when the blast score is better, and only reposition when `walkSafe` confirms solid ground — no more walking into the sea or off cliffs. Bots also deploy Resurrector when a teammate's grave exists, switch away from a badly hurt grub, use Extra Time when the clock runs low, and solve Lammie lobs. Difficulty still scales aim/power error and solver refinement.
+- **v4.0.0 — Classic Artillery Overhaul**: added Ready phase (Off/3s/5s), classic-style crate drops with a five-crate cap and exploding/frozen crates, sudden-death withering capped at 1 HP, eight new weapons/utilities (Resurrector, Switch Hedgehog, Extra Time, Low Gravity, Laser Sight, Land Spray, Mine Strike, Drill Strike — 94 weapons total), and a quirk sweep: after any match ends the main-menu Customize structural controls (teams, grubs, scheme, map, islands) work again instead of being locked behind the old match state, Grubattle's Customize round-trip shows all bot teams for renaming/recoloring without losing the saved normal team count, and quitting Grubattle clears battle mode.
 - **v3.5.4 — GrubGameLog**: added the detailed gameplay log modal (`📜` HUD button and menu button) with structured entries for setup, rosters, turns, AI decisions, shots, traces, blasts, damage, statuses, crates, hazards, deaths, summaries and restarts; plus Copy/Download `.txt` and pause-restore handling. Grubattle quirks fixed: the Customize-return flag resets cleanly on Start battle, the Grubattle card lists each bot's chosen level live, and the new log records bot difficulties and every battle event.
   and match stats (📊); gamepad support (left stick to move and aim, A to jump, RT to fire,
   LB/RB to cycle weapons, Start to pause); adaptive graphics that step down when the frame
@@ -255,6 +263,15 @@ destructible terrain while the wind changes every turn. The last team left wins.
   which is one way to launch a grub into mines or water.
 - Invulnerable puts the active grub in a bubble for the rest of the turn: no damage, no fall
   damage, no poison — but drowning and knockback still work.
+- Classic artillery rules are in: **Ready phase** (Off / 3s / 5s) holds the turn timer and locks
+  movement and firing until it counts down; sudden-death withering can never drop a grub
+  below 1 HP; crates drop up to five and burst into 25-damage fire when caught in a blast.
+  The classic utilities keep your turn alive: **♻️ Resurrector** revives a fallen teammate
+  at their grave for 25 of your HP, **🔁 Switch Hedgehog** hands the turn to another grub on
+  your team, **⏳ Extra Time** adds 30 seconds, **🪶 Low Gravity** halves gravity for the
+  turn, and **🔴 Laser Sight** paints the trajectory in red. **🏗️ Land Spray** builds solid
+  terrain, **💣 Mine Strike** drops six bouncing mines, and **🪛 Drill Strike** drops six
+  tunneling drills on a marked spot.
 - Drop a mine and walk away. It arms after 2 seconds, waits for a grub to come close, and
   stays in place between turns. Shoot it to start a chain reaction. Armed mines are solid,
   but walking close or landing on one trips the trigger first.
@@ -275,7 +292,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
   automatically.
 - 🎨 Customize sets the match itself: teams, grubs per team, HP, turn time, computer level,
   scheme, gravity, sudden death, retreat time, jetpack fuel, wind, crates, barrels, map,
-  islands, names, colors, sky, terrain, weather and aim guide. ⚙ Settings holds the
+  islands, ready phase, names, colors, sky, terrain, weather and aim guide. ⚙ Settings holds the
   interface theme (Modern, Classic, Gruvbox, Tokyo Night, Dark, Nord, OLED Dark, Everforest,
   Greenit, Bluney, Yellen), sound, menu song, vibration, motion, auto replay, Worm Select,
   crate radar, graphics and fullscreen. Done or Esc closes either card, and everything is
@@ -408,10 +425,19 @@ ammo, ∞ or a fixed count.
 | Mirror Shield | 2 per team | Reflects the next explosion that would hit you back at its shooter (one use) |
 | Mega Drill | 1 per team | A drilling rocket that tunnels through terrain toward your aim point, hurting grubs it reaches |
 | Swapper | 1 per team | Mark an enemy grub — swap places with it instantly |
+| Resurrector | 1 per team | Revives a fallen teammate at their grave with 25 HP taken from the active grub — does not end your turn |
+| Switch Hedgehog | 2 per team | Hands the turn to the next living teammate without ending it |
+| Extra Time | 2 per team | Adds 30 seconds to the turn timer — does not end your turn |
+| Low Gravity | 2 per team | Halves gravity for the rest of the turn — does not end your turn |
+| Laser Sight | 1 per team | Paints the predicted trajectory red for the rest of the turn — does not end your turn |
+| Land Spray | 2 per team | Charged lob that builds a solid terrain mound where it lands |
+| Mine Strike | 1 per team | Mark a spot — six proximity mines drop from the sky and bounce before arming |
+| Drill Strike | 1 per team | Mark a spot — six mini drills descend, tunnel and explode |
 
-Crates can refill **any weapon that has limited ammo in the active scheme** (the scheme
-editor decides which weapons that is), grant 35 HP, cure poison, or — as utility crates —
-patch +15 HP plus a random ammo refill.
+Crates drop before turns while fewer than five are on the map. Health crates heal 35 HP
+(70 with Medic Field) and cure poison; ammo crates add one random limited weapon; utility
+crates add one random limited utility. Explosions make crates burst for 25 damage and
+scatter fire; frost freezes them shut until they thaw.
 
 ## Running locally
 
@@ -445,7 +471,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 439 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 458 KB in total.
 
 ## History
 
