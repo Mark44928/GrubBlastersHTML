@@ -369,3 +369,27 @@ body.yellen #replay{border-color:var(--acc);background:linear-gradient(180deg,rg
 .codex-ammo{margin-left:auto;font-variant-numeric:tabular-nums}
 .codex-empty{padding:20px;text-align:center;opacity:.7;grid-column:1/-1}
 @media(max-width:520px){#codex .card{max-height:92vh;padding:12px}.codex-item{grid-template-columns:38px 1fr}.codex-item .wtile{width:36px;height:36px}.codex-item svg.wi{width:28px;height:28px}}
+
+/* Grubattle spectator mode: bots play, human controls stay out of the way. */
+body.grubattle #bottom{display:none!important}
+body.grubattle #tip{bottom:calc(64px + env(safe-area-inset-bottom))}
+#spectator{display:none;position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;align-items:center;justify-content:center;padding:7px 16px;border-radius:999px;background:rgba(10,20,45,.82);border:1px solid rgba(255,203,61,.45);color:#ffe08a;font-size:13px;font-weight:800;letter-spacing:.4px;pointer-events:none;white-space:nowrap;max-width:min(92vw,560px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+body.grubattle #spectator{display:flex}
+body.pc.grubattle #c{cursor:default}
+
+/* v5.0.0 — Daily Shot, onboarding and accessible team palette */
+#dailyBadge{display:none;position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;align-items:center;justify-content:center;padding:6px 14px;border-radius:999px;background:rgba(10,20,45,.82);border:1px solid rgba(255,203,61,.45);color:#ffe08a;font-size:12px;font-weight:800;letter-spacing:.5px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.daily #dailyBadge:not(.hide){display:flex}
+body.modern #bdaily{border-color:rgba(255,203,61,.62);background:linear-gradient(165deg,rgba(96,68,20,.86),rgba(35,24,8,.9))}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,12,30,.86);backdrop-filter:blur(7px);z-index:13;padding:14px}
+#intro.hide{display:none}
+#intro .card{width:min(700px,94vw);max-height:92vh;overflow-y:auto;text-align:left;background:linear-gradient(165deg,#243862 0%,#182141 52%,#11162f 100%);border:2px solid rgba(255,255,255,.16);border-radius:22px;padding:20px 24px 22px;box-shadow:0 26px 70px rgba(0,0,0,.55)}
+#intro h1{font-size:1.45rem;margin:0 0 6px}
+.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.intro-step{background:rgba(8,16,38,.6);border:1px solid rgba(150,190,255,.18);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.intro-step b{color:#ffd54a;font-size:13px;letter-spacing:.4px}
+.intro-step span{font-size:13px;line-height:1.45;color:#dbeafe}
+.intro-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.intro-actions .big{margin:0;flex:1 1 160px}
+@media(max-width:640px){.intro-grid{grid-template-columns:1fr}}
+@media(pointer:coarse){.mini{min-width:48px;min-height:48px}}

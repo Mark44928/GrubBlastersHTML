@@ -99,14 +99,15 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 function togglePause(){if(state==='menu'||state==='replay'||rotOn)return;paused=!paused;if(paused){charging=false;power=0;$('#fire').classList.remove('on')}$('#pause').textContent=paused?'▶':'⏸'}
 let helpWasPaused=false,settingsWasPaused=false,customWasPaused=false,grubattleReturn=false,grubattleTeamBackup=null,grubattleTeamsTouched=false;
 function toggleHelp(on){const h=$('#help'),show=on!==undefined?on:h.classList.contains('hide');if(show){helpWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');h.classList.remove('hide')}else{h.classList.add('hide');paused=state==='menu'?false:(rotOn?true:helpWasPaused);$('#pause').textContent=paused?'▶':'⏸'}}
-function toggleCustom(on){const c=$('#custom'),show=on!==undefined?on:c.classList.contains('hide');if(show)restoreBattleTeams();if(show){syncUI();customWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');c.classList.remove('hide')}else{c.classList.add('hide');paused=state==='menu'?false:(rotOn?true:customWasPaused);$('#pause').textContent=paused?'▶':'⏸';if(grubattleReturn){grubattleReturn=false;if(grubattleTeamBackup!==null&&!grubattleTeamsTouched){teamCount=Math.max(2,Math.min(4,grubattleTeamBackup));syncTeams();save('gb_teams',teamCount);syncUI()}grubattleTeamBackup=null;grubattleTeamsTouched=false;openGrubattle()}}}
+function syncCustomBattleRows(){const on=!!grubattleReturn;for(const id of ['tms-row','lvl-row','ret-row']){const r=document.getElementById(id);if(r)r.classList.toggle('hide',on)}const note=document.getElementById('custom-battle-note');if(note)note.classList.toggle('hide',!on)}
+function toggleCustom(on){const c=$('#custom'),show=on!==undefined?on:c.classList.contains('hide');if(show)restoreBattleTeams();if(show)restoreDailySetup();if(show){syncUI();customWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');c.classList.remove('hide');syncCustomBattleRows();}else{c.classList.add('hide');paused=state==='menu'?false:(rotOn?true:customWasPaused);$('#pause').textContent=paused?'▶':'⏸';if(grubattleReturn){grubattleReturn=false;if(grubattleTeamBackup!==null&&!grubattleTeamsTouched){teamCount=Math.max(2,Math.min(4,grubattleTeamBackup));syncTeams();save('gb_teams',teamCount);syncUI()}grubattleTeamBackup=null;grubattleTeamsTouched=false;openGrubattle()}}}
 function updateGrubattleUI(){
   $('#gbTeams').value=battleTeams;
   for(let t=0;t<4;t++){$('#gbd'+t).value=DIFF[battleDiff[t]].n;$('#gbn'+t).textContent=TN[t];$('#gbr'+t).classList.toggle('hide',t>=battleTeams)}
   const levels=[];for(let t=0;t<battleTeams;t++)levels.push(TN[t]+' '+DIFF[battleDiff[t]].n);
   $('#grubattle-info').textContent='Uses your Customize options: '+perTeam+' grubs/team · '+maxHP+' HP · '+((schAll()[schIdx]||SCH[0]).n)+' · '+MAPS[mapIdx].n+' map · '+battleTeams+' bot teams (' + levels.join(', ') + ').';
 }
-function openGrubattle(){grubattleReturn=false;updateGrubattleUI();$('#grubattle').classList.remove('hide');setTimeout(()=>{if(!$('#grubattle').classList.contains('hide'))$('#grubattleGo').focus()},30)}
+function openGrubattle(){restoreDailySetup();grubattleReturn=false;updateGrubattleUI();$('#grubattle').classList.remove('hide');setTimeout(()=>{if(!$('#grubattle').classList.contains('hide'))$('#grubattleGo').focus()},30)}
 function closeGrubattle(){$('#grubattle').classList.add('hide')}
 function syncBattleSelects(){
   const bt=+$('#gbTeams').value;battleTeams=Math.max(2,Math.min(4,isNaN(bt)?2:bt));
@@ -117,7 +118,7 @@ function startGrubattle(){
   syncBattleSelects();closeGrubattle();grubattleReturn=false;initAudio();newGame('battle');
 }
 function openGrubattleCustomize(){
-  restoreBattleTeams();grubattleReturn=true;grubattleTeamBackup=teamCount;grubattleTeamsTouched=false;closeGrubattle();if(teamCount<battleTeams){teamCount=battleTeams;syncTeams()}toggleCustom(true);
+  restoreBattleTeams();grubattleReturn=true;grubattleTeamBackup=teamCount;grubattleTeamsTouched=false;closeGrubattle();if(teamCount<battleTeams){teamCount=battleTeams;syncTeams()}else if(teamCount>battleTeams){teamCount=battleTeams;syncTeams()}toggleCustom(true);
 }
 function toggleSettings(on){const s=$('#settings'),show=on!==undefined?on:s.classList.contains('hide');if(show){syncUI();settingsWasPaused=paused;paused=true;charging=false;power=0;$('#fire').classList.remove('on');s.classList.remove('hide')}else{s.classList.add('hide');paused=state==='menu'?false:(rotOn?true:settingsWasPaused);$('#pause').textContent=paused?'▶':'⏸'}}
 const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'};
@@ -127,6 +128,7 @@ addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const scm=document.getElementById('shareCopy');
   if(scm){if(k==='Escape'){scm.remove();e.preventDefault();return}if(e.target&&e.target.tagName==='INPUT')return;if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter'))return;if(k!=='Tab')e.preventDefault();return}
+  if(!$('#intro').classList.contains('hide')){if(k==='Escape'||k==='Enter'){closeIntro();e.preventDefault()}else if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter'))return;else if(k!=='Tab')e.preventDefault();return}
   if(!$('#grubattle').classList.contains('hide')&&e.target&&e.target.tagName==='BUTTON'&&!$('#grubattle').contains(e.target)){e.preventDefault();return}
   if(e.target&&/^(INPUT|TEXTAREA|SELECT|A)$/.test(e.target.tagName)&&k!=='Escape'&&e.target.getClientRects().length)return;
   if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')&&(!$('#menu').classList.contains('hide')||!$('#help').classList.contains('hide')||!$('#settings').classList.contains('hide')||!$('#custom').classList.contains('hide')||!$('#records').classList.contains('hide')||!$('#schemedit').classList.contains('hide')||!$('#codex').classList.contains('hide')||!$('#story').classList.contains('hide')||!$('#qrModal').classList.contains('hide')||!$('#replayExport').classList.contains('hide')||!$('#grubattle').classList.contains('hide')||!$('#gamelog').classList.contains('hide')))return;
@@ -146,6 +148,7 @@ addEventListener('keydown',e=>{
     if(k==='Escape'||k==='Enter'){stopReplay(false);e.preventDefault();return}
     if(k==='s'){rep.speed=rep.speed<1?1:.5;tip(rep.speed>=1?'▶ Play':'🐌 Slow-mo',1.2);e.preventDefault();return}
   }
+  if(gameMode==='battle'&&(KM[k]||k===' '||k==='Enter'||k==='Shift'||k==='j'||(k>='1'&&k<='7')||k==='q'||k==='e')){e.preventDefault();return}
   if(KM[k]){inp[KM[k]]=true;e.preventDefault()}
   else if(k===' '){if(!e.repeat)startCharge('key');e.preventDefault()}
   else if(k==='Enter'||k==='Shift'){e.preventDefault();if(!e.repeat)jump()}
@@ -163,9 +166,33 @@ addEventListener('orientationchange',()=>{inp.left=inp.right=inp.up=inp.down=fal
 
 $('#b2').onclick=()=>{initAudio();newGame('pvp')};
 $('#b1').onclick=()=>{initAudio();newGame('cpu')};
+function openIntro(){$('#intro').classList.remove('hide');setTimeout(()=>{const b=$('#introGo');if(b&&!$('#intro').classList.contains('hide'))b.focus()},30)}
+function closeIntro(){$('#intro').classList.add('hide');save('gb_intro','1')}
+$('#introGo').onclick=closeIntro;
+$('#introHelp').onclick=()=>{closeIntro();toggleHelp(true)};
+$('#introDaily').onclick=()=>{closeIntro();initAudio();newGame('daily')};
+$('#intro').addEventListener('click',e=>{if(e.target.id==='intro')closeIntro()});
 $('#bgrubattle').onclick=()=>{initAudio();openGrubattle()};
+$('#bdaily').onclick=()=>{initAudio();newGame('daily')};
+if(lsGet('gb_intro')!=='1')openIntro();
 const save=(k,v)=>lsSet(k,v);
 function syncTeams(){for(let t=0;t<4;t++){$('#tn'+t).classList.toggle('hide',t>=teamCount);$('#tc'+t).classList.toggle('hide',t>=teamCount);$('#tn'+t).textContent=TN[t];$('#tc'+t).style.background=TC[t]}}
+function applyColorblind(on,silent){
+  colorblind=!!on;
+  const pal=colorblind?PAL_CB:PAL;
+  for(let t=0;t<4;t++)TC[t]=pal[colIdx[t]];
+  save('gb_cb',colorblind?'1':'0');
+  if(typeof buildTeams==='function')buildTeams();
+  syncTeams();syncUI();
+  if(!silent)tip(colorblind?'🎨 Colour-blind team palette on':'🎨 Default team colours',2);
+}
+function updateDailyBtn(){
+  const b=$('#bdaily');if(!b)return;
+  const r=readDailyResult(),today=dailyKey();let sub='5 shots · fixed wind · same for everyone';
+  if(r&&r.date===today)sub=(r.won?'today solved in '+r.shots+'/5 shots':'today: target survived')+' · streak '+r.streak;
+  else if(r&&r.streak)sub='streak '+r.streak+' · 5 shots · one target';
+  b.innerHTML='🎯 Daily Shot<small>'+sub+'</small>';
+}
 for(let t=0;t<4;t++)$('#tn'+t).textContent=TN[t];
 function syncUI(){
   $('#tms').value=teamCount;$('#cnt').value=perTeam;$('#hp').value=maxHP;$('#hpv').value=maxHP+' HP';
@@ -177,8 +204,9 @@ function syncUI(){
   $('#gfx').value=ultra?'Potato':low?'Low':med?'Medium':'High';$('#smute').value=muted?'Off':'On';$('#msong').value=songOn?'On':'Off';$('#wsel').value=wsel?'On':'Off';$('#iface').value=uiTheme==='classic'?'Classic':uiTheme==='gruvbox'?'Gruvbox':uiTheme==='tokyo'?'Tokyo Night':uiTheme==='dark'?'Dark':uiTheme==='nord'?'Nord':uiTheme==='oled'?'OLED Dark':uiTheme==='everforest'?'Everforest':uiTheme==='greenit'?'Greenit':uiTheme==='bluney'?'Bluney':uiTheme==='yellen'?'Yellen':'Modern';
   $('#hap').value=hap?'On':'Off';$('#radar').value=radar?'On':'Off';$('#aut').value=autoRep?'On':'Off';$('#motion').value=['Off','Low','Full'][motion];$('#tlabels').value=teamLabels?'On':'Off';$('#fps').value=fpsOn?'On':'Off';{const a=$('#minimapOn');if(a)a.value=minimapOn?'On':'Off';const b2=$('#adaptOn');if(b2)b2.value=adaptOn?'On':'Off';const c2=$('#voiceOn');if(c2)c2.value=voiceOn?'On':'Off'}
   $('#grav').value=GRAVN[gravIdx];$('#sdx').value=SDN[sdIdx];$('#ret').value=RETN[retIdx];$('#fuel').value=FUELN[fuelIdx];$('#ready').value=readySec?readySec+'s':'Off';
+  const cbx=$('#cb');if(cbx)cbx.value=colorblind?'On':'Off';
 }
-syncTeams();syncUI();
+syncTeams();syncUI();if(colorblind)applyColorblind(true,true);updateDailyBtn();
 try{const _m=(location.hash||'').match(/#m=([A-Za-z0-9_-]+)/);if(_m)applySetupCode(_m[1])}catch(e){}
 const saveMute=()=>{$('#smute').value=muted?'Off':'On';save('gb_mute',muted?'1':'0');if(muted)stopSong()};
 saveMute();
@@ -208,6 +236,7 @@ function selCh(id,v){
   else if(id==='#minimapOn'){minimapOn=v==='On';save('gb_minimap',minimapOn?'1':'0')}
   else if(id==='#adaptOn'){adaptOn=v==='On';save('gb_adapt',adaptOn?'1':'0')}
   else if(id==='#voiceOn'){voiceOn=v==='On';save('gb_voice',voiceOn?'1':'0')}
+  else if(id==='#cb'){applyColorblind(v==='On')}
   else if(id==='#wsel'){wsel=v==='On';save('gb_wsel',wsel?'1':'0')}
   else if(id==='#hap'){hap=v==='On';save('gb_hap',hap?'1':'0')}
   else if(id==='#radar'){radar=v==='On';save('gb_radar',radar?'1':'0')}
@@ -218,7 +247,7 @@ function selCh(id,v){
   else if(id==='#ret'){retIdx=Math.max(0,RETN.indexOf(v));save('gb_ret',retIdx)}
   else if(id==='#fuel'){fuelIdx=Math.max(0,FUELN.indexOf(v));FUEL=FUELV[fuelIdx];save('gb_fuel',fuelIdx)}
 }
-['#tms','#cnt','#hp','#tt','#lvl','#sch','#wnd','#crt','#barl','#map','#isl','#ag','#grav','#sdx','#ret','#fuel','#ready','#sky','#ter','#wx','#gfx','#smute','#msong','#wsel','#iface','#hap','#radar','#aut','#motion','#tlabels','#fps','#minimapOn','#adaptOn','#voiceOn'].forEach(id=>$(id).addEventListener('change',e=>{selCh(id,e.target.value);syncUI()}));
+['#tms','#cnt','#hp','#tt','#lvl','#sch','#wnd','#crt','#barl','#map','#isl','#ag','#grav','#sdx','#ret','#fuel','#ready','#sky','#ter','#wx','#gfx','#smute','#msong','#wsel','#iface','#hap','#radar','#aut','#motion','#tlabels','#fps','#minimapOn','#adaptOn','#voiceOn','#cb'].forEach(id=>$(id).addEventListener('change',e=>{selCh(id,e.target.value);syncUI()}));
 ['#hp','#tt','#wnd'].forEach(id=>$(id).addEventListener('input',e=>{selCh(id,e.target.value);syncUI()}));
 for(let t=0;t<4;t++){const i=t;$('#tn'+i).style.background=TC[i];$('#tn'+i).onclick=function(){const v=prompt(TN[i]+' team name',TN[i]);if(v===null)return;const s=v.trim().slice(0,12);if(!s)return;TN[i]=s;this.textContent=s;if(nameEls[i])nameEls[i].textContent=s;save('gb_tn'+i,s)};$('#tc'+i).style.background=TC[i];$('#tc'+i).onclick=function(){colIdx[i]=(colIdx[i]+1)%PAL.length;TC[i]=PAL[colIdx[i]];this.style.background=TC[i];$('#tn'+i).style.background=TC[i];if(nameEls[i])nameEls[i].style.color=TC[i];if(barEls[i])barEls[i].style.background=TC[i];save('gb_tc'+i,colIdx[i])}}
 $('#blog').onclick=()=>openGameLog();$('#logbtn').onclick=()=>openGameLog();$('#gamelogClose').onclick=closeGameLog;$('#gamelogCopy').onclick=copyGameLog;$('#gamelogDownload').onclick=downloadGameLog;$('#gamelog').addEventListener('click',e=>{if(e.target.id==='gamelog')closeGameLog()});
@@ -249,5 +278,5 @@ $('#rst').onclick=()=>{if(state==='menu')return;if(confirm('Restart this match? 
 $('#shot').onclick=()=>{try{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='grub-blasters.png';document.body.appendChild(a);a.click();a.remove();tip('📷 Screenshot saved',2)}catch(e){tip('Screenshot failed',2)}};
 $('#replay').onclick=()=>{if(state==='replay'){stopReplay(false);return}if(!lastMovie||rec)return;if(state==='settle'||state==='aim'||state==='over')startReplay(lastMovie,state)};
 $('#fs').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen||(()=>{})).call(document);else(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)};
-$('#quit').onclick=()=>{rep=null;repC=null;repCtx=null;state='menu';paused=false;charging=false;chargeHuman=false;chargeSrc='';power=0;gameMode='pvp';readyT=0;lowGravTurn=false;inp.left=inp.right=inp.up=inp.down=false;inp.jet=false;cvPts.clear();pinch=null;panDrag=null;aimDrag=false;$('#fire').classList.remove('on');turnTime=0;turnTeam=0;curBouncer=null;curDet=null;rec=null;lastMovie=null;matchSnap=null;closeWepPan();$('#pause').textContent='⏸';$('#msg').textContent='Turn-based worm artillery. Blast the other team into the sea!';restoreBattleTeams();$('#menu').classList.remove('hide')};
+$('#quit').onclick=()=>{rep=null;repC=null;repCtx=null;state='menu';paused=false;charging=false;chargeHuman=false;chargeSrc='';power=0;gameMode='pvp';document.body.classList.remove('grubattle');document.body.classList.remove('daily');restoreDailySetup();readyT=0;lowGravTurn=false;inp.left=inp.right=inp.up=inp.down=false;inp.jet=false;cvPts.clear();pinch=null;panDrag=null;aimDrag=false;$('#fire').classList.remove('on');turnTime=0;turnTeam=0;curBouncer=null;curDet=null;rec=null;lastMovie=null;matchSnap=null;closeWepPan();$('#pause').textContent='⏸';$('#msg').textContent='Turn-based worm artillery. Blast the other team into the sea!';restoreBattleTeams();$('#menu').classList.remove('hide')};
 

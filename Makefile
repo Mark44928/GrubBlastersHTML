@@ -44,6 +44,7 @@ size:
 	@awk '/About [0-9]+ KB/{print "README:     " $$0}' README.md
 
 check: syntax
+	@node tests/test_daily.mjs
 	@node tests/test_share_code.mjs
 	@node tests/test_ip_terms.mjs
 	@node tests/test_gif.mjs

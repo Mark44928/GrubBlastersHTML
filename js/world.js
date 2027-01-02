@@ -187,6 +187,7 @@ let frameNow=performance.now();
 let target=null,tipMsg='',tipT=0,ammo=[{},{},{},{}],curBouncer=null,curDet=null,chainFx=[],dryTurns=0;
 let rec=null,lastMovie=null,rep=null,repC=null,repCtx=null,autoRep=false;
 let aiDiff=[2,2,2,2],battleDiff=[2,2,2,2],battleTeams=2,battleTeamSaved=null;
+let dailySaved=null,dailyWind=0,colorblind=false;
 const inp={left:false,right:false,up:false,down:false,jet:false};
 let turnSec=30,guide=false,maxHP=100,lastWpn=['bazooka','bazooka','bazooka','bazooka'],skyIdx=-1,terIdx=-1,wxIdx=-1,jumpT=0,teamCount=2,schIdx=0,windK=1,cratesOn=true,mapIdx=0,jetSndT=0,walkSndT=0,isl=0,wsel=true,barrelsOn=true,barrelOil=false,barrelDrum=false,radar=true,uiTheme='modern',customs=[],songOn=true;
 let motion=2; // 0 Off · 1 Low · 2 Full — screen-shake and particle intensity
@@ -232,7 +233,7 @@ const WEP_ALIAS={boggy:'munch',sheep:'bouncer',firepunch:'uppercut',holy:'halo',
 function sanitizeAmmo(a){const o={};for(const k in a){if(WEP_ALIAS[k]||!WEPID.has(k))continue;const v=a[k];if(typeof v==='number'&&v>=0)o[k]=snapVal(Math.min(10,v))}for(const k in a){const nk=WEP_ALIAS[k];if(!nk||nk in o)continue;const v=a[k];if(typeof v==='number'&&v>=0)o[nk]=snapVal(Math.min(10,v))}return o}
 // <<< SCHEME_MIGRATE_END
 try{const a=lsGet('gb_diff'),b=lsGet('gb_per'),c=lsGet('gb_tt'),g=lsGet('gb_guide'),m=lsGet('gb_mute'),h=lsGet('gb_hp'),sk=lsGet('gb_sky'),te=lsGet('gb_ter'),wx=lsGet('gb_wx'),lo=lsGet('gb_low'),tm=lsGet('gb_teams'),sc=lsGet('gb_sch'),wn=lsGet('gb_wnd'),cr=lsGet('gb_crate'),bv=lsGet('gb_barl'),mp=lsGet('gb_map'),il=lsGet('gb_isl'),wsv=lsGet('gb_wsel'),dv=lsGet('gb_dv'),grv=lsGet('gb_grav'),sdd=lsGet('gb_sdv'),rtv=lsGet('gb_ret'),flv=lsGet('gb_fuel'),au=lsGet('gb_auto'),rd=lsGet('gb_radar'),uv=lsGet('gb_ui'),rds=lsGet('gb_ready');const wndOld=lsGet('gb_wndv')===null;lsSet('gb_wndv','1');if(a!==null){const n=+a||0;diff=Math.max(0,Math.min(DIFF.length-1,dv===null&&n<=3?n+1:n))}if(dv===null&&a!==null)try{lsSet('gb_dv','1')}catch(e){}if(b!==null)perTeam=Math.max(2,Math.min(8,+b||3));if(c!==null){const tv=numV(c,1);turnSec=tv<10?(TT0[Math.max(0,Math.min(3,tv))]||30):Math.max(10,Math.min(60,tv))}if(g!==null)guide=g==='1';if(m!==null)muted=m==='1';if(lsGet('gb_hap')==='0')hap=false;if(h!==null){const hv=+h||0;maxHP=hv<50?[100,150,200][Math.max(0,Math.min(2,hv))]:Math.max(50,Math.min(500,hv))}for(let t=0;t<4;t++){const v=lsGet('gb_tn'+t);if(v!==null&&v.trim())TN[t]=v.trim().slice(0,12);const cv=lsGet('gb_tc'+t);if(cv!==null){colIdx[t]=Math.floor(Math.max(0,Math.min(PAL.length-1,isNaN(+cv)?t:+cv)));TC[t]=PAL[colIdx[t]]}}skyIdx=Math.max(-1,Math.min(6,numV(sk,-1)));terIdx=Math.max(-1,Math.min(6,numV(te,-1)));wxIdx=Math.max(-1,Math.min(4,numV(wx,-1)));if(lo!==null){ultra=lo==='3';low=ultra||lo==='1';med=lo==='2'};if(tm!==null)teamCount=Math.max(2,Math.min(4,+tm||2));{const csl=lsGet('gb_csch');if(csl!==null)try{const ca=JSON.parse(csl);if(Array.isArray(ca))customs=ca.filter(x=>x&&typeof x.n==='string'&&x.a&&typeof x.a==='object').slice(0,24).map(x=>({n:String(x.n).slice(0,14),a:sanitizeAmmo(x.a)}))}catch(e){}}if(sc!==null)schIdx=Math.max(0,Math.min(SCH.length+customs.length-1,+sc||0));if(wn!==null){let wv=Number.isFinite(+wn)?+wn:1;if(wndOld&&(wv===0||wv===1||wv===2)){wv=[.5,1,1.75][wv];lsSet('gb_wnd',wv)}windK=Math.max(0,Math.min(2.5,wv))}if(cr!==null)cratesOn=cr==='1';if(bv!==null){barrelOil=bv==='oil';barrelDrum=bv==='drum';barrelsOn=bv!=='Off'&&bv!=='0'}if(mp!==null)mapIdx=Math.max(0,Math.min(MAPS.length-1,+mp||0));if(il!==null)isl=Math.max(0,Math.min(6,+il||0));if(wsv!==null)wsel=wsv==='1';if(grv!==null){gravIdx=Math.max(0,Math.min(2,isNaN(+grv)?1:+grv));GV=G*GRAVK[gravIdx]}if(sdd!==null){sdIdx=Math.max(0,Math.min(2,isNaN(+sdd)?0:+sdd));sdTurn=SDT[sdIdx]}if(rtv!==null)retIdx=Math.max(0,Math.min(2,isNaN(+rtv)?1:+rtv));if(flv!==null){fuelIdx=Math.max(0,Math.min(2,isNaN(+flv)?1:+flv));FUEL=FUELV[fuelIdx]}if(au!==null)autoRep=au==='1';if(rd!==null)radar=rd==='1';if(rds!==null){readySec=Math.max(0,Math.min(5,+rds||0));if(readySec!==3&&readySec!==5)readySec=0}if(uv!==null)uiTheme=uv==='classic'?'classic':uv==='gruvbox'?'gruvbox':uv==='tokyo'?'tokyo':uv==='dark'?'dark':uv==='nord'?'nord':uv==='oled'?'oled':uv==='everforest'?'everforest':uv==='greenit'?'greenit':uv==='bluney'?'bluney':uv==='yellen'?'yellen':'modern';if(lsGet('gb_song')==='0')songOn=false;{const mo=lsGet('gb_motion');if(mo!==null)motion=Math.max(0,Math.min(2,isNaN(+mo)?2:+mo));}{const tl=lsGet('gb_tlabels');if(tl!==null)teamLabels=tl==='1'}{const fp=lsGet('gb_fps');if(fp!==null)fpsOn=fp==='1'}{const mm=lsGet('gb_minimap');if(mm!==null)minimapOn=mm==='1'}{const ad=lsGet('gb_adapt');if(ad!==null)adaptOn=ad==='1'}{const vc=lsGet('gb_voice');if(vc!==null)voiceOn=vc==='1'}}catch(e){}
-try{for(let t=0;t<4;t++){const b=lsGet('gb_bd'+t);battleDiff[t]=b!==null?Math.max(0,Math.min(DIFF.length-1,isNaN(+b)?diff:+b)):diff}const bt=lsGet('gb_battleTeams');if(bt!==null)battleTeams=Math.max(2,Math.min(4,isNaN(+bt)?2:+bt))}catch(e){battleDiff=[diff,diff,diff,diff];battleTeams=2}
+try{for(let t=0;t<4;t++){const b=lsGet('gb_bd'+t);battleDiff[t]=b!==null?Math.max(0,Math.min(DIFF.length-1,isNaN(+b)?diff:+b)):diff}const bt=lsGet('gb_battleTeams');if(bt!==null)battleTeams=Math.max(2,Math.min(4,isNaN(+bt)?2:+bt));if(lsGet('gb_cb')==='1')colorblind=true}catch(e){battleDiff=[diff,diff,diff,diff];battleTeams=2}
 document.body.classList.toggle('modern',uiTheme==='modern'||uiTheme==='dark'||uiTheme==='oled'||uiTheme==='everforest'||uiTheme==='yellen');document.body.classList.toggle('classic',uiTheme==='classic');document.body.classList.toggle('gruvbox',uiTheme==='gruvbox');document.body.classList.toggle('tokyo',uiTheme==='tokyo');document.body.classList.toggle('dark',uiTheme==='dark');document.body.classList.toggle('nord',uiTheme==='nord');document.body.classList.toggle('oled',uiTheme==='oled');document.body.classList.toggle('everforest',uiTheme==='everforest');document.body.classList.toggle('greenit',uiTheme==='greenit');document.body.classList.toggle('bluney',uiTheme==='bluney');document.body.classList.toggle('yellen',uiTheme==='yellen');resize();
 
 
@@ -365,6 +366,7 @@ function mmDmgMult(){return matchMod&&matchMod.id==='glass'?1.25:1}
 function baseGV(){return G*GRAVK[gravIdx]*(matchMod&&matchMod.id==='lowgrav'?.6:1)}
 function windCap(){return 10*windK*(matchMod&&matchMod.id==='storm'?1.6:1)}
 function rollWind(){
+  if(gameMode==='daily')return dailyWind;
   const lim=Math.round(windCap());if(!(lim>0))return 0;
   if(turnNo<=1)return Math.round((Math.random()*2-1)*lim);
   const storm=matchMod&&matchMod.id==='storm';
@@ -378,9 +380,39 @@ function restoreBattleTeams(){
   if(typeof syncTeams==='function')syncTeams();
   if(typeof syncUI==='function')syncUI();
 }
+function saveDailySetup(){
+  if(dailySaved)return;
+  dailySaved={teamCount,perTeam,maxHP,schIdx,windK,cratesOn,barrelsOn,barrelOil,barrelDrum,mapIdx,isl,gravIdx,sdIdx,readySec,turnSec,skyIdx,terIdx,wxIdx,guide,diff,retIdx};
+}
+function restoreDailySetup(){
+  if(!dailySaved)return;
+  const d=dailySaved;dailySaved=null;
+  teamCount=d.teamCount;perTeam=d.perTeam;maxHP=d.maxHP;schIdx=d.schIdx;windK=d.windK;cratesOn=d.cratesOn;barrelsOn=d.barrelsOn;barrelOil=d.barrelOil;barrelDrum=d.barrelDrum;mapIdx=d.mapIdx;isl=d.isl;gravIdx=d.gravIdx;sdIdx=d.sdIdx;readySec=d.readySec;turnSec=d.turnSec;skyIdx=d.skyIdx;terIdx=d.terIdx;wxIdx=d.wxIdx;guide=d.guide;diff=d.diff;retIdx=d.retIdx;
+  GV=baseGV();sdTurn=SDT[sdIdx];
+  if(typeof syncTeams==='function')syncTeams();
+  if(typeof syncUI==='function')syncUI();
+}
+function readDailyResult(){try{const o=JSON.parse(lsGet('gb_daily_result','null'));return o&&typeof o==='object'&&o.date?o:null}catch(e){return null}}
+function recordDailyResult(won,shots){
+  const today=dailyKey(),prev=readDailyResult();
+  if(prev&&prev.date===today)return prev;
+  const res=dailyNextResult(prev,today,dailyYesterdayKey(),won,shots,DAILY_SHOTS);
+  lsSet('gb_daily_result',JSON.stringify(res));
+  return res;
+}
 function newGame(mode){
+  if(mode!=='daily')restoreDailySetup();
   if(mode!=='battle')restoreBattleTeams();
   gameMode=mode;
+  if(typeof document!=='undefined'&&document.body){document.body.classList.toggle('grubattle',mode==='battle');document.body.classList.toggle('daily',mode==='daily');}
+  let dailyOrigRandom=null;
+  if(mode==='daily'){
+    saveDailySetup();
+    const seed=dailyHash('grub-daily-'+dailyKey());
+    dailyWind=dailyWindFor(seed);
+    dailyOrigRandom=Math.random;Math.random=mulberry32(seed);
+    teamCount=2;perTeam=1;maxHP=100;schIdx=3;windK=1;cratesOn=false;barrelsOn=false;barrelOil=false;barrelDrum=false;mapIdx=0;isl=0;gravIdx=1;sdIdx=2;sdTurn=SDT[2];readySec=0;turnSec=60;guide=false;diff=2;retIdx=0;skyIdx=-1;terIdx=-1;wxIdx=-1;
+  }
   W=MAPS[mapIdx].w;resize();
   aiOn=[false,false,false,false];
   if(mode==='battle'){
@@ -395,9 +427,10 @@ function newGame(mode){
   pickTheme();weather=wxIdx<0?(Math.random()<.3?1:Math.random()<.44?2:0):wxIdx;genTerrain();mkBg();initScenery();
   worms=[];proj=[];parts=[];texts=[];tracers=[];crates=[];graves=[];rings=[];pend=[];shots=0;shotsFired=0;matchStarted=performance.now();logReset();mvpDmg0=kdmg.slice();mvpKill0=kills.slice();target=null;turnNo=0;curBouncer=null;curDet=null;bolts=[];chainFx=[];fires=[];gas=[];muzzles=[];munchHelos.length=0;flashFx=0;rec=null;rep=null;repC=null;repCtx=null;lastMovie=null;lastWpn=['bazooka','bazooka','bazooka','bazooka'];jumpT=0;comboN=0;comboT=0;dryTurns=0;slowT=0;shake=0;tipMsg='';tipT=0;fireT=0;killFeed=[];camManual=false;charging=false;chargeHuman=false;chargeSrc='';power=0;inp.left=inp.right=inp.up=inp.down=inp.jet=false;$('#fire').classList.remove('on');
   WATER=WATER0;waterTarget=WATER0;paused=false;$('#pause').textContent='⏸';
-  matchMod=rollMatchMod();GV=baseGV();lowGravTurn=false;readyT=0;matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
+  matchMod=mode==='daily'?null:rollMatchMod();GV=baseGV();lowGravTurn=false;readyT=0;matchStats=[0,1,2,3].map(()=>({dmg:0,kills:0,shots:0,crates:0,healed:0}));buildMatchModBanner();ammo=[0,1,2,3].map(()=>(schAll()[schIdx]||SCH[0]).ammo());
   const n=perTeam*teamCount,slots=[];
-  if(isl>0&&islands.length){
+  if(mode==='daily'){slots.push(Math.round(W*.2),Math.round(W*.8));}
+  else if(isl>0&&islands.length){
     const m=islands.length,per=[];for(let k=0;k<m;k++)per.push(0);
     for(let i=0;i<n;i++)per[Math.min(m-1,i*m/n|0)]++;
     for(let k=0;k<m;k++){const it=islands[k],span=Math.max(12,it.hw-40);
@@ -405,17 +438,20 @@ function newGame(mode){
     }
   }else for(let i=0;i<n;i++)slots.push(250+(W-500)*(i+.5)/n+(Math.random()-.5)*30);
   const tm=[];for(let i=0;i<n;i++)tm.push(i%teamCount);
-  for(let i=tm.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[tm[i],tm[j]]=[tm[j],tm[i]]}
+  if(mode==='daily'){tm[0]=0;tm[1]=1;}
+  else for(let i=tm.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[tm[i],tm[j]]=[tm[j],tm[i]]}
   const names=NAMES.slice().sort(()=>Math.random()-.5);
   teamHat=[0,1,2,3].map(()=>HATS[(Math.random()*HATS.length)|0]);
   slots.forEach((x,i)=>{
     let best=H;for(let dx=-7;dx<=7;dx+=7){let yy=0;while(yy<H&&!solid(x+dx,yy))yy++;best=Math.min(best,yy)}if(best>=H)best=WATER0-20;
     worms.push({team:tm[i],name:names[i],x,y:best-9,vx:0,vy:0,hp:maxHP,dh:maxHP,dir:x<W/2?1:-1,aim:.5,alive:true,air:true,wob:0,flash:0,flip:0,lowFlip:0,fuel:FUEL,sau:0,jet:false,aiJet:0,aiJetDir:0,invuln:false,para:false,chute:false,shield:false,gasCd:0,poison:0,frozen:0,squash:0,slide:0,slideDir:0});
   });
-  cursor=[-1,-1,-1,-1];turnTeam=Math.random()*teamCount|0;wpn='bazooka';
+  cursor=[-1,-1,-1,-1];turnTeam=mode==='daily'?0:(Math.random()*teamCount|0);wpn='bazooka';
   buildTeams();buildWeps();buildBarrels();captureSnap();logMatchStart(mode);
-  $('#msg').textContent=mode==='battle'?'Grubattle: '+TN.slice(0,teamCount).join(' vs ')+' — watch the bots battle!':'Turn-based worm artillery. Blast the other team into the sea!';
+  $('#msg').textContent=mode==='battle'?'Grubattle: '+TN.slice(0,teamCount).join(' vs ')+' — watch the bots battle!':mode==='daily'?'🎯 Daily Shot '+dailyKey()+' — 5 shots to hit the target!':'Turn-based worm artillery. Blast the other team into the sea!';
+  const sp=document.getElementById('spectator');if(sp)sp.textContent=mode==='battle'?'🤖 Grubattle · '+TN.slice(0,teamCount).join(' vs ')+' — bots battling':'🤖 Grubattle · bots battling';
   $('#menu').classList.add('hide');
+  if(dailyOrigRandom)Math.random=dailyOrigRandom;
   startTurn();
   cam.z=defaultZoom();cam.x=cur?cur.x:W/2;cam.y=cur?cur.y:H/2;camClamp();
 }

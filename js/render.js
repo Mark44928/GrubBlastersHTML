@@ -1106,6 +1106,8 @@ const hudPrev={wfL:'',wfW:'',wt:null,sd:null,hot:null,xd:null,iv:null,sh:null,tN
 function hud(){
   if(state==='menu'){return}
   const rb=$('#replay');if(rb){const rh=!(lastMovie&&!rec);if(hudPrev.replay!==rh){hudPrev.replay=rh;rb.classList.toggle('hide',rh)}}
+  const db=$('#dailyBadge');
+  if(db){const don=gameMode==='daily'&&(state==='aim'||state==='settle');db.classList.toggle('hide',!don);if(don){const left=Math.max(0,DAILY_SHOTS-shotsFired);const txt='🎯 DAILY SHOT · '+left+' shot'+(left===1?'':'s')+' left';if(db.textContent!==txt)db.textContent=txt}}
   if(state==='replay'){el.time.textContent='🎬';el.sd.textContent='';hudPrev.sd='';el.sd.classList.remove('hot');hudPrev.hot=null;return}
   {const tt=state==='aim'?(readyT>0?String(Math.ceil(readyT)):String(Math.ceil(turnTime))):'–';if(el.time.textContent!==tt)el.time.textContent=tt}const tl=state==='aim'&&readyT<=0&&turnTime<=5;if(hudPrev.tlow!==tl){hudPrev.tlow=tl;el.time.classList.toggle('low',tl)}
   const mw=Math.min(50,Math.abs(wind)/Math.max(1,windCap())*50);const wfL=wind>=0?'50%':(50-mw)+'%',wfW=mw+'%';

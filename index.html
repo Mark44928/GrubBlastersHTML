@@ -47,6 +47,8 @@
       <div id="fireCol"><button class="btn" id="jet" data-k="jet">🚀</button><button class="btn" id="fire">HOLD<br>FIRE</button></div>
     </div>
   </div>
+  <div id="spectator" aria-hidden="true">🤖 Grubattle · bots battling</div>
+  <div id="dailyBadge" class="hide"></div>
 </div>
 <div id="menu"><div class="card menu-card">
   <div class="menu-bg" aria-hidden="true"></div>
@@ -56,6 +58,7 @@
     <button class="big" id="b2">⚔️ Local Multiplayer<small>Pass &amp; play · 2–4 teams</small></button>
     <button class="big alt" id="b1">🤖 vs Computer<small>Battle the CPU crew</small></button>
     <button class="big wide" id="bgrubattle">🐛 Grubattle<small>2–4 bots battle · pick every level</small></button>
+    <button class="big wide" id="bdaily">🎯 Daily Shot<small>5 shots · one target · same for everyone</small></button>
   </div>
   <div class="menu-grid">
     <button class="big alt" id="bcustom">🎨 Customize</button>
@@ -68,6 +71,21 @@
     <button class="big alt wide" id="bshare">📣 Share this game</button>
   </div>
   <p class="hint">Tap or drag to aim · hold FIRE to charge · double-tap jump to backflip!</p>
+</div></div>
+<div id="intro" class="hide" role="dialog" aria-modal="true" aria-label="Welcome to Grub Blasters"><div class="card intro-card">
+  <h1>🐛 Welcome to Grub Blasters</h1>
+  <p class="hint">Quick start — three things to know before your first shot.</p>
+  <div class="intro-grid">
+    <div class="intro-step"><b>1 · Aim</b><span>Drag on the map or tap a spot; hold <span class="kbd">FIRE</span> to charge, release to shoot.</span></div>
+    <div class="intro-step"><b>2 · Move</b><span>Use arrows to walk and aim, double-tap jump to backflip, hold jetpack to fly.</span></div>
+    <div class="intro-step"><b>3 · Wind</b><span>The wind changes every turn — read the bar and correct your next shot.</span></div>
+  </div>
+  <p class="hint">🎯 <b>Daily Shot</b>: one seeded map, fixed wind, 5 shots — same challenge for everyone.</p>
+  <div class="intro-actions">
+    <button class="big" id="introGo">⚔️ Let's play</button>
+    <button class="big alt" id="introDaily">🎯 Try Daily Shot</button>
+    <button class="big alt" id="introHelp">❓ Full controls</button>
+  </div>
 </div></div>
 <div id="help" class="hide" role="dialog" aria-modal="true" aria-label="Help"><div class="card">
   <h1>❓ Help &amp; Controls</h1>
@@ -82,6 +100,7 @@
     <li>After firing you get a short retreat window; press <span class="kbd">FIRE</span> to skip it. Use <span class="kbd">🎬</span> (or <span class="kbd">R</span>) to replay the last shot — <span class="kbd">FIRE</span> cycles play / 3× / pause, <span class="kbd">S</span> slow-mo, <span class="kbd">Esc</span>/<span class="kbd">Enter</span> closes; Auto Replay is in ⚙️ Settings.</li>
     <li>HUD buttons: <span class="kbd">📷</span> screenshot · <span class="kbd">📜</span> GrubGameLog · <span class="kbd">🎬</span> replay · <span class="kbd">🔄</span> restart this map · <span class="kbd">⏸</span> pause · <span class="kbd">⚙️</span> Settings · <span class="kbd">✕</span> quit to the menu.</li>
     <li><b>📜 GrubGameLog</b> opens from the HUD or main menu: an extremely detailed play-by-play of setup, rosters, turns, AI choices, shots, explosions, damage/HP changes, statuses, crates, hazards, deaths and the final summary. Copy it or download it as a `.txt`; the log pauses the match while open and keeps the last match after quitting.</li>
+    <li><b>🎯 Daily Shot</b> is a seeded daily challenge: same map, fixed wind and 5 Bazooka shots to destroy the target. Your first result of the day counts toward a streak. Colorblind teams can be toggled in ⚙️ Settings; the menu's 🎨 Customize hides options irrelevant to Grubattle.</li>
   </ul>
   <h2>Weapons</h2>
   <ul>
@@ -134,7 +153,7 @@
   </ul>
   <h2>About</h2>
   <ul>
-    <li><b>Grub Blasters</b> v4.3.1 Grubattle Quirks — a fully-destructible turn-based artillery sandbox: <code>index.html</code> shell + <code>style.css</code> + <code>js/</code> scripts, no build step.</li>
+    <li><b>Grub Blasters</b> v5.0.0 Overhaul — a fully-destructible turn-based artillery sandbox: <code>index.html</code> shell + <code>style.css</code> + <code>js/</code> scripts, no build step.</li>
     <li>94 weapons (including 🚁 <b>Major Munch</b>, 🌠 <b>Halo Strike</b> and the classic utilities and strikes), procedural SFX, floating islands, sudden death, CPU teams, replays, Grubsong ’26 with the full lore of the Grub crew.</li>
     <li><b>Official mascot:</b> Major Munch — three inches of grub, one enormous tooth, zero fear. Major Munch is the ace of the Ridge and the face of Grub Blasters.</li>
     <li>Fork it, mod it, share it — serve the folder (<code>make serve</code>); a lone copied <code>index.html</code> has no scripts.</li>
@@ -171,13 +190,14 @@
 </div></div>
 <div id="custom" class="hide" role="dialog" aria-modal="true" aria-label="Customize"><div class="card">
   <h1>🎨 Customize</h1>
+  <p class="hint hide" id="custom-battle-note">Grubattle uses the bot teams and per-bot levels from the Grubattle card. Teams, Computer level and Retreat time are hidden here because the bots don't use them; team names, colours and the other options still apply.</p>
   <div class="cgrid">
     <section class="csec"><h2>Match</h2>
-      <label class="crow"><span>Teams</span><select id="tms"><option>2</option><option>3</option><option>4</option></select></label>
+      <label class="crow" id="tms-row"><span>Teams</span><select id="tms"><option>2</option><option>3</option><option>4</option></select></label>
       <label class="crow"><span>Grubs per team</span><select id="cnt"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
       <label class="crow"><span>HP</span><input type="range" id="hp" min="50" max="500" step="10" value="100"><output id="hpv">100</output></label>
       <label class="crow"><span>Turn time</span><input type="range" id="tt" min="10" max="60" step="5" value="30"><output id="ttv">30s</output></label>
-      <label class="crow"><span>Computer level</span><select id="lvl"><option>Baby</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Brutal</option></select></label>
+      <label class="crow" id="lvl-row"><span>Computer level</span><select id="lvl"><option>Baby</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Brutal</option></select></label>
       <div class="crow"><span>Weapon Scheme</span><span class="nbtns"><select id="sch"><option>Normal</option><option>Greedy</option><option>Pro Mode</option><option>Bazooka Only</option></select><button id="bschedit" class="mini" title="Create / edit weapon schemes">🔨</button></span></div>
     </section>
     <section class="csec"><h2>Battlefield</h2>
@@ -190,7 +210,7 @@
     <section class="csec"><h2>Rules</h2>
       <label class="crow"><span>Gravity</span><select id="grav"><option>Low</option><option>Normal</option><option>High</option></select></label>
       <label class="crow"><span>Sudden death</span><select id="sdx"><option>Standard</option><option>Late</option><option>Off</option></select></label>
-      <label class="crow"><span>Retreat time</span><select id="ret"><option>Off</option><option>3s</option><option>6s</option></select></label>
+      <label class="crow" id="ret-row"><span>Retreat time</span><select id="ret"><option>Off</option><option>3s</option><option>6s</option></select></label>
       <label class="crow"><span>Jetpack fuel</span><select id="fuel"><option>Low</option><option>Normal</option><option>High</option></select></label>
       <label class="crow"><span>Ready phase</span><select id="ready"><option>Off</option><option>3s</option><option>5s</option></select></label>
     </section>
@@ -226,6 +246,7 @@
     </section>
     <section class="csec"><h2>Game</h2>
        <label class="crow"><span>Interface</span><select id="iface"><option>Modern</option><option>Classic</option><option>Gruvbox</option><option>Tokyo Night</option><option>Dark</option><option>Nord</option><option>OLED Dark</option><option>Everforest</option><option>Greenit</option><option>Bluney</option><option>Yellen</option></select></label>
+      <label class="crow"><span>Colorblind teams</span><select id="cb"><option>Off</option><option>On</option></select></label>
       <label class="crow"><span>Worm Select</span><select id="wsel"><option>On</option><option>Off</option></select></label>
       <label class="crow"><span>Crate radar</span><select id="radar"><option>On</option><option>Off</option></select></label>
       <label class="crow"><span>Graphics</span><select id="gfx"><option>High</option><option>Medium</option><option>Low</option><option>Potato</option></select></label>

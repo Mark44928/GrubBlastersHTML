@@ -1,5 +1,15 @@
 /* Grub Blasters v3.0.0 — core state/constants/weapons tables, extracted verbatim from the original single <script>. Classic scripts share one global lexical scope and run in document order. */
 'use strict';
+// >>> DAILY_BEGIN
+const DAILY_SHOTS=5;
+function dailyKey(d){const x=d||new Date();return x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0')+'-'+String(x.getUTCDate()).padStart(2,'0')}
+function dailyYesterdayKey(d){const x=d||new Date();return dailyKey(new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate()-1)))}
+function dailyHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function dailyWindFor(seed){const vals=[-4,-3,-2,-1,1,2,3,4];const r=mulberry32((seed^0x9e3779b9)>>>0);return vals[Math.floor(r()*vals.length)]}
+function dailyNextResult(prev,today,yesterday,won,shots,maxShots){if(prev&&prev.date===today)return prev;const lim=maxShots||5;let streak=0;if(won)streak=prev&&prev.date===yesterday&&prev.won?Math.max(0,prev.streak||0)+1:1;return {date:today,won:!!won,shots:won?Math.max(1,Math.min(lim,shots|0)):lim,streak}}
+function dailyShareText(res,maxShots){const lim=maxShots||5;if(!res)return 'Grub Blasters Daily Shot';if(res.won)return '🎯 Grub Blasters Daily Shot '+res.date+' — solved in '+res.shots+'/'+lim+' shots · streak '+res.streak;return '💨 Grub Blasters Daily Shot '+res.date+' — target survived '+lim+' shots · streak '+res.streak}
+// <<< DAILY_END
 const REDUCE_MOTION=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)').matches:false;
 let W=1400,H=800;const WATER0=725,G=620;const TT0=[20,30,45,60];
 let GV=G,sdTurn=16,gravIdx=1,sdIdx=0,retIdx=1,fuelIdx=1;
@@ -9,7 +19,7 @@ let FUEL=150;const JET_T=1000,JET_DRAIN=55,SAU_F=240,SAU_T=1500,SAU_DRAIN=38,ZMA
 const MAX_FALL_VY=700; // terminal downward velocity cap for debris/particles (was bare 700)
 const FONT='system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif';
 let WATER=WATER0,waterTarget=WATER0;
-const PAL=['#ff5252','#3fa9ff','#7dff7d','#ffd54a','#d98bff','#3fe8c9','#ff9b3d','#f0f0f0'];let TC=PAL.slice(0,4),colIdx=[0,1,2,3];let TN=['RED','BLUE','GREEN','GOLD'];
+const PAL=['#ff5252','#3fa9ff','#7dff7d','#ffd54a','#d98bff','#3fe8c9','#ff9b3d','#f0f0f0'];const PAL_CB=['#0072b2','#e69f00','#009e73','#cc79a7','#56b4e9','#d55e00','#f0e442','#ffffff'];let TC=PAL.slice(0,4),colIdx=[0,1,2,3];let TN=['RED','BLUE','GREEN','GOLD'];
 const SKYN=['Auto','Day','Sunset','Night','Dawn','Real Time','Storm','Candy'],GROUNDN=['Auto','Grass','Desert','Snow','Rock','Lava','Candy','Moon'],WXN=['Auto','Clear','Rain','Snow','Storm'],ISLN=['Off','1','2','3','4','5','6'];
 const NAMES=['Wiggles','Squirm','Slimer','Noodle','Inch','Gus','Wormy','Slick','Dirt','Pip','Bob','Mudge','Zig','Zag','Nibbles','Grub','Chomp','Digger','Slink','Roly','Mo','Curly','Fuzz','Spud','Tater','Critter','Squiggle','Doodle','Bugsy','Mort','Wrigley','Loopy'];
 const TAUNTS=['Take that!','Boom!','Nice one!','Ouch!','Whoops!','Eat dirt!','Lucky shot!','Ha!','Gotcha!','Watch out!','Incoming!'];

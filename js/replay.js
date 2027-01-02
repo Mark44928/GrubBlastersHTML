@@ -196,7 +196,8 @@ function startTurn(){
   state='aim';ai={phase:'wait',t:0,walkLeft:3};
   inp.left=inp.right=inp.up=inp.down=false;
   if(readyT>0)tip('⏳ Get ready — '+readyT+'s',readyT);
-  const bn=gameMode==='battle'?TN[turnTeam]+' · '+cur.name+' · '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:TN[turnTeam]+' · '+cur.name;
+  const dailyLeft=Math.max(0,DAILY_SHOTS-shotsFired);
+  const bn=gameMode==='battle'?TN[turnTeam]+' · '+cur.name+' · '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:gameMode==='daily'?'🎯 DAILY SHOT · '+dailyLeft+' shot'+(dailyLeft===1?'':'s')+' left':TN[turnTeam]+' · '+cur.name;
   banner(bn,TC[turnTeam]);updateWeps();closeWepPan();
   const st=[];if(cur.poison)st.push('poison x'+cur.poison);if(cur.shield)st.push('shield');if(cur.invuln)st.push('invulnerable');if((cur.frozen||0)>0)st.push('frozen');if(dmgBoost)st.push('damage boost');
   logEvent('turn','TURN '+turnNo+' — '+TN[turnTeam]+' '+cur.name+' ['+(aiOn[turnTeam]?'AI '+DIFF[Math.max(0,Math.min(DIFF.length-1,aiDiff[turnTeam]??diff))].n:'Human')+'] HP '+Math.round(cur.hp)+'/'+maxHP+' pos=('+Math.round(cur.x)+','+Math.round(cur.y)+') weapon='+wpn+' wind='+wind+' water='+Math.round(WATER)+(readySec?' ready='+readySec+'s':'')+(turnNo>=sdTurn?' SUDDEN_DEATH':'')+(st.length?' status='+st.join(','):''));
@@ -204,8 +205,14 @@ function startTurn(){
 }
 function endTurn(){
   const hadRec=!!rec;finishRec();closeWepPan();
-  if(hadRec&&autoRep&&lastMovie&&!lastMovie.autoPlayed&&lastMovie.frames.length>2){lastMovie.autoPlayed=true;if(startReplay(lastMovie,'end'))return}
-  
+  if(hadRec&&autoRep&&gameMode!=='daily'&&lastMovie&&!lastMovie.autoPlayed&&lastMovie.frames.length>2){lastMovie.autoPlayed=true;if(startReplay(lastMovie,'end'))return}
+  if(gameMode==='daily'){
+    const playerAlive=worms.some(w=>w.team===0&&w.alive);
+    const targetAlive=worms.some(w=>w.team===1&&w.alive);
+    if(!targetAlive){gameOver(0);return}
+    if(!playerAlive||shotsFired>=DAILY_SHOTS){gameOver(1);return}
+    turnTeam=0;startTurn();return;
+  }
   const alive=[];for(let t=0;t<teamCount;t++)if(worms.some(w=>w.alive&&w.team===t))alive.push(t);
   if(alive.length<=1){gameOver(alive.length===1?alive[0]:-1);return}
   let n=0;do{turnTeam=(turnTeam+1)%teamCount;n++}while(n<=teamCount&&!worms.some(w=>w.alive&&w.team===turnTeam));
@@ -213,6 +220,22 @@ function endTurn(){
 }
 function gameOver(t){
   state='over';closeWepPan();
+  if(gameMode==='daily'){
+    const prev=readDailyResult(),won=t===0;
+    const shotsUsed=Math.max(1,Math.min(DAILY_SHOTS,shotsFired||DAILY_SHOTS));
+    const res=recordDailyResult(won,shotsUsed);
+    const practice=!!(prev&&prev.date===dailyKey());
+    const line=won?'Daily Shot solved in '+shotsUsed+'/'+DAILY_SHOTS+' shot'+(shotsUsed===1?'':'s')+'!':'Target survived — all '+DAILY_SHOTS+' shots used.';
+    const official='<br><span style="font-size:13px;opacity:.75;font-weight:600">'+(practice?"Today's official score: "+(res.won?'solved in '+res.shots+'/'+DAILY_SHOTS:'target survived'):'Official result recorded')+' · streak '+res.streak+' day'+(res.streak===1?'':'s')+'</span>';
+    logEvent('system','DAILY SHOT '+(won?'SOLVED':'FAILED')+' — date='+res.date+' · shots='+shotsUsed+'/'+DAILY_SHOTS+' · streak='+res.streak);
+    $('#msg').innerHTML=(won?'🎯 ':'💨 ')+'<b>'+line+'</b>'+official+'<br><button class="big alt" id="shareWin" style="margin-top:8px;font-size:15px;padding:8px 16px">📣 Share Daily result</button><button class="big alt" id="rematchBtn" style="margin-top:8px;font-size:15px;padding:8px 16px">🔁 Practice again</button>';
+    $('#shareWin').onclick=()=>shareGame(dailyShareText(res,DAILY_SHOTS));
+    $('#rematchBtn').onclick=()=>{initAudio();newGame('daily')};
+    if(typeof updateDailyBtn==='function')updateDailyBtn();
+    setTimeout(()=>{if(state==='over')$('#menu').classList.remove('hide')},1600);
+    banner(won?'DAILY SOLVED!':'TARGET SURVIVED',won?'#ffd54a':'#ff8a8a');
+    return;
+  }
   if(t>=0){wins[t]++;SFX.win();for(let i=0;i<(low?30:med?50:80);i++)parts.push({x:Math.random()*W,y:-20-Math.random()*300,vx:(Math.random()-.5)*60,vy:60+Math.random()*120,life:2.5+Math.random()*1.5,max:4,c:['#ff5252','#3fa9ff','#ffe14a','#7dff7d','#ff9de2'][i%5],s:2+Math.random()*2,g:40,d:.1})}
   const T=teamCount,sum='<br><span style="font-size:13px;opacity:.75;font-weight:600">Score '+wins.slice(0,T).join('–')+' · Kills '+kills.slice(0,T).join('/')+' · Damage '+kdmg.slice(0,T).map(Math.round).join(' / ')+'</span>';
   const secs=Math.max(0,Math.round((performance.now()-matchStarted)/1000)),clock=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');

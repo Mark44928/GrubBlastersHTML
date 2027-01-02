@@ -51,8 +51,19 @@ destructible terrain while the wind changes every turn. The last team left wins.
   pick a difficulty for every bot (Baby through Brutal), and start — the battle uses your
   current Customize options (grubs per team, HP, scheme, gravity, wind, map, islands,
   barrels, crates, look), and the Grubattle card has a **🎨 Customize options** button that
-  opens them without losing your bot picks. Each bot keeps its own difficulty for the whole
-  match and Rematch.
+  opens them without losing your bot picks. In Grubattle, the human control bar (move/jump/
+  fire/weapon shelf) disappears and a spectator badge shows the bots' matchup; Customize also
+  hides **Teams**, **Computer level** and **Retreat time**, since those are taken from the bot
+  picks and are never used by bots, while team names/colours and all other options still work.
+  Each bot keeps its own difficulty for the whole match and Rematch.
+- **Daily Shot**: one seeded puzzle every UTC day — fixed map, positions, weather and wind from
+  the date, Bazooka Only, no aim guide, 5 shots to destroy a 100 HP target (direct hits or a
+  dunk into the sea). Same for everyone, works offline; the first result of the day is kept and
+  builds a streak. A daily badge shows shots left, results can be shared, and your normal
+  Customize setup is restored afterwards.
+- **Welcome onboarding & accessibility**: a short first-run welcome card (Aim / Move / Wind)
+  with a direct Daily Shot shortcut, a **Colorblind teams** option in Settings (Okabe–Ito safe
+  palette), and 48 px minimum touch targets on coarse pointers.
 - Two to eight grubs per team and a starting-health slider from 50 to 500. Health crates and
   the vampire can heal a grub past its starting HP, as in classic artillery.
 - Weapon schemes: Normal, Greedy (every weapon unlimited), Pro Mode (scarce specials, no
@@ -215,6 +226,8 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - **v3.5.1 — Expired Meatball Diplomacy**: added Raw Expired Meatballs (86 weapons total), a thrown grub-snack that harmlessly splats on terrain but poisons any grub it directly hits — including your own teammate.
 - **v3.5.2 — Meatball Volley**: upgraded Raw Expired Meatballs to a charged 3-ball fan with spin, crumbs, splat visuals and sound; each direct hit adds +1 poison (cap 2), invulnerable grubs are skipped, and ground/barrel splats remain harmless.
 - **v3.5.3 — Grubattle**: a new menu mode where 2–4 computer bots battle while you watch. Pick the number of bot teams and each bot's difficulty (Baby, Easy, Normal, Hard or Brutal) in the Grubattle card; the match uses your Customize options (the card has a 🎨 Customize options button), shows each bot's level in the turn banner, remembers the picks, and keeps every level across Rematch. The AI now supports a separate difficulty per team.
+- **v5.0.0 — Overhaul**: adds **🎯 Daily Shot** — a date-seeded daily challenge with the same map, spawns, weather, fixed wind and shot limit for every player, a 5-shot target objective scored by shots used, persisted first-run result and win streak, a live `#dailyBadge`, shareable result and practice replay, with the player's normal Customize setup saved and restored. Adds a first-run **welcome onboarding** card (Aim / Move / Wind, with Daily Shot and Full controls links), a **Colorblind teams** setting using the Okabe–Ito palette, a new Daily Shot menu card, and 48 px touch targets on coarse pointers.
+- **v4.3.2 — Grubattle Polish**: Customize opened from Grubattle now hides the three options bots ignore — **Teams** (comes from the bot count), **Computer level** (per-bot levels live on the Grubattle card) and **Retreat time** (AI never retreats) — and explains why in a note; the team-name/colour rows show exactly the active bot teams. Grubattle is now true spectator mode: the human control bar (arrows, jump, jet, FIRE, weapon shelf) is hidden and player hotkeys are ignored, replaced by a bottom **🤖 Grubattle · RED vs BLUE — bots battling** badge, while pause/restart/replay/settings/quit remain.
 - **v4.3.1 — Grubattle Quirks**: opening the Grubattle card no longer resets the team count of the match shown behind the menu, and Customize now saves the normal team count before temporarily raising it to the bot count, so cancelling/reopening the card keeps the right count. Loading a setup code from Grubattle → Customize keeps its team count instead of being overwritten on return. The modal focuses Start Grubattle and blocks keyboard activation of menu buttons behind it. AI Swap Grubs now checks the actual next living teammate is healthier before switching, and bots with no bazooka/bunker ammo fall back to another available ballistic weapon instead of passing turns until a draw.
 - **v4.3.0 — Accurate Aim**: the aim guide now runs a real per-weapon projectile preview instead of a generic parabola. It mirrors gravity, wind, fuse timers, bounces/ricochet (`normalAt`/`boxNorm`), sticky stops, comet tap-out, water skips, burrow tunnels and return-to-surface, meatball's three-ball fan, straight rope/laser reach, the drill's tunnelling path, and the seeker/homing/drone guidance loops exactly (including their timers and hit radii). Every dot path ends on the actual impact/explosion point; the AI and guide still share the same wind model. (`GUIDE_V.rrampage` was removed because the buggy has no aim trajectory.)
 - **v4.2.0 — Wind Rework**: one shared wind model (`WIND_ACC`, `WIND_FACTOR`, `windFactor`/`windPush`) now drives live projectiles, the aim guide and the AI shot solver. Wind affects every unguided flying projectile (grenades, mortars, lammies, meatballs, confetti and the rest), not just the two rockets; guided rounds ignore it. The guide uses the exact charge power and the Molotov guide speed matches its live shot. Wind no longer jumps from edge to edge every turn: it drifts with the current wind and leans toward the map centre, and the HUD meter scales to the configured wind range. Clouds drift with the wind too, and the AI's Lammie solver now uses the same wind-blown physics as the sheep itself.
@@ -478,7 +491,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 467 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 480 KB in total.
 
 ## History
 
