@@ -24,7 +24,7 @@ for (const fn of ["function rollMatchMod","function drawMinimap","function pollG
   ok("has " + fn, src.includes(fn));
 for (const id of ["minimap","mstats","brecords","records","recClose","recReset","minimapOn","adaptOn","voiceOn","mmbanner"])
   ok("dom #" + id, src.includes('id="' + id + '"'));
-ok("v5.0.0 label", src.includes("v5.0.0") && src.includes("Overhaul"));
+ok("v5.0.1 label", src.includes("v5.0.1") && src.includes("Menu Scroll"));
 ok("Mega map", src.includes("{n:'Mega',w:3600}"));
 ok("no zoom lock", !src.includes("user-scalable=no"));
 ok("visibility pause", src.includes("visibilitychange"));

@@ -31,8 +31,8 @@ select{color-scheme:dark}
 .team{background:rgba(10,20,45,.6);border-radius:12px;padding:5px 9px;font-weight:800;font-size:13px;letter-spacing:.5px;min-width:0}
 .team span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .team.act{outline:2px solid rgba(255,255,255,.55)}
-#menu .card{position:relative;overflow:hidden;padding:18px 30px 26px;border-radius:26px;border:2px solid rgba(255,255,255,.16);background:linear-gradient(165deg,#243862 0%,#182141 52%,#11162f 100%);box-shadow:0 26px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);width:min(560px,94vw)}
-.menu-card{max-height:94vh;overflow-y:auto;scrollbar-width:thin}
+#menu .card{position:relative;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,203,61,.45) transparent;padding:18px 30px 26px;border-radius:26px;border:2px solid rgba(255,255,255,.16);background:linear-gradient(165deg,#243862 0%,#182141 52%,#11162f 100%);box-shadow:0 26px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);width:min(560px,94vw)}
+.menu-card{max-height:94vh;max-height:94dvh;overflow-y:auto;scrollbar-width:thin}
 .menu-bg{position:absolute;inset:-30% -10% auto;height:360px;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(255,203,61,.2),transparent 62%),radial-gradient(ellipse at 15% 30%,rgba(95,208,255,.14),transparent 55%),radial-gradient(ellipse at 85% 15%,rgba(255,107,107,.12),transparent 50%);animation:menuAura 7s ease-in-out infinite alternate}
 @keyframes menuAura{from{transform:translateY(-6px) scale(1)}to{transform:translateY(10px) scale(1.08)}}
 .menu-logo{text-shadow:0 4px 18px rgba(0,0,0,.5);letter-spacing:.02em}
