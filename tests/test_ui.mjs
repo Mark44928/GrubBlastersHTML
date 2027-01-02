@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+const root = new URL("..", import.meta.url);
+const read = (rel) => readFileSync(new URL(rel, root), "utf8");
+const html = read("index.html"), css = read("style.css"), render = read("js/render.js"), sw = read("sw.js");
+let fail = 0;
+const ok = (label, cond) => { if (!cond) { console.error("FAIL " + label); fail++; } };
+
+ok("classic frontend section present", css.includes("v6.0.0 Classic Frontend") && css.includes("Classic Frontend — chunky arcade artillery"));
+ok("classic display + panel tokens defined", css.includes("--classic-display:Impact") && css.includes("--classic-outline:#071016") && css.includes("--classic-ink:#fff2c2"));
+ok("classic menu hierarchy and crest", html.includes('class="menu-crest"') && html.includes(">PLAY<") && html.includes(">OPTIONS &amp; EXTRAS<") && css.includes(".menu-crest") && css.includes(".menu-label"));
+ok("menu card keeps old scroll contract and new classic skin", css.includes("#menu .card{position:relative;overflow-x:hidden;overflow-y:auto") && css.includes("body[class] #menu .card{background:linear-gradient(180deg,#1e4252"));
+ok("beveled arcade buttons (gold primary, blue alt, pressed travel)", css.includes("body[class] .big{font-family:var(--classic-display)") && css.includes("body[class] .big.alt{") && css.includes("body[class] .big:active{transform:translateY(4px)") && css.includes("#bdaily{color:#2b1800"));
+ok("classic HUD plaques and segmented team bars", css.includes("body[class] .team{position:relative;") && css.includes("repeating-linear-gradient(90deg,transparent 0 18px") && css.includes("body[class] .team.act::before{content:'▶'"));
+ok("timer states color-coded ready/retreat/low", css.includes("body[class] #time.ready{color:#9df07a") && css.includes("body[class] #time.low,body[class] #time.retreat{color:#ff7c5e") && render.includes("el.time.classList.toggle('ready',readyCls)") && render.includes("el.time.classList.toggle('retreat',retreatCls)"));
+ok("current grub HP readout wired in HUD", html.includes('id="curHp"') && css.includes("body[class] .cur-hp{") && render.includes("cur.name+'  '+Math.max(0,Math.round(cur.hp))+' HP'") && render.includes("chp.classList.toggle('hide',!ok)"));
+ok("classic ammo crate weapon selector + compact grid", css.includes("body[class] #weps .wep-btn{") && css.includes("body[class] .wep-pan{") && css.includes("body[class] .wep-head{") && css.includes("body[class] .wcell.sel") && css.includes("grid-template-columns:repeat(auto-fill,minmax(128px,1fr))"));
+ok("fire button red bevel with charge fill", css.includes("body[class] #fire{width:calc(var(--s)*1.7);font-family:var(--classic-display)") && css.includes("linear-gradient(to top,#ffd447 0%,#ff6a2b var(--p,0%),#6e1e13 var(--p,0%))"));
+ok("classic modals/forms/codex/log styling", css.includes("body[class] .csec{background:rgba(5,16,22,.34)") && css.includes("body[class] .crow select,body[class] #sname") && css.includes("body[class] .codex-item{") && css.includes("body[class] #gamelogText{"));
+ok("theme-friendly selectors outrank palette blocks", css.includes("body[class] .card{") && css.includes("body[class] .mini{") && css.includes("body[class] .btn{") && css.includes("body[class] #weps .wep-btn{"));
+ok("hide utility stays total", css.includes("body[class] .hide{display:none!important}"));
+ok("responsive classic rules", css.includes("body[class] #curHp{display:none}") && css.includes("body[class] #icons .mini{width:32px"));
+ok("sw cache bumped to v41", sw.includes("grubblasters-v41"));
+ok("help/about version synced", html.includes("v6.0.1 Weapon Quirks"));
+if (fail) process.exit(1);
+console.log("ui: classic frontend wiring OK");

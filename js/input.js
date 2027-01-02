@@ -105,7 +105,7 @@ function updateGrubattleUI(){
   $('#gbTeams').value=battleTeams;
   for(let t=0;t<4;t++){$('#gbd'+t).value=DIFF[battleDiff[t]].n;$('#gbn'+t).textContent=TN[t];$('#gbr'+t).classList.toggle('hide',t>=battleTeams)}
   const levels=[];for(let t=0;t<battleTeams;t++)levels.push(TN[t]+' '+DIFF[battleDiff[t]].n);
-  $('#grubattle-info').textContent='Uses your Customize options: '+perTeam+' grubs/team · '+maxHP+' HP · '+((schAll()[schIdx]||SCH[0]).n)+' · '+MAPS[mapIdx].n+' map · '+battleTeams+' bot teams (' + levels.join(', ') + ').';
+  $('#grubattle-info').textContent='Uses your Customize options: '+perTeam+' grubs/team · '+maxHP+' HP · '+((schAll()[schIdx]||SCH[0]).n)+' · '+MAPS[mapIdx].n+' map'+(layoutIdx?' · '+MAP_LAYOUTS[layoutIdx].n:'')+' · '+battleTeams+' bot teams (' + levels.join(', ') + ').';
 }
 function openGrubattle(){restoreDailySetup();grubattleReturn=false;updateGrubattleUI();$('#grubattle').classList.remove('hide');setTimeout(()=>{if(!$('#grubattle').classList.contains('hide'))$('#grubattleGo').focus()},30)}
 function closeGrubattle(){$('#grubattle').classList.add('hide')}
@@ -199,7 +199,7 @@ function syncUI(){
   $('#tt').value=turnSec;$('#ttv').value=turnSec+'s';
   $('#lvl').value=DIFF[diff].n;buildSchSel();$('#wnd').value=windK;$('#wndv').value=windK+'×';
   $('#crt').value=cratesOn?'On':'Off';$('#barl').value=barrelDrum?'Barrel only':(barrelOil?'Oil only':(barrelsOn?'On':'Off'));
-  $('#map').value=MAPS[mapIdx].n;$('#isl').value=ISLN[isl];$('#ag').value=guide?'On':'Off';
+  $('#map').value=MAPS[mapIdx].n;$('#layout').value=MAP_LAYOUTS[layoutIdx].n;$('#isl').value=ISLN[isl];$('#ag').value=guide?'On':'Off';
   $('#sky').value=SKYN[skyIdx+1];$('#ter').value=GROUNDN[terIdx+1];$('#wx').value=WXN[wxIdx+1];
   $('#gfx').value=ultra?'Potato':low?'Low':med?'Medium':'High';$('#smute').value=muted?'Off':'On';$('#msong').value=songOn?'On':'Off';$('#wsel').value=wsel?'On':'Off';$('#iface').value=uiTheme==='classic'?'Classic':uiTheme==='gruvbox'?'Gruvbox':uiTheme==='tokyo'?'Tokyo Night':uiTheme==='dark'?'Dark':uiTheme==='nord'?'Nord':uiTheme==='oled'?'OLED Dark':uiTheme==='everforest'?'Everforest':uiTheme==='greenit'?'Greenit':uiTheme==='bluney'?'Bluney':uiTheme==='yellen'?'Yellen':'Modern';
   $('#hap').value=hap?'On':'Off';$('#radar').value=radar?'On':'Off';$('#aut').value=autoRep?'On':'Off';$('#motion').value=['Off','Low','Full'][motion];$('#tlabels').value=teamLabels?'On':'Off';$('#fps').value=fpsOn?'On':'Off';{const a=$('#minimapOn');if(a)a.value=minimapOn?'On':'Off';const b2=$('#adaptOn');if(b2)b2.value=adaptOn?'On':'Off';const c2=$('#voiceOn');if(c2)c2.value=voiceOn?'On':'Off'}
@@ -221,6 +221,7 @@ function selCh(id,v){
   else if(id==='#crt'){cratesOn=v==='On';save('gb_crate',cratesOn?'1':'0')}
   else if(id==='#barl'){const v2=v==='Oil only',v3=v==='Barrel only';barrelsOn=v!=='Off';barrelOil=v2;barrelDrum=v3;save('gb_barl',v2?'oil':v3?'drum':barrelsOn?'1':'0')}
   else if(id==='#map'){if(state!=='menu'&&state!=='over'){syncUI();tip('Start a new match to change the map',2.2);return}mapIdx=Math.max(0,MAPS.findIndex(x=>x.n===v));save('gb_map',mapIdx)}
+  else if(id==='#layout'){if(state!=='menu'&&state!=='over'){syncUI();tip('Start a new match to change the map layout',2.2);return}layoutIdx=Math.max(0,MAP_LAYOUTS.findIndex(x=>x.n===v));save('gb_layout',layoutIdx)}
   else if(id==='#isl'){if(state!=='menu'&&state!=='over'){syncUI();tip('Start a new match to change islands',2.2);return}isl=Math.max(0,ISLN.indexOf(v));save('gb_isl',isl)}
   else if(id==='#ag'){guide=v==='On';save('gb_guide',guide?'1':'0')}
   else if(id==='#sky'){skyIdx=Math.max(-1,SKYN.indexOf(v)-1);save('gb_sky',skyIdx)}
@@ -247,7 +248,7 @@ function selCh(id,v){
   else if(id==='#ret'){retIdx=Math.max(0,RETN.indexOf(v));save('gb_ret',retIdx)}
   else if(id==='#fuel'){fuelIdx=Math.max(0,FUELN.indexOf(v));FUEL=FUELV[fuelIdx];save('gb_fuel',fuelIdx)}
 }
-['#tms','#cnt','#hp','#tt','#lvl','#sch','#wnd','#crt','#barl','#map','#isl','#ag','#grav','#sdx','#ret','#fuel','#ready','#sky','#ter','#wx','#gfx','#smute','#msong','#wsel','#iface','#hap','#radar','#aut','#motion','#tlabels','#fps','#minimapOn','#adaptOn','#voiceOn','#cb'].forEach(id=>$(id).addEventListener('change',e=>{selCh(id,e.target.value);syncUI()}));
+['#tms','#cnt','#hp','#tt','#lvl','#sch','#wnd','#crt','#barl','#map','#layout','#isl','#ag','#grav','#sdx','#ret','#fuel','#ready','#sky','#ter','#wx','#gfx','#smute','#msong','#wsel','#iface','#hap','#radar','#aut','#motion','#tlabels','#fps','#minimapOn','#adaptOn','#voiceOn','#cb'].forEach(id=>$(id).addEventListener('change',e=>{selCh(id,e.target.value);syncUI()}));
 ['#hp','#tt','#wnd'].forEach(id=>$(id).addEventListener('input',e=>{selCh(id,e.target.value);syncUI()}));
 for(let t=0;t<4;t++){const i=t;$('#tn'+i).style.background=TC[i];$('#tn'+i).onclick=function(){const v=prompt(TN[i]+' team name',TN[i]);if(v===null)return;const s=v.trim().slice(0,12);if(!s)return;TN[i]=s;this.textContent=s;if(nameEls[i])nameEls[i].textContent=s;save('gb_tn'+i,s)};$('#tc'+i).style.background=TC[i];$('#tc'+i).onclick=function(){colIdx[i]=(colIdx[i]+1)%PAL.length;TC[i]=PAL[colIdx[i]];this.style.background=TC[i];$('#tn'+i).style.background=TC[i];if(nameEls[i])nameEls[i].style.color=TC[i];if(barEls[i])barEls[i].style.background=TC[i];save('gb_tc'+i,colIdx[i])}}
 $('#blog').onclick=()=>openGameLog();$('#logbtn').onclick=()=>openGameLog();$('#gamelogClose').onclick=closeGameLog;$('#gamelogCopy').onclick=copyGameLog;$('#gamelogDownload').onclick=downloadGameLog;$('#gamelog').addEventListener('click',e=>{if(e.target.id==='gamelog')closeGameLog()});

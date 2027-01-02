@@ -40,7 +40,7 @@
 
 - **Live:** https://mark44928.github.io/GrubBlastersHTML/
 - **Repo:** https://github.com/Mark44928/GrubBlastersHTML
-- **Version:** 5.0.1 (Menu Scroll)
+- **Version:** 6.0.1 (Weapon Quirks)
 - **File size:** ~458 KB total (index.html ~45 KB shell + style.css + js/, no dependencies)
 - **Language:** Vanilla JavaScript (ES6+), HTML5, CSS3
 - **Target:** Mobile browsers (Android/iOS) + Desktop. PWA via inline `data:application/manifest+json` manifest.
@@ -132,7 +132,7 @@ Run `make check`. Run `make sync-size`. Verify manually. Never say "it works" wi
 ---
 
 ## Coordinate Model
-- **Logical world:** `W×H` default 1400×800. `W` dynamic per map (`MAPS`: Standard 1400 / Wide 2000 / Epic 2800 / Mega 3600; `H` stays 800). Set in `newGame()` before `resize()` + terrain/bg/scenery regeneration.
+- **Logical world:** `W×H` default 1400×800. `W` dynamic per map size (`MAPS`: Standard 1400 / Wide 2000 / Epic 2800 / Mega 3600; `H` stays 800). Set in `newGame()` before `resize()` + terrain/bg/scenery regeneration. **Map layouts:** `MAP_LAYOUTS` + pure `mapLayoutSpec(idx,W,H)` live in `js/core.js` inside `MAPGEN_BEGIN`/`MAPGEN_END` (tested by `tests/test_maps.mjs`). Layouts: Random (0, procedural), Twin Peaks, Fortress, Canyon, Bridge, Maze, Tunnels. `genTerrain()` fills base `pts`, then blocks, then destination-out carves/tunnels (chambers/tunnels/bridge arch), then textures; `layoutIdx` persists in `gb_layout` and setup code `ml`. Islands (`isl>0`) override layouts. Spawn placement searches nearby columns when a preferred slot lands over a gap. Daily Shot forces `layoutIdx=0` and restores via `saveDailySetup`/`restoreDailySetup`.
 - **Camera:** `cam{x,y,z}` with `fit=min(innerWidth/W,innerHeight/H)` and `S()=fit*cam.z`. World→screen: `innerWidth/2+(X-cam.x)*S`. Pointer→world: `cam.x+(clientX-innerWidth/2)/S`.
 - **`camClamp()`** locks view inside world when viewport smaller than map. `cam.z ∈ [1,ZMAX=6]`.
 - **`camFollow(dt)`** targets active worm, midpoint of worm+target for targeted weapons, or first live non-mine projectile during settle.
@@ -199,9 +199,9 @@ endTurn() → next living team → gameOver() if ≤1 team remains
 
 | Type | Weapons |
 |---|---|
-| **AIMLESS** (no aim tap) | dynamite, mine, bouncer, herd, uppercut, stinkbug, saucer, xdmg, invuln, parachute, prod, suicide, skip, shield, earthquake, vampire, girder, vacuum, frost, tesla, timebomb, elder, battleaxe, ballgun, flamer, cake, balance, heal, shieldwall, sentinel, mirror, resurrect, switch, extratime, lowgrav, lasersight |
+| **AIMLESS** (no aim tap) | dynamite, mine, bouncer, herd, buffalo, uppercut, stinkbug, saucer, xdmg, invuln, parachute, prod, suicide, skip, shield, earthquake, vampire, girder, vacuum, frost, tesla, timebomb, elder, battleaxe, ballgun, flamer, cake, balance, heal, shieldwall, sentinel, mirror, resurrect, switch, extratime, lowgrav, lasersight, rrampage |
 | **TARGETED** (tap map, then FIRE) | airstrike, halostrike, munch, teleport, homing, seeker, lightning, carpet, nuke, hornet, colossus, drone, portal, magnet, meteor, blackhole, seismic, sniper, piano, aqua, swap, minedrop, drillstrike |
-| **CHARGE** (hold to charge) | bazooka, grenade, halo, cluster, bunker, homing, seeker, mango, comet, burrow, napalm, bundle, sticky, rubber, splitter, mortar, drone, melon, molotov, lammie, rrampage, baguette, confetti, drill, rope, meatball, landspray |
+| **CHARGE** (hold to charge) | bazooka, grenade, halo, cluster, bunker, homing, seeker, mango, comet, burrow, napalm, bundle, sticky, rubber, splitter, mortar, drone, melon, molotov, lammie, baguette, confetti, drill, rope, meatball, landspray |
 
 **Aim guide:** `render.js` draws `aimPaths(w,dx,dy,wpn,power,target)`; `control.js` owns `GUIDE_META` (fuse/bounce/sticky/early caps/age limits), `traceBallistic` (mirrors `updateProj` gravity/wind/substeps/collisions/fuses/bounces/water-skip/comet taps/burrow), `guideHoming` (homing dud at 5.5s + gravity, seeker 9s/4.5rad/s/80px/20r, drone start `w.x,w.y-14`/6s/3rad/s/14r), `guideRope`, `guideLaser`, `guideDrill`, and `aimPaths` (meatball returns 3 paths; `rrampage` returns none and is no longer in `GUIDE_V`). Keep `GUIDE_META`/guide speeds/fuse/bounce numbers in sync with `fire()` and `updateProj()`; preview paths must end on the actual impact/explosion point and use `windFactor(wpn)`/`WIND_ACC`. `arcPoints` remains a thin `traceBallistic` wrapper for compatibility.
 
@@ -223,6 +223,11 @@ endTurn() → next living team → gameOver() if ≤1 team remains
 - `humanTurn()` gates player input. Count dry turns to prevent AI stall → draw.
 
 ---
+
+## Classic Frontend (v6.0.0)
+- The appended `body[class]` CSS block is the classic-artillery skin (riveted panels, brass borders, beveled buttons, segmented bars, ammo crate, forms/modals) and intentionally out-specifies the theme token blocks while every palette still works. It is backed by `tests/test_ui.mjs`.
+- `#curHp` in `#top` is updated by `hud()` (hidden unless `state==='aim'` and `cur` is alive); `#time` gets `.ready` / `.retreat` / `.low` classes from `hud()`.
+- Keep the old exact rules tested by `test_quirks`/`test_split` intact when editing styles: `#menu .card` scroll contract, `#gamelog .card` / `#gamelogText`, `#minimap`, `body.grubattle #bottom` / `#spectator`, `select{color-scheme:dark}`, `.hide`.
 
 ## Rendering Pipeline
 Painter's order: Shake → Background → Clouds → Terrain → Graves → Crates → Barrels → Fires → Grubs → Gas → Aim aids → Projectiles → Tracers/rings → Particles → Leaves → Weather → Water → Floating texts → Crate radar → Vignette.
@@ -449,4 +454,10 @@ This AGENTS.md is the **single source of truth**. If you find a discrepancy betw
 - v4.0.0 — Classic Artillery Overhaul (cache `grubblasters-v32`): Ready phase (`#ready`, `gb_ready`, `readyT`), classic crate drop/cap/explosion/freeze rules, sudden-death wither capped at 1 HP, and eight new weapons/utilities (Resurrector, Swap Grubs, Extra Time, Low Gravity, Laser Sight, Land Spray, Mine Strike, Drill Strike; 94 total) wired through `fire()`, `updateProj()`, `drawProj()`, AI, schemes and `UTILITY_IDS`. Quirk sweep: post-match Customize structural controls work in `'over'`; Grubattle Customize shows all bot team rows with restore backup; quit resets `gameMode`; `#lvl` always refreshes `aiDiff`; `baseGV()` coherent after `#grav`/setup/restart; duplicate `explode` replay push removed.
 - Quirk sweep (cache `grubblasters-v27`): frozen AI turns end via `endTurn`; Grub Sheep is in the no-retreat list and detonators outrank retreat-skip; Mirror Shield clears with `shield` at the owner's start of turn so it can reflect the next enemy blast; replay snapshots and restores live `proj/pend/fires/gas/parts/rings/tracers/bolts/munchHelos/curBouncer/curDet`; shield/mirror update the weapon shelf immediately; invalid teleport/portal/swap placements no longer count as shots; torch/flamer skip the shooter's team; Low Gravity scales `GV` globally; Bounty doubles MVP kill points; manual Graphics choice disables Adaptive graphics; QR/Export buttons work from the keyboard; share-copy modal owns keyboard/backdrop/Esc and blocks gamepad; pointer maps clear on `visibilitychange`/`orientationchange`; hidden inputs no longer swallow keys; setup-code loads keep crate/wind defaults; `#fire` state clears on stats/restart/new-game/quit.
 
-*Last updated: 2026-12-30 — Grub Blasters v5.0.1 Menu Scroll*
+- v5.1.0 — Map Pack (cache `grubblasters-v39`): adds hardcoded/scripted map layouts in `js/core.js` (`MAP_LAYOUTS`, `mapLayoutSpec`) and `genTerrain` painting/carving, Customize `#layout` selector (`gb_layout`, setup code `ml`), spawn fallback to nearest solid column, and `tests/test_maps.mjs`.
+
+- v6.0.0 — Classic Frontend (cache `grubblasters-v40`): classic-artillery UI/UX refactor in the appended `body[class]` CSS block, menu crest/section labels, segmented team bars + active arrow, timer ready/retreat states, `#curHp` current-grub HP readout, ammo-crate weapon menu, beveled buttons/panels/forms, and `tests/test_ui.mjs`.
+
+- v6.0.1 — Weapon Quirks (cache `grubblasters-v41`): Rampage Buggy is a direct-fire AIMLESS weapon (no dead charge/aim), turns around after wall bursts and never grants a retreat window; Grub of Lies carves its horizontal tunnel in the facing direction, initializes its hit set at launch, and both walkers tick their fuse through wall-burst pauses; Feral Grubs detonate at the collision point; Tidal Wave clamps its target and five bomb spawns inside the map. `tests/test_weapon_quirks.mjs` added to the gate.
+
+*Last updated: 2027-01-03 — Grub Blasters v6.0.1 Weapon Quirks*

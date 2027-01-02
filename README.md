@@ -10,8 +10,8 @@
 
 Grub Blasters is a turn-based artillery game that runs in the browser with no dependencies
 and no build step: an `index.html` shell, a `style.css`, and plain scripts in `js/`. Two to
-four teams of grubs take turns hurling explosives across procedurally generated, fully
-destructible terrain while the wind changes every turn. The last team left wins.
+four teams of grubs take turns hurling explosives across procedurally generated or
+hardcoded battlefield terrain while the wind changes every turn. The last team left wins.
 
 <p align="center"><img src="docs/screenshot-menu.png" width="720" alt="Grub Blasters menu"></p>
 
@@ -84,7 +84,8 @@ destructible terrain while the wind changes every turn. The last team left wins.
 ### Maps, terrain and weather
 
 - Four map sizes: Standard, Wide, Epic and Mega (3600×800).
-- Floating islands mode splits the map into one to six sky islands to fight across.
+- **Map layouts** (Customize → Battlefield): Random keeps the procedural generator, while six hardcoded/scripted maps give every match a distinct silhouette — **Twin Peaks** (two symmetric hills over a valley), **Fortress** (twin battlement plateaus with carved chambers above a moat), **Canyon** (towering walls, a central spire and a deep valley), **Bridge** (cliffs linked by a thin stone deck over an open arch), **Maze** (tiered platforms and connectors) and **Tunnels** (a hill with a five-way cave network underground). Layouts scale with map size and carry in setup codes (`ml`).
+- Floating islands mode splits the map into one to six sky islands to fight across (Islands overrides the layout selector).
 - The terrain is fully destructible. Craters stay where they were blown, and grubs standing
   on the edge of one fall.
 - Shifting wind drifts each turn, leans toward the map centre, and bends every unguided shell in flight; guided rounds ignore it.
@@ -144,6 +145,7 @@ destructible terrain while the wind changes every turn. The last team left wins.
 
 ### Interface and controls
 
+- **Classic artillery frontend**: riveted panels with brass borders, chunky beveled buttons, stencil headings, segmented team health plaques with an active-team pointer, a color-coded turn timer (green ready, yellow turn, red retreat, flashing low), classic wind gauge, current-grub HP readout, red charge-fill FIRE button and a compact ammo-crate weapon menu. Every interface palette still works on top of the same chunky frame.
 - Touch-first controls with keyboard support. Desktop browsers hide the touch pads and play
   with mouse and keyboard. Fullscreen and safe-area insets are handled.
 - Portrait phones and tablets get a "rotate your device" reminder that pauses the game;
@@ -226,6 +228,9 @@ destructible terrain while the wind changes every turn. The last team left wins.
 - **v3.5.1 — Expired Meatball Diplomacy**: added Raw Expired Meatballs (86 weapons total), a thrown grub-snack that harmlessly splats on terrain but poisons any grub it directly hits — including your own teammate.
 - **v3.5.2 — Meatball Volley**: upgraded Raw Expired Meatballs to a charged 3-ball fan with spin, crumbs, splat visuals and sound; each direct hit adds +1 poison (cap 2), invulnerable grubs are skipped, and ground/barrel splats remain harmless.
 - **v3.5.3 — Grubattle**: a new menu mode where 2–4 computer bots battle while you watch. Pick the number of bot teams and each bot's difficulty (Baby, Easy, Normal, Hard or Brutal) in the Grubattle card; the match uses your Customize options (the card has a 🎨 Customize options button), shows each bot's level in the turn banner, remembers the picks, and keeps every level across Rematch. The AI now supports a separate difficulty per team.
+- **v6.0.1 — Weapon Quirks**: Rampage Buggy is now direct-fire (tap FIRE, no pointless charge or aim), reverses after a wall burst and gets no retreat window; Grub of Lies tunnels in its actual facing direction, starts with its hit set and its fuse (like Rampage Buggy) keeps ticking during wall-burst pauses; Feral Grubs explode at the collision point; Tidal Wave clamps its target and bomb spawns inside the map. Service worker `grubblasters-v41`; new gate `tests/test_weapon_quirks.mjs`.
+- **v6.0.0 — Classic Frontend**: full classic-artillery UI/UX refactor — riveted brass-bordered panels, chunky beveled arcade buttons with pressed travel, stencil display headings, menu crest and PLAY/OPTIONS section labels, segmented team health plaques with an active-team pointer, color-coded timer (green ready / yellow turn / red retreat / low), current-grub HP readout (`#curHp`), classic instrument cluster for wind/status chips, compact ammo-crate weapon grid with a gold selected slot, parchment-style tooltips, hardened form fields/modals/codex/log, and classic red charge-fill FIRE button. Service worker cache `grubblasters-v40`; new structural gate `tests/test_ui.mjs`.
+- **v5.1.0 — Map Pack**: adds a **Map layout** selector with hardcoded maps (Twin Peaks, Fortress, Canyon, Bridge) and scripted maps (Maze, Tunnels) alongside Random. Pure specs live in `js/core.js` inside `MAPGEN_BEGIN`/`MAPGEN_END` (`MAP_LAYOUTS`, `mapLayoutSpec`), tested by `tests/test_maps.mjs`; the terrain painter consumes specs in `genTerrain`, adds brickwork to built maps, carves chambers/tunnels, and spawn placement searches nearby solid ground for gaps. Layouts persist in `gb_layout` and share via setup code field `ml`. Service worker cache `grubblasters-v39`.
 - **v5.0.1 — Menu Scroll**: the menu card now scrolls vertically (`overflow-y:auto` + `touch-action:pan-y` + `overscroll-behavior:contain`) instead of being clipped by the old `overflow:hidden` rule, so all buttons (including Daily Shot and the bottom menu grid) stay reachable on short screens.
 - **v5.0.0 — Overhaul**: adds **🎯 Daily Shot** — a date-seeded daily challenge with the same map, spawns, weather, fixed wind and shot limit for every player, a 5-shot target objective scored by shots used, persisted first-run result and win streak, a live `#dailyBadge`, shareable result and practice replay, with the player's normal Customize setup saved and restored. Adds a first-run **welcome onboarding** card (Aim / Move / Wind, with Daily Shot and Full controls links), a **Colorblind teams** setting using the Okabe–Ito palette, a new Daily Shot menu card, and 48 px touch targets on coarse pointers.
 - **v4.3.2 — Grubattle Polish**: Customize opened from Grubattle now hides the three options bots ignore — **Teams** (comes from the bot count), **Computer level** (per-bot levels live on the Grubattle card) and **Retreat time** (AI never retreats) — and explains why in a note; the team-name/colour rows show exactly the active bot teams. Grubattle is now true spectator mode: the human control bar (arrows, jump, jet, FIRE, weapon shelf) is hidden and player hotkeys are ignored, replaced by a bottom **🤖 Grubattle · RED vs BLUE — bots battling** badge, while pause/restart/replay/settings/quit remain.
@@ -492,7 +497,7 @@ drives collision, walking and cratering. A pannable, zoomable, clamped camera fo
 action across maps up to 3600×800, including the optional floating-islands mode. Sound is
 synthesized at runtime with Web Audio. Weather, particles, confetti, taunts and meteors are
 procedural, and the UI uses native system fonts, so there is nothing to download. Setup QR
-codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 480 KB in total.
+codes use the embedded MIT-licensed `qrcode-generator` 1.4.4 encoder. About 507 KB in total.
 
 ## History
 

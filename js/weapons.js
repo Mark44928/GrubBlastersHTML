@@ -53,7 +53,7 @@ function fire(){
   else if(wpn==='grenade'){useAmmo('grenade');const v=80+power*620;proj.push({type:'grenade',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,fuse:3,r:52,dmg:50,bn:.5,fr:.75,hr:6.5,shooter:w});SFX.shot()}
   else if(wpn==='dynamite'){useAmmo('dynamite');proj.push({type:'dynamite',x:w.x+w.dir*10,y:w.y,vx:w.dir*40,vy:-80,age:0,fuse:4,r:78,dmg:75,bn:.1,fr:.3,hr:8,shooter:w});SFX.thud()}
   else if(wpn==='bouncer'){useAmmo('bouncer');const s={type:'bouncer',x:w.x+w.dir*10,y:w.y-6,vx:0,vy:0,dir:w.dir,wob:0,age:0,fuse:8,r:60,dmg:75,shooter:w};proj.push(s);curBouncer=s;SFX.click()}
-  else if(wpn==='buffalo'){useAmmo('buffalo');proj.push({type:'buffalo',x:w.x+w.dir*12,y:w.y-8,vx:0,vy:0,dir:w.dir,wob:0,age:0,delay:.15,fuse:10,charges:6,chargeTimer:0,r:30,dmg:32,kb:.9,shooter:w});tip('🐃 Grub of Lies charges!',2);SFX.chitter()}
+  else if(wpn==='buffalo'){useAmmo('buffalo');proj.push({type:'buffalo',x:w.x+w.dir*12,y:w.y-8,vx:0,vy:0,dir:w.dir,wob:0,age:0,delay:.15,fuse:10,charges:6,chargeTimer:0,r:30,dmg:32,kb:.9,shooter:w,hit:new Set()});tip('🐃 Grub of Lies charges!',2);SFX.chitter()}
   else if(wpn==='herd'){useAmmo('herd');for(let k=0;k<3;k++)proj.push({type:'herd',x:w.x+w.dir*7,y:w.y-6,vx:0,vy:0,dir:w.dir,wob:k*2.1,age:0,delay:.35*k,fuse:10,r:70,dmg:75,kb:1.2,shooter:w})}
   else if(wpn==='uppercut'){
     useAmmo('uppercut');startRec();
@@ -137,7 +137,7 @@ function fire(){
   else if(wpn==='baguette'){useAmmo('baguette');const v=80+power*620;proj.push({type:'baguette',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,fuse:3,r:58,dmg:55,bn:.45,fr:.65,hr:6,shooter:w});SFX.launch()}
   else if(wpn==='confetti'){useAmmo('confetti');const v=80+power*560;proj.push({type:'confetti',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,fuse:1.8,tick:0,r:36,dmg:0,bn:.6,fr:.8,shooter:w});SFX.launch();tip('🎉 Confetti Cannon — party mode!',1.8)}
   else if(wpn==='drill'){useAmmo('drill');const v=120+power*500;proj.push({type:'drill',x:sx,y:sy,vx:dx*v,vy:dy*v,age:0,r:52,dmg:45,shooter:w,tx:sx+dx*260,ty:sy+dy*260});SFX.launch()}
-  else if(wpn==='aqua'){if(!target){tip('Tap the map to summon the wave',2);return}useAmmo('aqua');pend.push({t:1,x:target.x,team:cur.team,aqua:true});SFX.siren();banner('🌊 TIDAL WAVE INCOMING','#4fc3f7');slowT=Math.max(slowT,1)}
+  else if(wpn==='aqua'){if(!target){tip('Tap the map to summon the wave',2);return}const ax=Math.max(24,Math.min(W-24,target.x));useAmmo('aqua');pend.push({t:1,x:ax,team:cur.team,aqua:true});SFX.siren();banner('🌊 TIDAL WAVE INCOMING','#4fc3f7');slowT=Math.max(slowT,1)}
   else if(wpn==='swap'){if(!target){unshot();tip('Tap the map to pick a swap target',2);return}let best=null,bd=1e9;for(const e of worms)if(e.alive&&e!==w&&e.team!==w.team){const dd=Math.hypot(e.x-target.x,e.y-target.y);if(dd<bd){bd=dd;best=e}}if(!best||bd>90){unshot();tip('No enemy grub near that mark',1.8);charging=false;power=0;return}if(hit(best.x,best.y)||hit(w.x,w.y)||propSolid(best.x,best.y)||propSolid(w.x,w.y)){unshot();tip('⇄ Keep-out zone — no room to swap there',2);charging=false;power=0;return}useAmmo('swap');startRec();const ox=w.x,oy=w.y,ex=best.x,ey=best.y;logEvent('move',TN[w.team]+' '+w.name+' swaps places with '+TN[best.team]+' '+best.name+' — ('+Math.round(ox)+','+Math.round(oy)+') ↔ ('+Math.round(ex)+','+Math.round(ey)+')');for(let i=0;i<20;i++){const a=Math.random()*6.283,sp=40+Math.random()*110;parts.push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,max:.5,c:'#c9f6ff',s:2,g:0,d:2})}w.x=ex;w.y=ey;best.x=ox;best.y=oy;w.air=best.air=true;w.vx=w.vy=best.vx=best.vy=0;for(let i=0;i<20;i++){const a=Math.random()*6.283,sp=40+Math.random()*110;parts.push({x:ex,y:ey,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,max:.5,c:'#ffd54a',s:2,g:0,d:2})}SFX.tele();tip('⇄ Swapped!',1.6);charging=false;power=0;state='settle';retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='heal'){useAmmo('heal');const amt=45;w.hp+=amt;if(matchStats[w.team])matchStats[w.team].healed+=amt;texts.push({x:w.x,y:w.y-44,t:1.8,txt:'✚ +'+amt,c:'#7dff7d'});SFX.pick();tip('✚ Field Medic patched you up!',1.8);charging=false;power=0;state='settle';startRec();retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
   else if(wpn==='shieldwall'){useAmmo('shieldwall');startRec();const gx2=Math.round(w.x+w.dir*46),gy2=Math.round(w.y-16);const x0=gx2-26,y0=gy2-30,x1=gx2+26,y1=gy2+30;const blk=[];for(const e of worms)if(e.alive&&e.x+5>x0&&e.x-5<x1&&e.y+9>y0&&e.y-9<y1)blk.push(e);if(rec)rec.ev.push({t:rec.t,k:'g',x:gx2,y:gy2,kind:'wall',w:52,h:60});tctx.globalCompositeOperation='source-over';tctx.fillStyle='#5a6a80';tctx.fillRect(x0,y0,52,60);tctx.fillStyle='#a8b7ca';tctx.fillRect(x0,y0,52,6);for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){if(i<0||i>=W||j<0||j>=H)continue;if(blk.some(e=>i>e.x-5&&i<e.x+5&&j>e.y-9&&j<e.y+9))continue;mask[j*W+i]=1}for(const e of blk){const bx0=Math.max(x0,e.x-5),bx1=Math.min(x1,e.x+5),by0=Math.max(y0,e.y-9),by1=Math.min(y1,e.y+9);if(bx1>bx0&&by1>by0)tctx.clearRect(bx0,by0,bx1-bx0,by1-by0)}texts.push({x:gx2,y:gy2-40,t:1.8,txt:'🧱 Shield Wall',c:'#a8d8ff'});SFX.thud();charging=false;power=0;state='settle';retreat=aiOn[w.team]?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();return}
@@ -165,7 +165,7 @@ function fire(){
   else if(wpn==='mirror'){useAmmo('mirror');cur.mirror=true;tip('🪞 Mirror Shield — reflects the next blast back!',2.2);SFX.pick();charging=false;power=0;updateWeps();return}
   else if(wpn==='shotgun'){useAmmo('shotgun');shots=2;shotT=0;shotD={dx,dy};shotCfg={r:16,dmg:25,spread:0,delay:.5};muzzleFx(sx,sy,Math.atan2(dy,dx),wpn)}
   else{charging=false;power=0;return}
-  charging=false;power=0;state='settle';if(!rec)startRec();retreat=(wpn==='bouncer'||wpn==='stinkbug'||wpn==='comet'||wpn==='kamikaze'||wpn==='suicide'||wpn==='elder'||wpn==='cake'||wpn==='lammie'||wpn==='ballgun'||wpn==='flamer'||wpn==='herd'||wpn==='buffalo'||aiOn[w.team])?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();
+  charging=false;power=0;state='settle';if(!rec)startRec();retreat=(wpn==='bouncer'||wpn==='stinkbug'||wpn==='comet'||wpn==='kamikaze'||wpn==='suicide'||wpn==='elder'||wpn==='cake'||wpn==='lammie'||wpn==='ballgun'||wpn==='flamer'||wpn==='herd'||wpn==='buffalo'||wpn==='rrampage'||aiOn[w.team])?0:RETV[retIdx];quiet=0;settleT=0;target=null;lastWpn[w.team]=wpn;updateWeps();
 }
 function doAirstrike(){
   useAmmo('airstrike');logEvent('strike',TN[cur.team]+' calls Airstrike at ('+Math.round(target.x)+','+Math.round(target.y)+') — 5 bombs');
@@ -350,11 +350,11 @@ function updateProj(dt){
     }
     if(p.type==='rrampage'){
       if(p.age<p.delay)continue;
-      if(p.chargeTimer>0){p.chargeTimer=Math.max(0,p.chargeTimer-dt);continue}
+      if(p.chargeTimer>0){p.chargeTimer=Math.max(0,p.chargeTimer-dt);p.fuse-=dt;if(p.fuse<=0){const by=p.shooter?p.shooter.team:null;explode(p.x,p.y,p.r,p.dmg,by,p.kb);dead=true}if(dead)proj.splice(i,1);continue}
       p.wob+=dt*13;p.vx=p.dir*170;
       const nx=p.x+p.vx*dt;let ok=false;
       for(let up=0;up<=6;up++)if(!hit(nx,p.y-up)){p.x=nx;p.y-=up;ok=true;break}
-      if(!ok){const by=p.shooter?p.shooter.team:null;p.charges--;explode(nx,p.y,p.r,p.dmg,by,p.kb);p.chargeTimer=.4;shake=Math.max(shake,8);SFX.boom(60);if(p.charges<=0)dead=true}
+      if(!ok){const by=p.shooter?p.shooter.team:null;p.charges--;explode(nx,p.y,p.r,p.dmg,by,p.kb);p.chargeTimer=.4;p.dir*=-1;shake=Math.max(shake,8);SFX.boom(60);if(p.charges<=0)dead=true}
       if(!dead){
         p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);const sny=p.y+p.vy*dt;
         if(!hit(p.x,sny))p.y=sny;else{p.vy=0;for(let k=0;k<8&&!hit(p.x,p.y+1);k++)p.y+=1}
@@ -427,7 +427,7 @@ function updateProj(dt){
     }
     if(p.type==='buffalo'){
       if(p.age<p.delay)continue;
-      if(p.chargeTimer>0){p.chargeTimer=Math.max(0,p.chargeTimer-dt);continue}
+      if(p.chargeTimer>0){p.chargeTimer=Math.max(0,p.chargeTimer-dt);p.fuse-=dt;if(p.fuse<=0){const by=p.shooter?p.shooter.team:null;explode(p.x,p.y,p.r,p.dmg,by,p.kb);dead=true}if(dead)proj.splice(i,1);continue}
       p.wob+=dt*13;
       p.vx=p.dir*82;
       const nx=p.x+p.vx*dt;let ok=false;
@@ -435,9 +435,12 @@ function updateProj(dt){
       if(!ok){
         const by=p.shooter?p.shooter.team:null;
         p.charges--;
+        const vx=Math.max(6,Math.min(W-6,nx));
         explode(nx,p.y,p.r,p.dmg,by,p.kb);
-        tunnelSeg(nx,Math.max(6,p.y-21),nx,Math.min(WATER,p.y+20),21);
-        tunnelSeg(Math.max(2,Math.min(nx,p.x)-10),p.y-3,Math.max(2,Math.max(nx,p.x)+70),p.y-3,12);
+        tunnelSeg(vx,Math.max(6,p.y-21),vx,Math.min(WATER,p.y+20),21);
+        const lx=p.dir>0?Math.max(2,Math.min(nx,p.x)-10):Math.max(2,Math.min(nx,p.x)-70);
+        const rx=p.dir>0?Math.min(W-2,Math.max(nx,p.x)+70):Math.min(W-2,Math.max(nx,p.x)+10);
+        tunnelSeg(lx,p.y-3,rx,p.y-3,12);
         for(let k=0;k<18;k++)parts.push({x:nx+(Math.random()-.5)*34,y:p.y+(Math.random()-.5)*38,vx:(Math.random()-.5)*210,vy:-Math.random()*210,life:.8,max:.8,c:'#8a6a4a',g:520,s:2+Math.random()*2,d:2});
         p.chargeTimer=.45;
         shake=Math.max(shake,10);
@@ -449,7 +452,6 @@ function updateProj(dt){
         const sny=p.y+p.vy*dt;
         if(!hit(p.x,sny))p.y=sny;else{p.vy=0;for(let k=0;k<8&&!hit(p.x,p.y+1);k++)p.y+=1}
         const by=p.shooter?p.shooter.team:null;
-        if(!p.hit)p.hit=new Set();
         for(const e of worms)if(e.alive&&e!==p.shooter&&wormHit(e,p.x,p.y,8)&&!p.hit.has(e)){p.hit.add(e);damageWorm(e,p.dmg,by);e.vx+=(e.x<p.x?1:-1)*170;e.vy-=170;e.air=true}
         for(let ci=crates.length-1;ci>=0;ci--)if(Math.hypot(crates[ci].x-p.x,crates[ci].y-p.y)<17&&pickCrate(crates[ci]))crates.splice(ci,1);
         p.fuse-=dt;
@@ -466,7 +468,7 @@ function updateProj(dt){
       p.wob+=dt*17;
       const nx=p.x+p.dir*95*dt;let ok=false;
       for(let up=0;up<=6;up++)if(!hit(nx,p.y-up)){p.x=nx;p.y-=up;ok=true;break}
-      if(!ok){explode(p.x,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null,p.kb);dead=true}
+      if(!ok){explode(nx,p.y,p.r,p.dmg,p.shooter?p.shooter.team:null,p.kb);dead=true}
       if(!dead){
         p.vy=Math.min(p.vy+GV*dt,MAX_FALL_VY);
         const sny=p.y+p.vy*dt;

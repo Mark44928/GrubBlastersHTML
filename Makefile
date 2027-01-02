@@ -45,6 +45,9 @@ size:
 
 check: syntax
 	@node tests/test_daily.mjs
+	@node tests/test_maps.mjs
+	@node tests/test_ui.mjs
+	@node tests/test_weapon_quirks.mjs
 	@node tests/test_share_code.mjs
 	@node tests/test_ip_terms.mjs
 	@node tests/test_gif.mjs

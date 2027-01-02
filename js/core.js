@@ -15,6 +15,67 @@ let W=1400,H=800;const WATER0=725,G=620;const TT0=[20,30,45,60];
 let GV=G,sdTurn=16,gravIdx=1,sdIdx=0,retIdx=1,fuelIdx=1;
 const GRAVN=['Low','Normal','High'],GRAVK=[.6,1,1.5],SDN=['Standard','Late','Off'],SDT=[16,25,9999],RETN=['Off','3s','6s'],RETV=[0,3,6],FUELN=['Low','Normal','High'],FUELV=[75,150,250];
 const MAPS=[{n:'Standard',w:1400},{n:'Wide',w:2000},{n:'Epic',w:2800},{n:'Mega',w:3600}];
+// >>> MAPGEN_BEGIN — pure map-layout specs (extracted by tests/test_maps.mjs)
+const MAP_LAYOUTS=[{k:'random',n:'Random'},{k:'peaks',n:'Twin Peaks'},{k:'fortress',n:'Fortress'},{k:'canyon',n:'Canyon'},{k:'bridge',n:'Bridge'},{k:'maze',n:'Maze'},{k:'tunnels',n:'Tunnels'}];
+function mapLayoutSpec(idx,W,H=800){
+  const L=MAP_LAYOUTS[idx]||MAP_LAYOUTS[0];
+  if(L.k==='random')return null;
+  const pts=[],carves=[],blocks=[],tunnels=[];
+  const clampY=y=>Math.max(190,Math.min(690,y));
+  const addPts=fn=>{for(let x=0;x<=W;x+=4)pts.push([x,clampY(fn(x,x/W))]);};
+  if(L.k==='peaks'){
+    addPts((x,u)=>{
+      const g=(c,w)=>Math.exp(-(((u-c)/w)**2));
+      const e=Math.min(x,W-x)/(W*.09);
+      return 600-205*g(.27,.14)-205*g(.73,.14)+34*g(.5,.08)-(e<1?Math.pow(1-e,1.5)*120:0);
+    });
+  }else if(L.k==='fortress'){
+    addPts(x=>{
+      const m=Math.min(x,W-x)/W;
+      if(m<.05)return 530-(m/.05)*135;
+      if(m<.33)return 372+(Math.floor(m*W/48)%2?16:0);
+      if(m<.40){const t=(m-.33)/.07;return 380+t*t*255;}
+      return 642;
+    });
+    for(const side of [-1,1]){
+      const cx=W/2+side*W*.27;
+      carves.push({t:'ellipse',x:cx,y:530,rx:W*.062,ry:56});
+      carves.push({t:'ellipse',x:cx-side*W*.09,y:500,rx:W*.018,ry:30});
+    }
+  }else if(L.k==='canyon'){
+    addPts((x,u)=>{
+      const d=Math.abs(u-.5)*2;
+      const spire=Math.exp(-(((u-.5)/.03)**2))*125;
+      const butte=Math.exp(-(((u-.27)/.035)**2))*55+Math.exp(-(((u-.73)/.035)**2))*55;
+      return 640-390*Math.pow(d,1.7)-spire-butte;
+    });
+  }else if(L.k==='bridge'){
+    addPts(()=>430);
+    carves.push({t:'ellipse',x:W/2,y:725,rx:W*.19,ry:255});
+    blocks.push({x:W*.06,y:378,w:W*.07,h:52},{x:W*.87,y:378,w:W*.07,h:52});
+  }else if(L.k==='maze'){
+    addPts((x,u)=>672-38*Math.sin(u*Math.PI));
+    const rows=[[300,[[.14,.34],[.42,.58],[.66,.86]]],[420,[[.06,.20],[.30,.48],[.54,.70],[.80,.94]]],[540,[[.18,.38],[.46,.62],[.70,.90]]]];
+    for(const [y,segs] of rows)for(const [a,b] of segs)blocks.push({x:W*a,y,w:W*(b-a),h:16});
+    blocks.push({x:W*.33,y:316,w:Math.max(10,W*.012),h:104},{x:W*.67,y:316,w:Math.max(10,W*.012),h:104},{x:W*.48,y:436,w:Math.max(10,W*.012),h:104});
+  }else if(L.k==='tunnels'){
+    addPts((x,u)=>{
+      const e=Math.min(x,W-x)/(W*.09);
+      return 505+Math.sin(u*Math.PI*3)*28+Math.sin(u*Math.PI*7+1)*12-(e<1?Math.pow(1-e,1.5)*110:0);
+    });
+    const s=W/1400,r=Math.max(14,24*Math.sqrt(s));
+    tunnels.push({x1:W*.1,y1:610,x2:W*.9,y2:610,r});
+    tunnels.push({x1:W*.16,y1:665,x2:W*.84,y2:665,r:r*.8});
+    tunnels.push({x1:W*.28,y1:610,x2:W*.28,y2:680,r:r*.8});
+    tunnels.push({x1:W*.72,y1:610,x2:W*.72,y2:680,r:r*.8});
+    tunnels.push({x1:W*.5,y1:610,x2:W*.5,y2:680,r:r*.75});
+    carves.push({t:'ellipse',x:W*.5,y:610,rx:W*.075,ry:r*1.8});
+    carves.push({t:'ellipse',x:W*.18,y:610,rx:W*.05,ry:r*1.5});
+    carves.push({t:'ellipse',x:W*.82,y:610,rx:W*.05,ry:r*1.5});
+  }
+  return {k:L.k,n:L.n,pts,carves,blocks,tunnels};
+}
+// <<< MAPGEN_END
 let FUEL=150;const JET_T=1000,JET_DRAIN=55,SAU_F=240,SAU_T=1500,SAU_DRAIN=38,ZMAX=6;
 const MAX_FALL_VY=700; // terminal downward velocity cap for debris/particles (was bare 700)
 const FONT='system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif';
@@ -703,8 +764,8 @@ const GUIDE_V={bazooka:p=>120+p*700,splitter:p=>80+p*620,rope:p=>80+p*300,bunker
 // Wind acts as horizontal acceleration on unguided flying projectiles; guided rounds ignore it.
 const WIND_ACC=12;
 const WIND_FACTOR={bazooka:1,bunker:1,grenade:1,halo:1,cluster:1,mango:1,comet:1,burrow:1,napalm:1,bundle:1,sticky:1,rubber:1,splitter:1,mortar:1,melon:1,molotov:1,baguette:1,confetti:1,lammie:1,phoenix:1,freeze:1,meatball:1,landspray:1,dynamite:1,bomb:1,carpet:1,ball:.6};
-const AIMLESS=['dynamite','mine','bouncer','herd','buffalo','uppercut','stinkbug','saucer','xdmg','invuln','parachute','prod','suicide','skip','shield','earthquake','vampire','girder','vacuum','frost','tesla','timebomb','elder','battleaxe','ballgun','flamer','cake','balance','heal','shieldwall','sentinel','mirror','resurrect','switch','extratime','lowgrav','lasersight'];
-const CHARGE=['bazooka','grenade','halo','cluster','bunker','homing','seeker','mango','comet','burrow','napalm','bundle','sticky','rubber','splitter','mortar','drone','melon','molotov','baguette','confetti','lammie','rrampage','drill','rope','meatball','landspray'];
+const AIMLESS=['dynamite','mine','bouncer','herd','buffalo','uppercut','stinkbug','saucer','xdmg','invuln','parachute','prod','suicide','skip','shield','earthquake','vampire','girder','vacuum','frost','tesla','timebomb','elder','battleaxe','ballgun','flamer','cake','balance','heal','shieldwall','sentinel','mirror','resurrect','switch','extratime','lowgrav','lasersight','rrampage'];
+const CHARGE=['bazooka','grenade','halo','cluster','bunker','homing','seeker','mango','comet','burrow','napalm','bundle','sticky','rubber','splitter','mortar','drone','melon','molotov','baguette','confetti','lammie','drill','rope','meatball','landspray'];
 const UTILITY_IDS=['girder','rope','parachute','teleport','saucer','portal','invuln','vampire','rubber','xdmg','resurrect','switch','extratime','lowgrav','lasersight','landspray'];
 const DIFF=[{n:'Baby',an:.3,pn:.32,thr:180},{n:'Easy',an:.16,pn:.16,thr:130},{n:'Normal',an:.06,pn:.07,thr:70},{n:'Hard',an:.015,pn:.02,thr:40},{n:'Brutal',an:.005,pn:.008,thr:25}];
 const SCH=[

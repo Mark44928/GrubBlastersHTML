@@ -31,6 +31,7 @@
   <div id="top">
     <div id="teams"></div>
     <div id="mid"><div id="time" aria-live="off">30</div><div id="wind"><i id="wf"></i><u></u></div><div id="wtxt">WIND</div><div id="xd" class="hide">💪 1.5×</div><div id="iv" class="hide">🛡️ INVULN</div><div id="sh" class="hide">🛡️ SHIELD</div><div id="sd" aria-live="polite"></div></div>
+    <div id="curHp" class="cur-hp hide" aria-live="off"></div>
     <div id="icons"><button class="mini" id="shot" title="Download a screenshot" aria-label="Screenshot">📷</button><button class="mini hide" id="mstats" title="Match stats" aria-label="Match stats">📊</button><button class="mini" id="logbtn" title="GrubGameLog — detailed match log" aria-label="GrubGameLog">📜</button><button class="mini" id="replay" title="Replay" aria-label="Replay">🎬</button><button class="mini" id="rst" title="Restart" aria-label="Restart">🔄</button><button class="mini" id="pause" title="Pause" aria-label="Pause">⏸</button><button class="mini" id="gear" title="Settings" aria-label="Settings">⚙️</button><button class="mini" id="quit" title="Quit to menu" aria-label="Quit to menu">✕</button></div>
   </div>
   <canvas id="minimap" width="176" height="100" class="hide" aria-label="Minimap: tap to jump the camera"></canvas><div id="mmbanner" class="hide" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top));z-index:8;background:rgba(10,20,45,.72);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none"></div><div id="banner" aria-live="polite"></div>
@@ -52,14 +53,17 @@
 </div>
 <div id="menu"><div class="card menu-card">
   <div class="menu-bg" aria-hidden="true"></div>
-  <h1 class="menu-logo">🐛 Grub Blasters</h1>
+  <div class="menu-crest" aria-hidden="true"><span>★</span><b>🐛</b><span>★</span></div>
+  <h1 class="menu-logo">Grub Blasters</h1>
   <p id="msg">Turn-based worm artillery. Blast the other team into the sea!</p>
+  <div class="menu-label">PLAY</div>
   <div class="menu-primary">
     <button class="big" id="b2">⚔️ Local Multiplayer<small>Pass &amp; play · 2–4 teams</small></button>
     <button class="big alt" id="b1">🤖 vs Computer<small>Battle the CPU crew</small></button>
     <button class="big wide" id="bgrubattle">🐛 Grubattle<small>2–4 bots battle · pick every level</small></button>
     <button class="big wide" id="bdaily">🎯 Daily Shot<small>5 shots · one target · same for everyone</small></button>
   </div>
+  <div class="menu-label">OPTIONS &amp; EXTRAS</div>
   <div class="menu-grid">
     <button class="big alt" id="bcustom">🎨 Customize</button>
     <button class="big alt" id="bsettings">⚙️ Settings</button>
@@ -139,7 +143,7 @@
     <li>Tap 🔨 next to <b>Weapon Scheme</b> to build a custom loadout — press ＋ for a new scheme, set each weapon to ∞ or 0–10, then Save; schemes are saved on the device and can be downloaded/imported as JSON. Deleting the last scheme leaves the editor empty until you press ＋ again.</li>
     <li>🎨 Customize sets the match: teams, worms per team, HP, turn time, computer level, scheme, gravity, sudden death, retreat time, jetpack fuel, ready phase, wind, crates, barrels, map size, islands, aim guide, team names/colors, sky, terrain and weather.</li>
     <li>⚙️ Settings (menu, or the gear in the HUD) covers interface theme (Modern / Classic / Gruvbox / Tokyo Night / Dark / Nord / OLED Dark / Everforest / Greenit / Bluney / Yellen), sound, menu song, vibration, motion (Full / Low / Off — screen-shake intensity), auto replay, Worm Select, crate radar, graphics and fullscreen.</li>
-    <li><b>Map size</b>: Standard, Wide, or Epic — bigger maps keep large armies from cluttering. <b>Islands</b> splits the map into up to six floating sky islands.</li>
+    <li><b>Map size</b>: Standard, Wide, Epic or Mega — bigger maps keep large armies from cluttering. <b>Map layout</b> adds hardcoded battlefields (Twin Peaks, Fortress, Canyon, Bridge) and scripted maps (Maze, Tunnels); <b>Islands</b> splits the map into up to six floating sky islands.</li>
   </ul>
   <h2>Tips</h2>
   <ul>
@@ -153,7 +157,7 @@
   </ul>
   <h2>About</h2>
   <ul>
-    <li><b>Grub Blasters</b> v5.0.1 Menu Scroll — a fully-destructible turn-based artillery sandbox: <code>index.html</code> shell + <code>style.css</code> + <code>js/</code> scripts, no build step.</li>
+    <li><b>Grub Blasters</b> v6.0.1 Weapon Quirks — a fully-destructible turn-based artillery sandbox: <code>index.html</code> shell + <code>style.css</code> + <code>js/</code> scripts, no build step.</li>
     <li>94 weapons (including 🚁 <b>Major Munch</b>, 🌠 <b>Halo Strike</b> and the classic utilities and strikes), procedural SFX, floating islands, sudden death, CPU teams, replays, Grubsong ’26 with the full lore of the Grub crew.</li>
     <li><b>Official mascot:</b> Major Munch — three inches of grub, one enormous tooth, zero fear. Major Munch is the ace of the Ridge and the face of Grub Blasters.</li>
     <li>Fork it, mod it, share it — serve the folder (<code>make serve</code>); a lone copied <code>index.html</code> has no scripts.</li>
@@ -205,6 +209,7 @@
       <label class="crow"><span>Crates</span><select id="crt"><option>On</option><option>Off</option></select></label>
       <label class="crow"><span>Barrels</span><select id="barl"><option>On</option><option>Oil only</option><option>Barrel only</option><option>Off</option></select></label>
       <label class="crow"><span>Map size</span><select id="map"><option>Standard</option><option>Wide</option><option>Epic</option><option>Mega</option></select></label>
+      <label class="crow"><span>Map layout</span><select id="layout"><option>Random</option><option>Twin Peaks</option><option>Fortress</option><option>Canyon</option><option>Bridge</option><option>Maze</option><option>Tunnels</option></select></label>
       <label class="crow"><span>Islands</span><select id="isl"><option>Off</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
     </section>
     <section class="csec"><h2>Rules</h2>
